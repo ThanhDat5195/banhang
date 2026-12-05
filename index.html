@@ -1051,13 +1051,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 47)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 48)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 47)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 48)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1795,21 +1795,27 @@ function vdDlg(ma){var v=vdRows().filter(function(x){return x.ma===ma})[0];if(!v
   $("vCopy").onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(v.ma):Promise.reject()).then(function(){toast("Đã chép mã "+v.ma)},function(){toast(v.ma)})};
   if($("vHuy"))$("vHuy").onclick=function(){vdHuy(v.ma,this)};
 }
+function tenKh(t){var c=(DB.customers||[]).filter(function(n){return String(n).trim().toLowerCase()===t})[0];return c||t}
 function vtpDlg(o){var dl=$("dlg"),k=(DB.kh||{})[String(o.customer||"").trim().toLowerCase()]||{};
   if(!VTP||!VTP.coToken||!VTP.nguoiGui){dl.innerHTML='<h3><span>🚚 Tạo đơn Viettel Post</span></h3><div class="msg info">'+(!VTP||!VTP.coToken?'Chưa kết nối Viettel Post. Anh/chị cất token Viettel vào Script Properties (VTP_TOKEN) rồi bấm ↻.':'Cần nhập địa chỉ lấy hàng 1 lần trong ⚙ › Viettel Post.')+'</div><div style="display:flex;gap:8px;margin-top:12px">'+($("v-cai")?'<button class="btn p" id="vGo">Mở cài đặt</button>':'')+'<button class="btn g" id="vBack">‹ Quay lại</button></div>';
     if($("vGo"))$("vGo").onclick=function(){closeDlg();show("cai");setTimeout(function(){var c=$("vtpCard");if(c)c.scrollIntoView({block:"center"})},50)};$("vBack").onclick=function(){openOrder(o)};return}
   var cod=o.debt?Math.max(0,o.debt.con):o.total,hang=o.lines.map(function(l){return l.sp+" x"+l.sl}).join(", ").slice(0,140);
   var kl=+localStorage.getItem("vtp_kl")||500;
   dl.innerHTML='<h3><span>🚚 Tạo đơn Viettel Post</span><span>'+money(o.total)+'</span></h3>'+
-    '<label>Người nhận</label><input id="vTen" value="'+esc(o.customer||"")+'">'+
-    '<div class="khx" style="margin-top:6px"><input id="vSdt" inputmode="tel" placeholder="📞 SĐT" value="'+esc(String(k.sdt||"").replace(/^\'/,""))+'"><input id="vKl" inputmode="numeric" placeholder="Khối lượng (gram)" value="'+kl+'"></div>'+
-    '<label style="margin-top:6px;display:block">Địa chỉ nhận</label><textarea id="vDc" rows="2" style="width:100%">'+esc(String(k.dc||"").replace(/^\'/,""))+'</textarea>'+
+    '<div class="khx"><label style="margin:0">📞 SĐT người nhận<input id="vSdt" inputmode="tel" list="dlVSdt" autocomplete="off" placeholder="Gõ SĐT, tự điền tên + địa chỉ" value="'+esc(String(k.sdt||"").replace(/^\'/,""))+'"></label><label style="margin:0">Khối lượng (gram)<input id="vKl" inputmode="numeric" value="'+kl+'"></label></div>'+
+    '<datalist id="dlVSdt">'+Object.keys(DB.kh||{}).map(function(t){var x=DB.kh[t],sd=String(x.sdt||"").replace(/^\'/,"");return sd?'<option value="'+esc(sd)+'">'+esc(tenKh(t))+'</option>':''}).join("")+'</datalist>'+
+    '<label style="margin-top:6px;display:block">Người nhận</label><input id="vTen" list="dlCust" autocomplete="off" value="'+esc(o.customer||"")+'">'+
+    '<label style="margin-top:6px;display:block">Địa chỉ nhận <span class="mute" style="font-weight:400">(số nhà, đường, phường/xã, quận/huyện, tỉnh: Viettel tự nhận ra)</span></label><textarea id="vDc" rows="2" style="width:100%">'+esc(String(k.dc||"").replace(/^\'/,""))+'</textarea><div id="vKhMsg" class="mute" style="font-size:12px"></div>'+
+    '<label style="margin-top:4px;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink)"><input type="checkbox" id="vLuuKh" checked style="width:auto"> Lưu SĐT, địa chỉ này vào danh bạ khách</label>'+
     '<label style="margin-top:6px;display:block">Hàng</label><input id="vHang" value="'+esc(hang)+'">'+
     '<div class="khx" style="margin-top:6px"><label style="margin:0">Thu hộ (COD)<input id="vCod" inputmode="numeric" value="'+cod.toLocaleString("vi-VN")+'"></label><label style="margin:0">Ai trả ship<select id="vShip"><option value="0">Shop trả</option><option value="1">Khách trả</option></select></label></div>'+
     '<label style="margin-top:6px;display:block">Ghi chú cho bưu tá</label><input id="vNote" value="'+esc(localStorage.getItem("vtp_note")||"Cho xem hàng, không cho thử")+'">'+
     '<div id="vDv" style="margin-top:10px"></div><div id="vMsg" style="margin-top:8px"></div>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn p" id="vGia">Tính cước</button><button class="btn g" id="vBack">‹ Quay lại</button></div>';
   $("vBack").onclick=function(){openOrder(o)};
+  function dienKh(x,ten,boQua){if(!x)return;if(ten&&boQua!=="ten")$("vTen").value=ten;if(boQua!=="sdt"&&x.sdt)$("vSdt").value=String(x.sdt).replace(/^'/,"");if(x.dc)$("vDc").value=String(x.dc).replace(/^'/,"");$("vKhMsg").textContent="✓ Đã điền từ danh bạ khách: "+(ten||"")}
+  $("vSdt").addEventListener("input",function(){var v=this.value.replace(/\D/g,"");if(v.length<9)return;var ks=Object.keys(DB.kh||{});for(var i=0;i<ks.length;i++){var x=DB.kh[ks[i]];if(String(x.sdt||"").replace(/\D/g,"")===v){dienKh(x,tenKh(ks[i]),"sdt");return}}$("vKhMsg").textContent="SĐT mới, chưa có trong danh bạ."});
+  $("vTen").addEventListener("change",function(){var t=this.value.trim().toLowerCase(),x=(DB.kh||{})[t];if(x)dienKh(x,"","ten");else $("vKhMsg").textContent="Khách mới: nhập SĐT, địa chỉ rồi tạo đơn, app sẽ lưu vào danh bạ."});
   function data(){return{key:o.key,ten:$("vTen").value.trim(),sdt:$("vSdt").value.trim(),dc:$("vDc").value.trim(),hang:$("vHang").value.trim(),kl:num($("vKl").value)||500,giaTri:o.total,cod:num($("vCod").value),khachTraShip:$("vShip").value==="1",note:$("vNote").value.trim()}}
   function msg(c,t){var m=$("vMsg");m.className="msg "+c;m.textContent=t}
   $("vGia").onclick=async function(){var d=data();if(!d.sdt||!d.dc){msg("err","Cần SĐT và địa chỉ người nhận.");return}
@@ -1821,7 +1827,8 @@ function vtpDlg(o){var dl=$("dlg"),k=(DB.kh||{})[String(o.customer||"").trim().t
         '<button class="btn p" id="vTao" style="margin-top:10px;width:100%">✅ Tạo đơn Viettel</button>';
       $("vTao").onclick=async function(){var t=this,dv=(document.querySelector('input[name=vdv]:checked')||{}).value,d2=data();d2.dv=dv;t.disabled=true;msg("info","Đang tạo đơn…");
         try{var x=await srv("vtp",Object.assign({op:"tao"},d2));VD=x.vandon||VD;localStorage.setItem("vtp_kl",d2.kl);localStorage.setItem("vtp_note",d2.note);
-          if(d2.sdt||d2.dc){DB.kh=DB.kh||{};var kk=String(o.customer||"").trim().toLowerCase();if(kk&&(!k.sdt||!k.dc))DB.kh[kk]={sdt:k.sdt||d2.sdt,dc:k.dc||d2.dc}}
+          if((d2.sdt||d2.dc)&&d2.ten&&$("vLuuKh").checked){DB.kh=DB.kh||{};var kk=d2.ten.toLowerCase(),cu=DB.kh[kk]||{};
+            if(String(cu.sdt||"").replace(/^'/,"")!==d2.sdt||String(cu.dc||"").replace(/^'/,"")!==d2.dc){DB.kh[kk]={sdt:d2.sdt,dc:d2.dc};srv("suaKhach",{ten:d2.ten,sdt:d2.sdt,dc:d2.dc}).then(function(){toast("Đã lưu "+d2.ten+" vào danh bạ khách")},function(){})}}
           toast("Đã tạo vận đơn "+x.ma);vdDlg(x.ma)}
         catch(e){t.disabled=false;msg("err","Chưa tạo được: "+(e&&e.message||e))}};
     }catch(e){b.disabled=false;msg("err","Lỗi: "+(e&&e.message||e))}};
@@ -1874,7 +1881,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER="47";
+var APP_VER="48";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
