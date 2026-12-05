@@ -1,6 +1,6 @@
 // Lưu sẵn giao diện app để mở được khi không có mạng.
 // Khi sửa app, tăng số phiên bản này để máy tải bản mới.
-var VER = 'banhang-v32';
+var VER = 'banhang-v33';
 var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

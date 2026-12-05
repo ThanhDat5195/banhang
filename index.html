@@ -1015,13 +1015,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 32)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 33)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 32)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 33)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1090,28 +1090,34 @@ function renderChat(){
 function drawRef(){var r=$("chatRef");if(!r)return;if(!CHAT_REF){r.classList.add("hidden");return}
   r.classList.remove("hidden");r.innerHTML='<span>📦 '+esc(CHAT_REF.sum)+'</span><button title="Bỏ đơn đính kèm" id="chatRefX">×</button>';$("chatRefX").onclick=function(){CHAT_REF=null;drawRef()}}
 function chatOrder(o){CHAT_REF={key:o.key||"",sum:orderSum(o)};if(!isNV())CHAT_ROOM="";show("chat");setTimeout(function(){$("chatText").focus()},50)}
-async function trySend(m){m.err=false;m.pending=true;renderChat();rtSend(m);
-  try{var r=await srv("guiTin",{from:m.from,text:m.text,ref:m.ref,refKey:m.refKey,id:m.id,phong:m.room});
+async function trySend(m){m.err=false;if(!m.rtSent)m.pending=true;renderChat();
+  rtSend(m).then(function(ok){if(ok&&m.pending&&!m.err){m.pending=false;renderChat()}});
+  try{var r=await srv("guiTin",{from:m.from,text:m.text,ref:m.ref,refKey:m.refKey,id:m.id,phong:m.room,lai:m.thu?1:0});
     m.pending=false;if(r&&r.t)m.t=r.t;CHAT_PEND=CHAT_PEND.filter(function(x){return x!==m});mergeChat([m]);renderChat()}
-  catch(e){m.pending=false;m.err=true;renderChat();toast("Chưa gửi được: "+(e&&e.message||e))}}
+  catch(e){m.thu=(m.thu||0)+1;if(m.rtSent&&m.thu<4){m.pending=false;renderChat();setTimeout(function(){trySend(m)},m.thu*4000);return}
+    m.pending=false;m.err=true;renderChat();toast("Chưa gửi được: "+(e&&e.message||e))}}
 function sendChat(){var ta=$("chatText"),tx=ta.value.trim();if(!tx&&!CHAT_REF)return;
   var m={t:Date.now(),from:myName(),text:tx,ref:CHAT_REF?CHAT_REF.sum:"",refKey:CHAT_REF?CHAT_REF.key:"",id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),room:CHAT_ROOM,pending:true};
   CHAT_PEND.push(m);ta.value="";ta.style.height="";CHAT_REF=null;trySend(m)}
 var CHAT_POLLING=false,CHAT_LASTPOLL=0;
 /* Kênh tức thì: tin được mã hoá ngay trên máy (khoá chỉ máy chủ Apps Script cấp cho đúng người), chuyển qua ntfy.sh, tới máy kia trong ~1 giây. Sheet vẫn lưu mọi tin. */
-var RT={on:false,es:[],keys:{},sig:"",sent:{}};
+var RT={on:false,es:[],keys:{},sig:"",sent:{},list:[],last:0};
 function u8(b64){return Uint8Array.from(atob(b64),function(c){return c.charCodeAt(0)})}
 function b64(u){var s="";u=new Uint8Array(u);for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
 async function rtStart(list){
   if(!window.EventSource||!window.crypto||!crypto.subtle)return;
-  var sig=JSON.stringify(list);if(sig===RT.sig)return;RT.sig=sig;
+  var sig=JSON.stringify(list);if(sig===RT.sig)return;RT.sig=sig;RT.list=list;RT.last=Date.now();
+  var mt=CHAT.reduce(function(a,m){return Math.max(a,+m.t||0)},0),since=mt?String(Math.max(Math.floor(mt/1000)-60,Math.floor(Date.now()/1000)-43200)):"10m";
   RT.es.forEach(function(e){e.close()});RT.es=[];RT.keys={};RT.on=false;
   for(var i=0;i<list.length;i++){var r=list[i];
     try{var k=await crypto.subtle.importKey("raw",u8(r.key),"AES-GCM",false,["encrypt","decrypt"]);RT.keys[r.phong]={topic:r.topic,k:k}}catch(e){continue}
-    (function(phong,k){var es=new EventSource("https://ntfy.sh/"+encodeURIComponent(RT.keys[phong].topic)+"/sse?since=5m");
-      es.onopen=function(){RT.on=true};es.onerror=function(){RT.on=RT.es.some(function(x){return x.readyState===1})};
-      es.onmessage=function(ev){rtRecv(ev.data,phong,k)};RT.es.push(es)})(r.phong,k)}
+    (function(phong,k){var es=new EventSource("https://ntfy.sh/"+encodeURIComponent(RT.keys[phong].topic)+"/sse?since="+since);
+      es.onopen=function(){RT.on=true;RT.last=Date.now()};es.addEventListener("keepalive",function(){RT.last=Date.now()});es.addEventListener("open",function(){RT.last=Date.now()});es.onerror=function(){RT.on=RT.es.some(function(x){return x.readyState===1})};
+      es.onmessage=function(ev){RT.last=Date.now();rtRecv(ev.data,phong,k)};RT.es.push(es)})(r.phong,k)}
 }
+function rtLai(){if(!RT.list.length)return;RT.sig="";rtStart(RT.list)}
+setInterval(function(){if(!document.hidden&&RT.list.length&&Date.now()-RT.last>75000)rtLai()},15000);
+window.addEventListener("online",rtLai);window.addEventListener("pageshow",function(e){if(e.persisted)rtLai()});
 async function rtRecv(data,phong,k){try{
   var d=JSON.parse(data);if(d.event!=="message"||!d.message)return;var p=String(d.message).split(".");if(p[0]!=="v1"||RT.sent[d.message])return;
   var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:u8(p[1])},k,u8(p[2]));var m=JSON.parse(new TextDecoder().decode(pt));
@@ -1119,11 +1125,12 @@ async function rtRecv(data,phong,k){try{
   var x={t:+m.t||Date.now(),from:String(m.from||""),text:String(m.text||""),ref:String(m.ref||""),refKey:String(m.refKey||""),id:String(m.id),room:phong,rt:true};
   var fresh=mergeChat([x]);if(fresh.length){notifyNew(fresh);if(S.view==="chat")renderChat();else drawChatBadge()}
 }catch(e){}}
-async function rtSend(m){try{var R=RT.keys[m.room||""];if(!R||m.rtSent)return;
+async function rtSend(m){if(m.rtSent)return true;try{var R=RT.keys[m.room||""];if(!R)return false;
   var iv=crypto.getRandomValues(new Uint8Array(12)),body=JSON.stringify({t:m.t,from:m.from,text:m.text,ref:m.ref,refKey:m.refKey,id:m.id,room:m.room||""});
   var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},R.k,new TextEncoder().encode(body));var msg="v1."+b64(iv)+"."+b64(ct);if(msg.length>3800)return;
-  RT.sent[msg]=1;var x=new XMLHttpRequest();x.open("POST","https://ntfy.sh/"+encodeURIComponent(R.topic));x.onload=function(){if(x.status<300)m.rtSent=true};x.send(msg);
-}catch(e){}}
+  RT.sent[msg]=1;return await new Promise(function(ok){var x=new XMLHttpRequest();x.open("POST","https://ntfy.sh/"+encodeURIComponent(R.topic));x.timeout=8000;
+  x.onload=function(){if(x.status<300){m.rtSent=true;ok(true)}else ok(false)};x.onerror=x.ontimeout=function(){ok(false)};x.send(msg)});
+}catch(e){return false}}
 async function pollChat(){if(CHAT_POLLING||!navigator.onLine||document.hidden)return;if(typeof cfg==="function"&&!cfg().key)return;
   CHAT_POLLING=true;CHAT_LASTPOLL=Date.now();try{var r=await srv("docTin",{sau:CHAT.reduce(function(a,m){return Math.max(a,m.t)},0)});var fresh=mergeChat((r&&r.chat||[]).map(rowToMsg));
     if(fresh.length){notifyNew(fresh);if(S.view==="chat")renderChat();else drawChatBadge()}}catch(e){}finally{CHAT_POLLING=false}}
@@ -1213,8 +1220,8 @@ async function nvDo(data,okText){var m=$("nvMsg");m.className="msg info";m.textC
   ta.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!("ontouchstart" in window)){e.preventDefault();sendChat()}});
   $("chatList").onclick=function(e){var r=e.target.closest("[data-oref]");if(r){var o=DB.orders.filter(function(x){return x.key===r.getAttribute("data-oref")})[0];if(o)openOrder(o);else toast("Đơn này không còn trong sổ hoặc anh/chị không xem được.");return}
     var q=e.target.closest("[data-retry-msg]");if(q){var m=CHAT_PEND.filter(function(x){return x.id===q.getAttribute("data-retry-msg")})[0];if(m)trySend(m)}};
-  setInterval(function(){var gap=S.view==="chat"?(RT.on?20:4):30;if(Date.now()-CHAT_LASTPOLL>=gap*1000)pollChat()},2000);
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)pollChat()});
+  setInterval(function(){var gap=S.view==="chat"?(RT.on?10:3):(RT.on?30:15);if(Date.now()-CHAT_LASTPOLL>=gap*1000)pollChat()},2000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden){rtLai();CHAT_LASTPOLL=0;pollChat()}});
 })();
 
 /* ---------- Danh bạ khách hàng + chia vùng theo địa chỉ ---------- */
@@ -1671,7 +1678,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER="32";
+var APP_VER="33";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
