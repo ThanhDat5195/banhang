@@ -649,7 +649,8 @@ function ordersHTML(list,limit){
         '<div class="oi">'+items+'</div><label class="pd" data-pay="'+esc(o.id)+'"><input type="checkbox"'+(pa?' checked':'')+'> Đã thu</label></div></div>';
   }).join("")+(more?'<div class="mute" style="padding-top:8px">…còn nữa, gõ thêm chữ để lọc gọn hơn.</div>':'');
 }
-function yearsOf(){var y={};DB.months.forEach(function(m){y[m.key.slice(0,4)]=1});return Object.keys(y).sort()}
+function yearsOf(){var y={};DB.months.forEach(function(m){y[m.key.slice(0,4)]=1});var c=+todayISO().slice(0,4),den=Math.max(2036,c+10);for(var i=Math.min(c,2026);i<=den;i++)y[String(i)]=1;return Object.keys(y).sort()}
+function thangCuaNam(y){var L=DB.months.filter(function(m){return m.key.slice(0,4)===y});if(L.length)return L;L=[];for(var i=1;i<=12;i++)L.push({key:y+"-"+String(i).padStart(2,"0"),name:"Tháng "+i+"/"+y,label:"T"+i});return L}
 function monthLabel(m){return "T"+(+m.key.slice(5))}
 function hasNoPrice(o){return o.lines.some(function(l){return !l.tt&&!l.km})}
 /* Ghi chú: mỗi dòng ô "Ghi chú" = ghi chú riêng của món ("🎁 KM" ở đầu = khuyến mãi). Dòng đầu: "ghi chú món | ghi chú đơn". Đơn cũ không có "|" thì cả ô dòng đầu là ghi chú đơn. */
@@ -664,9 +665,9 @@ function renderSo(){
   var ms=monthsWithData(); if(!S.month&&ms.length) S.month=ms[ms.length-1].key;
   if(!S.year) S.year=(S.month||todayISO()).slice(0,4);
   var ys=yearsOf();
-  yearSel($("yearChips"),ys.map(function(y){return{v:y,t:"Năm "+y}}),S.year,function(v){S.year=v;S.flag="";var inY=DB.months.filter(function(m){return m.key.slice(0,4)===v}),wd=monthsWithData().filter(function(m){return m.key.slice(0,4)===v});var pick=wd.length?wd[wd.length-1]:inY[inY.length-1];S.month=pick?pick.key:S.month;renderSo()});
+  yearSel($("yearChips"),ys.map(function(y){return{v:y,t:"Năm "+y}}),S.year,function(v){S.year=v;S.flag="";var inY=thangCuaNam(v),wd=monthsWithData().filter(function(m){return m.key.slice(0,4)===v});var pick=wd.length?wd[wd.length-1]:inY[inY.length-1];S.month=pick?pick.key:S.month;renderSo()});
   Array.prototype.forEach.call($("yearChips").children,function(b){b.classList.add("yr")});
-  chips($("monthChips"),DB.months.filter(function(m){return m.key.slice(0,4)===S.year}).map(function(m){return{v:m.key,t:monthLabel(m)}}),S.flag?"":S.month,function(v){S.month=v;S.flag="";renderSo()});
+  chips($("monthChips"),thangCuaNam(S.year).map(function(m){return{v:m.key,t:monthLabel(m)}}),S.flag?"":S.month,function(v){S.month=v;S.flag="";renderSo()});
   var nG=DB.orders.filter(hasNoPrice).length, nN=DB.orders.filter(function(o){return o.debt&&o.debt.con>0}).length;
   var fl=[];if(nG)fl.push({v:"gia",t:"⚠ Chưa có giá · "+nG});if(nN)fl.push({v:"no",t:"💰 Còn nợ · "+nN});
   chips($("flagChips"),fl,S.flag,function(v){S.flag=S.flag===v?"":v;renderSo()});
@@ -712,7 +713,7 @@ function renderTim(){
 function pct(a,b){if(!b)return "";var x=(a-b)/b*100;return '<div class="'+(x>=0?'up':'down')+'" style="font-size:11px">'+(x>=0?'▲':'▼')+Math.abs(x).toFixed(0)+'% so tháng trước</div>'}
 function renderBC(){
   var ys=yearsOf(); if(!S.rYear) S.rYear=(S.month||todayISO()).slice(0,4);
-  chips($("rYears"),ys.map(function(y){return{v:y,t:"Năm "+y}}),S.rYear,function(v){S.rYear=v;S.rMonth=null;renderBC()});
+  yearSel($("rYears"),ys.map(function(y){return{v:y,t:"Năm "+y}}),S.rYear,function(v){S.rYear=v;S.rMonth=null;renderBC()});
   Array.prototype.forEach.call($("rYears").children,function(b){b.classList.add("yr")});
   $("rYearName").textContent=S.rYear;
   var by={};DB.months.forEach(function(m){by[m.key]={a:0,h:0,z:0}});
@@ -1050,13 +1051,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 46)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 47)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 46)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 47)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1873,7 +1874,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER="46";
+var APP_VER="47";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
