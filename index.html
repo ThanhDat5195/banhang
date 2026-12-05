@@ -1015,13 +1015,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 34)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 35)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 34)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 35)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1186,6 +1186,13 @@ function bindBaoCard(){if(!$("baoBat"))return;
     setTimeout(refreshBaoCard,4000)}
   $("baoBat").onclick=function(){bat(false)};
   $("baoGuiThu").onclick=function(){bat(true)}}
+var CAI_EV=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();CAI_EV=e;var b=$("caiAppBtn");if(b)b.classList.remove("hidden");var c=$("caiAppBar");if(c)c.classList.remove("hidden")});
+window.addEventListener("appinstalled",function(){CAI_EV=null;["caiAppBtn","caiAppBar"].forEach(function(i){var b=$(i);if(b)b.classList.add("hidden")});toast("Đã cài app lên máy")});
+async function caiApp(){if(!CAI_EV){toast("Mở menu ⋮ của trình duyệt, chọn \"Cài đặt ứng dụng\" hoặc \"Thêm vào màn hình chính\"");return}CAI_EV.prompt();try{await CAI_EV.userChoice}catch(e){}CAI_EV=null}
+(function(){var d=document.createElement("div");d.id="caiAppBar";d.className="hidden";d.style.cssText="position:fixed;left:12px;right:12px;bottom:84px;z-index:60;background:#2f6fed;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25);font-weight:600";
+  d.innerHTML='<span style="flex:1">📲 Cài app lên điện thoại để mở nhanh và nhận thông báo</span><button id="caiAppBtn" class="btn" style="width:auto;background:#fff;color:#2f6fed">Cài</button><button id="caiAppX" class="btn" style="width:auto;background:transparent;color:#fff">✕</button>';
+  document.body.appendChild(d);$("caiAppBtn").onclick=caiApp;$("caiAppX").onclick=function(){d.classList.add("hidden")}})();
 function refreshBaoCard(){var c=$("baoCard");if(!c||c.contains(document.activeElement))return;c.outerHTML=baoCardHTML();bindBaoCard()}
 function renderNV(){
   var list=NV.slice().sort(function(a,b){return (a[1]==="Chủ"?0:1)-(b[1]==="Chủ"?0:1)});
@@ -1678,7 +1685,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER="34";
+var APP_VER="35";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
