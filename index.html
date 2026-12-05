@@ -399,6 +399,7 @@ body.nv nav [data-v=ncc],body.nv #bankCard,body.nv #slCard,body.nv #vdBtn,body.n
     <button class="btn g" id="khBack" style="margin-bottom:10px">‹ Quay lại</button>
     <div class="card"><h2 id="khName" style="margin:0;font-size:19px"></h2><div class="mute" id="khInfo" style="font-size:13px"></div>
       <div class="kpi" id="khKpi"></div><div class="mute" style="font-size:12px">Hay mua</div><div id="khTop"></div></div>
+    <div class="card" id="khHist"></div>
     <div class="card" id="khOrders"></div>
   </section>
 
@@ -760,7 +761,13 @@ function renderKh(){
   $("khKpi").innerHTML='<div class="stat"><span>Số đơn</span><b>'+list.length+'</b></div><div class="stat"><span>Tổng mua</span><b>'+money(tong)+'</b></div><div class="stat"><span>Còn nợ</span><b class="'+(no?'down':'')+'">'+money(no)+'</b></div>';
   var P={};list.forEach(function(o){o.lines.forEach(function(l){var p=P[l.sp]||(P[l.sp]={sl:0,tt:0,dvt:l.dvt,n:0});p.sl+=l.sl;p.tt+=l.tt;p.n++})});
   $("khTop").innerHTML='<table>'+Object.keys(P).sort(function(a,b){return P[b].tt-P[a].tt}).slice(0,8).map(function(k){var p=P[k];return '<tr><td>'+esc(k)+' <span class="mute" style="font-size:12px">'+p.n+' lần</span></td><td><span class="mute">'+p.sl.toLocaleString("vi-VN")+' '+esc(p.dvt)+'</span> · '+money(p.tt)+'</td></tr>'}).join("")+'</table>';
-  $("khOrders").innerHTML=ordersHTML(list);
+  $("khOrders").innerHTML='<div class="mute" style="font-size:12px;margin-bottom:6px">Các đơn</div>'+ordersHTML(list);
+  var rows=[],lim=S.khAll?1e9:60,dem=0;list.forEach(function(o){if(dem>=lim){dem+=o.lines.length;return}
+    var h='<div class="khh" data-kho="'+esc(o.id)+'" style="cursor:pointer;border-top:1px solid var(--line);padding:8px 0"><div style="display:flex;justify-content:space-between;font-size:13px" class="mute"><span>📅 '+esc(String(o.date).slice(0,10))+' · '+esc(o.seller||"")+'</span><span>Đơn '+money(o.total)+'</span></div>';
+    o.lines.forEach(function(l){dem++;h+='<div style="margin-top:5px"><div style="text-align:left">'+esc(l.sp)+(l.note?' <span class="mute" style="font-size:12px">('+esc(l.note)+')</span>':'')+'</div><div style="display:flex;justify-content:space-between;font-size:13px"><span class="mute">'+l.sl.toLocaleString("vi-VN")+' '+esc(l.dvt||"")+(l.km?' · <span class="kmt">🎁 Quà tặng</span>':l.gia?' × '+money(l.gia):' · <span style="color:var(--warn)">chưa có giá</span>')+'</span><b style="font-weight:600'+(l.km?';color:#c2255c':'')+'">'+(l.km?'0đ':l.tt?money(l.tt):'')+'</b></div></div>'});
+    rows.push(h+'</div>')});
+  $("khHist").innerHTML='<b>🛒 Lịch sử mua</b><div class="mute" style="font-size:12px;margin:2px 0 4px">Mới nhất ở trên. Bấm vào để mở đơn.</div>'+(rows.length?rows.join("")+(dem>lim?'<button class="btn g" id="khAll" style="margin-top:8px">Xem tất cả ('+list.length+' đơn)</button>':''):'<div class="mute">Chưa mua gì.</div>');
+  $("khHist").onclick=function(e){if(e.target.id==="khAll"){S.khAll=1;renderKh();return}var r=e.target.closest("[data-kho]");if(r){var o=findOrder(r.getAttribute("data-kho"));if(o)openOrder(o)}};
 }
 
 /* ---------- Chi tiết đơn: sửa, xoá, công nợ, gửi, in ---------- */
@@ -1043,13 +1050,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 45)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 46)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 45)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 46)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1384,11 +1391,11 @@ function suaKhachDlg(ten){var k=(DB.kh||{})[ten.toLowerCase()]||{},dl=$("dlg"),n
     '<label>Số điện thoại</label><input id="ekSdt" inputmode="tel" autocomplete="off" value="'+esc(String(k.sdt||"").replace(/^'/,""))+'"'+(nv?' readonly':'')+'>'+
     '<label style="margin-top:8px;display:block">Địa chỉ</label><textarea id="ekDc" rows="2" style="width:100%"'+(nv?' readonly':'')+'>'+esc(String(k.dc||"").replace(/^'/,""))+'</textarea>'+
     '<div class="mute" id="ekVung" style="font-size:12px;margin-top:4px"></div><div id="ekMsg" style="margin-top:8px"></div>'+
-    '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'+(nv?'':'<button class="btn p" id="ekSave">Lưu</button>')+'<button class="btn g" id="ekCopy">Chép thông tin</button><button class="btn g" id="ekClose">Đóng</button></div>';
+    '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'+(nv?'':'<button class="btn p" id="ekSave">Lưu</button>')+'<button class="btn g" id="ekCopy">Chép thông tin</button><button class="btn g" id="ekHist">🛒 Lịch sử mua</button><button class="btn g" id="ekClose">Đóng</button></div>';
   $("dlgWrap").classList.remove("hidden");
   function vung(){var t=timTinh($("ekDc").value)||timTinh(ten);$("ekVung").textContent=t?"Vùng: "+t.tinh+" · "+VUNG[t.v]:"Chưa nhận ra tỉnh/thành từ địa chỉ."}
   vung();$("ekDc").oninput=vung;
-  $("ekClose").onclick=closeDlg;
+  $("ekClose").onclick=closeDlg;$("ekHist").onclick=function(){S.khAll=0;openKh(ten)};
   $("ekCopy").onclick=function(){var t=[ten,$("ekSdt").value.trim(),$("ekDc").value.trim()].filter(Boolean).join("\n");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast("Đã chép, dán vào Zalo hoặc app giao hàng")},function(){toast(t)})};
   if($("ekSave"))$("ekSave").onclick=async function(){var b=this,m=$("ekMsg");b.disabled=true;m.className="msg info";m.textContent="Đang lưu…";
     try{var sdt=$("ekSdt").value.trim(),dc=$("ekDc").value.trim();await srv("suaKhach",{ten:ten,sdt:sdt,dc:dc});
@@ -1866,7 +1873,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER="45";
+var APP_VER="46";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
