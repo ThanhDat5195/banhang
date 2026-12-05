@@ -1015,13 +1015,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 39)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 40)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 39)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 40)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1659,11 +1659,23 @@ function refreshSlCard(){var c=$("slCard");if(!c||c.contains(document.activeElem
 (function(){var cai=$("v-cai");if(!cai)return;cai.insertAdjacentHTML("beforeend",baoCardHTML());bindBaoCard()})();
 function bankCardHTML(){var b=BANK||{};
   return '<div class="card" id="bankCard"><b>💳 Tài khoản nhận tiền (QR chuyển khoản)</b><div class="mute" style="font-size:13px;margin:4px 0 10px">Nhập 1 lần. Mỗi đơn sẽ có nút “QR chuyển khoản” với đúng số tiền, khách quét là chuyển được.</div>'+
+    '<button class="btn g" id="bkUp" style="width:100%;margin-bottom:10px">📷 Tải ảnh mã QR ngân hàng lên (tự điền)</button><input type="file" id="bkFile" accept="image/*" class="hidden">'+
     '<label>Ngân hàng</label><select id="bkBank"><option value="">Chọn ngân hàng…</option>'+BANKS.map(function(x){return '<option value="'+x[0]+'"'+(b.bank===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'}).join("")+'</select>'+
     '<label style="margin-top:8px;display:block">Số tài khoản</label><input id="bkStk" inputmode="numeric" autocomplete="off" value="'+esc(b.stk||"")+'">'+
     '<label style="margin-top:8px;display:block">Tên chủ tài khoản</label><input id="bkTen" autocomplete="off" placeholder="VD: NGUYEN PHAN THANH DAT" value="'+esc(b.ten||"")+'">'+
     '<div style="margin-top:10px"><button class="btn p" id="bkSave">Lưu tài khoản</button></div><div id="bkMsg" style="margin-top:8px"></div></div>'}
-function bindBankCard(){if(!$("bkSave"))return;$("bkSave").onclick=async function(){var m=$("bkMsg"),d={bank:$("bkBank").value,stk:$("bkStk").value.replace(/\s/g,""),ten:boDau($("bkTen").value).trim().toUpperCase()};
+function qrDocAnh(file){return new Promise(function(ok,no){var im=new Image(),u=URL.createObjectURL(file);im.onload=async function(){try{
+    var sc=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);var g=c.getContext("2d");g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    if(window.BarcodeDetector){try{var r=await new BarcodeDetector({formats:["qr_code"]}).detect(c);if(r&&r[0])return ok(r[0].rawValue)}catch(e){}}
+    if(!window.jsQR)await new Promise(function(a,b){var sc2=document.createElement("script");sc2.src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";sc2.integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx";sc2.crossOrigin="anonymous";sc2.onload=a;sc2.onerror=function(){b(new Error("Không tải được bộ đọc mã QR, kiểm tra mạng"))};document.head.appendChild(sc2)});
+    var d=g.getImageData(0,0,c.width,c.height),q=window.jsQR(d.data,c.width,c.height,{inversionAttempts:"attemptBoth"});q?ok(q.data):no(new Error("Không thấy mã QR trong ảnh"))}catch(e){no(e)}};im.onerror=function(){no(new Error("Không mở được ảnh"))};im.src=u})}
+function bindBankCard(){if(!$("bkSave"))return;
+  $("bkUp").onclick=function(){$("bkFile").click()};
+  $("bkFile").onchange=async function(){var f=this.files&&this.files[0],m=$("bkMsg");this.value="";if(!f)return;m.className="msg info";m.textContent="Đang đọc mã QR…";
+    try{var raw=await qrDocAnh(f),tk=qrDocVietQR(raw);if(!tk){m.className="msg err";m.textContent="Mã này không phải QR chuyển khoản ngân hàng (VietQR). Hãy dùng ảnh QR nhận tiền trong app ngân hàng.";return}
+      $("bkBank").value=tk.bank;$("bkStk").value=tk.stk;if(tk.chu)$("bkTen").value=tk.chu;
+      m.className="msg ok";m.textContent="Đã đọc: "+bankTen(tk.bank)+" · "+tk.stk+(tk.chu?" · "+tk.chu:"")+". "+(tk.chu?"":"Mã không có tên chủ tài khoản, hãy gõ thêm tên. ")+"Bấm “Lưu tài khoản” để lưu.";if(!tk.chu)$("bkTen").focus()}
+    catch(e){m.className="msg err";m.textContent=(e&&e.message||e)+". Chụp rõ, đủ cả mã QR rồi thử lại, hoặc nhập tay."}};$("bkSave").onclick=async function(){var m=$("bkMsg"),d={bank:$("bkBank").value,stk:$("bkStk").value.replace(/\s/g,""),ten:boDau($("bkTen").value).trim().toUpperCase()};
   if(!d.bank||!/^\d{4,20}$/.test(d.stk)){m.className="msg err";m.textContent="Chọn ngân hàng và nhập số tài khoản (chỉ số).";return}
   m.className="msg info";m.textContent="Đang lưu…";try{var r=await srv("caiDat",{bank:d});BANK=r&&r.bank||d;$("bkTen").value=BANK.ten;m.className="msg ok";m.textContent="Đã lưu. Mở một đơn bấm “💳 QR chuyển khoản” để thử."}catch(e){m.className="msg err";m.textContent="Lỗi: "+(e&&e.message||e)}}}
 (function(){var cai=$("v-cai");if(!cai)return;var nc=$("nvCard");if(nc)nc.insertAdjacentHTML("beforebegin",bankCardHTML());else cai.insertAdjacentHTML("beforeend",bankCardHTML());bindBankCard()})();
@@ -1784,7 +1796,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER="39";
+var APP_VER="40";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
