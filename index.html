@@ -761,7 +761,7 @@ function receiptHTML(o){
     o.lines.map(function(l){return '<tr><td>'+esc(l.sp)+'<br>'+l.sl.toLocaleString("vi-VN")+' '+esc(l.dvt)+(l.gia?' x '+money(l.gia):'')+'</td><td class="r">'+(l.tt?money(l.tt):'—')+'</td></tr>'}).join("")+'</table>'+
     '<div class="t"><span>TỔNG</span><span>'+money(o.total)+'</span></div>'+
     (o.debt&&o.debt.con>0?'<div class="t" style="font-size:13px"><span>Đã trả</span><span>'+money(o.debt.paid)+'</span></div><div class="t" style="font-size:13px"><span>Còn nợ</span><span>'+money(o.debt.con)+'</span></div>':'')+
-    (BANK&&BANK.stk?'<div class="c" style="margin-top:8px"><img src="'+esc(qrDataUrl(qrSoTien(o),qrNoiDung(o)))+'" style="width:46mm;height:46mm"><div>Quét mã để chuyển khoản<br>'+esc(bankTen(BANK.bank))+' · '+esc(BANK.stk)+'<br>'+esc(BANK.ten)+'</div></div>':'')+
+    tkDung(tkMacDinh(o.seller),function(){return BANK&&BANK.stk?'<div class="c" style="margin-top:8px"><img src="'+esc(qrDataUrl(qrSoTien(o),qrNoiDung(o)))+'" style="width:46mm;height:46mm"><div>Quét mã để chuyển khoản<br>'+esc(bankTen(BANK.bank))+' · '+esc(BANK.stk)+'<br>'+esc(BANK.ten)+'</div></div>':''})+
     '<p class="c">Cảm ơn quý khách!</p></body></html>';
 }
 function printOrder(o){var f=$("printFrame");f.srcdoc=receiptHTML(o);f.onload=function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}f.onload=null}}
@@ -1015,13 +1015,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 40)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 41)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 40)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 41)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1048,7 +1048,7 @@ function mergeChat(list){var have={};CHAT.forEach(function(m){have[m.id||m.t+m.f
   CHAT.sort(function(a,b){return a.t-b.t});return fresh}
 function notifyNew(fresh){if(!fresh.length||!CHAT_MAXT)return;var m=fresh[fresh.length-1];baoChuong();if(document.hidden){baoHe(m);return}if(S.view==="chat")return;toast("💬 "+m.from+": "+(m.text||m.ref).slice(0,70))}
 function applyRole(raw){
-  ME=raw.me||{role:"chu",ten:""};BANK=raw.bank||null;SL=raw.saoLuu||null;TNCC=raw.tncc||[];VD=raw.vandon||[];VTP=raw.vtp||null;
+  ME=raw.me||{role:"chu",ten:""};BANK=raw.bank||null;BANKDS=raw.bankDs||[];SL=raw.saoLuu||null;TNCC=raw.tncc||[];VD=raw.vandon||[];VTP=raw.vtp||null;
   document.body.classList.toggle("nv",isNV());
   NV=raw.nhanVien||[];NN={};(raw.nguoiNhap||[]).forEach(function(r){NN[r[0]]=r[1]});
   if(ME.ten&&!isNV())$("who").textContent="Chào "+ME.ten;
@@ -1373,7 +1373,10 @@ function suaKhachDlg(ten){var k=(DB.kh||{})[ten.toLowerCase()]||{},dl=$("dlg"),n
   $("dkList").onclick=function(e){if(e.target.closest("a.tel"))return;var r=e.target.closest("[data-dk]");if(r)suaKhachDlg(r.getAttribute("data-dk"))}})();
 
 /* ---------- QR chuyển khoản (VietQR) ---------- */
-var BANK=null;
+var BANK=null,BANKDS=[];
+function tkTatCa(){var L=[];if(BANK&&BANK.stk)L.push({id:"c",ten:"TK chính",bank:BANK.bank,stk:BANK.stk,chu:BANK.ten||"",cua:""});(BANKDS||[]).forEach(function(x,i){if(x&&x.stk)L.push({id:"d"+i,ten:x.ten||("TK "+(i+2)),bank:x.bank,stk:x.stk,chu:x.chu||"",cua:x.cua||""})});return L}
+function tkMacDinh(ai){var L=tkTatCa();return L.filter(function(x){return x.cua&&x.cua===ai})[0]||L.filter(function(x){return x.cua&&x.cua===ME.ten})[0]||L[0]||null}
+function tkDung(t,fn){var b0=BANK;if(t)BANK={bank:t.bank,stk:t.stk,ten:t.chu};try{return fn()}finally{BANK=b0}}
 var BANKS=[["VCB","Vietcombank","970436"],["ICB","VietinBank","970415"],["BIDV","BIDV","970418"],["VBA","Agribank","970405"],["TCB","Techcombank","970407"],["MB","MB Bank","970422"],["ACB","ACB","970416"],["VPB","VPBank","970432"],["TPB","TPBank","970423"],["STB","Sacombank","970403"],["HDB","HDBank","970437"],["VIB","VIB","970441"],["SHB","SHB","970443"],["MSB","MSB","970426"],["OCB","OCB","970448"],["SEAB","SeABank","970440"],["LPB","LPBank","970449"],["EIB","Eximbank","970431"],["NAB","Nam A Bank","970428"],["BAB","Bac A Bank","970409"],["VCCB","Bản Việt (Timo)","970454"],["SCB","SCB","970429"],["ABB","ABBANK","970425"],["KLB","KienlongBank","970452"],["PGB","PGBank","970430"],["VAB","VietABank","970427"],["NCB","NCB","970419"],["BVB","BaoViet Bank","970438"],["CAKE","CAKE","546034"],["UBANK","Ubank"]];
 /* ---------- Tạo mã QR ngay trong app (không cần mạng) ---------- */
 var QRGEN=(function(){
@@ -1475,7 +1478,11 @@ function billDlg(o){var dl=$("dlg"),cv=billCanvas(o),url=cv.toDataURL("image/png
     if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(e){if(e&&e.name!=="AbortError")luu()});return}
     if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){navigator.clipboard.write([new ClipboardItem({"image/png":blob})]).then(function(){toast("Đã chép ảnh bill. Mở Zalo, bấm Ctrl+V để dán gửi khách")},luu);return}
     luu()}}
-function qrDlg(o){var dl=$("dlg");
+function qrDlg(o,id){var L=tkTatCa(),t=L.filter(function(x){return x.id===id})[0]||tkMacDinh(o.seller);
+  tkDung(t,function(){qrDlgCore(o)});
+  if(t&&L.length>1&&$("qImg")){$("qImg").parentNode.insertAdjacentHTML("beforebegin",'<div class="chips" id="qTkDs" style="margin-top:8px">'+L.map(function(x){return '<button class="chip'+(x.id===t.id?' on':'')+'" data-tk="'+x.id+'">'+esc(x.ten)+' · '+esc(bankTen(x.bank))+'</button>'}).join("")+'</div>');
+    $("qTkDs").onclick=function(e){var b=e.target.closest("[data-tk]");if(b)qrDlg(o,b.getAttribute("data-tk"))}}}
+function qrDlgCore(o){var dl=$("dlg"),BK=BANK;
   if(!BANK||!BANK.stk){dl.innerHTML='<h3><span>QR chuyển khoản</span></h3><div class="msg info">Chưa cài tài khoản nhận tiền. '+(isNV()?'Nhờ chủ cửa hàng cài trong ⚙.':'Vào ⚙ › “Tài khoản nhận tiền” để nhập ngân hàng, số tài khoản, tên chủ tài khoản (làm 1 lần).')+'</div><div style="display:flex;gap:8px;margin-top:12px">'+(isNV()||!$("v-cai")?'':'<button class="btn p" id="qGo">Mở cài đặt</button>')+'<button class="btn g" id="qBack">‹ Quay lại</button></div>';
     if($("qGo"))$("qGo").onclick=function(){closeDlg();show("cai");setTimeout(function(){var c=$("bankCard");if(c)c.scrollIntoView({block:"center"})},50)};$("qBack").onclick=function(){openOrder(o)};return}
   var tien=qrSoTien(o),nd=qrNoiDung(o),cv=qrCanvas(tien,nd,o.customer),url=cv?cv.toDataURL("image/png"):qrUrl(tien,nd),blob=null,txt="Chuyển khoản "+money(tien)+" · "+bankTen(BANK.bank)+" "+BANK.stk+" · ND: "+nd;
@@ -1485,7 +1492,7 @@ function qrDlg(o){var dl=$("dlg");
     '<div class="mute" style="font-size:13px;text-align:center'+(cv?';display:none':'')+'">'+esc(bankTen(BANK.bank))+' · <b>'+esc(BANK.stk)+'</b> · '+esc(BANK.ten||"")+'<br>Nội dung: <b>'+esc(nd)+'</b></div>'+
     '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn p" id="qShare" style="flex:1 1 100%;font-size:16px;padding:12px">📤 Gửi QR qua Zalo</button><button class="btn g" id="qCopy">Chép số TK</button><button class="btn g" id="qSave">⬇ Lưu ảnh</button><button class="btn g" id="qBack">‹ Quay lại</button></div>';
   $("qBack").onclick=function(){openOrder(o)};
-  $("qCopy").onclick=function(){var t=bankTen(BANK.bank)+" "+BANK.stk+" "+(BANK.ten||"")+"\nSố tiền: "+money(tien)+"\nNội dung: "+nd;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast("Đã chép, dán vào Zalo")},function(){toast(t)})};
+  $("qCopy").onclick=function(){var t=bankTen(BK.bank)+" "+BK.stk+" "+(BK.ten||"")+"\nSố tiền: "+money(tien)+"\nNội dung: "+nd;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast("Đã chép, dán vào Zalo")},function(){toast(t)})};
   var fname="QR-"+nd+".png";
   function luuAnh(){var a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();toast("Đã lưu ảnh QR. Gửi ảnh này cho khách trên Zalo")}
   $("qSave").onclick=luuAnh;
@@ -1502,10 +1509,10 @@ function qrDocVietQR(p){try{var t=qrTlv(String(p||"")),m=t["38"]&&qrTlv(t["38"])
 /* Nút "Chia sẻ QR" ở thanh menu: chọn mã QR, bấm Copy rồi dán vào Zalo. Không cần mở đơn */
 function qrDsRieng(){try{return JSON.parse(localStorage.getItem("qr_ds")||"[]")}catch(e){return[]}}
 function qrDsLuu(L){try{localStorage.setItem("qr_ds",JSON.stringify(L));return true}catch(e){toast("Máy hết chỗ lưu ảnh, hãy dùng ảnh nhỏ hơn");return false}}
-function qrDanhSach(){var L=[];if(BANK&&BANK.stk)L.push({id:"chinh",loai:"tk",ten:"TK chính",bank:BANK.bank,stk:BANK.stk,chu:BANK.ten});
+function qrDanhSach(){var L=tkTatCa().map(function(x){x.loai="tk";return x});
   qrDsRieng().forEach(function(x,i){x.id="r"+i;x.rieng=i;L.push(x)});return L}
 function qrNhanhDlg(chon){var dl=$("dlg"),L=qrDanhSach();
-  var sel=L.filter(function(x){return x.id===chon})[0]||L.filter(function(x){return x.id===localStorage.getItem("qr_chon")})[0]||L[0];
+  var md=tkMacDinh(ME.ten),sel=L.filter(function(x){return x.id===chon})[0]||L.filter(function(x){return x.id===localStorage.getItem("qr_chon")})[0]||L.filter(function(x){return md&&x.id===md.id})[0]||L[0];
   var st={tien:0,nd:"",cv:null,blob:null,url:"",fname:"QR.png",txt:""};
   dl.innerHTML='<h3><span>Chia sẻ QR</span></h3>'+
     (L.length?'<div class="chips" id="qDs" style="margin-bottom:10px">'+L.map(function(x){return '<button class="chip'+(x===sel?' on':'')+'" data-q="'+x.id+'">'+esc(x.ten)+(x.loai==="tk"?' · '+esc(bankTen(x.bank)):'')+'</button>'}).join("")+'</div>':'<div class="msg info" style="margin-bottom:10px">Chưa có mã QR nào. Bấm “＋ Thêm mã QR” bên dưới để thêm ảnh QR ngân hàng'+(isNV()?'':', hoặc cài tài khoản chính trong ⚙')+'.</div>')+
@@ -1517,7 +1524,7 @@ function qrNhanhDlg(chon){var dl=$("dlg"),L=qrDanhSach();
     '<label style="margin-top:8px;display:block">Chọn ảnh mã QR (chụp màn hình QR từ app ngân hàng)</label><input id="qaFile" type="file" accept="image/*">'+
     '<div class="mute" style="font-size:12px;margin:8px 0 4px">Hoặc nhập tài khoản (để QR tự có số tiền):</div><select id="qaBank"><option value="">Ngân hàng…</option>'+BANKS.filter(function(x){return x[2]}).map(function(x){return '<option value="'+x[0]+'">'+esc(x[1])+'</option>'}).join("")+'</select>'+
     '<div class="khx" style="margin-top:6px"><input id="qaStk" inputmode="numeric" autocomplete="off" placeholder="Số tài khoản"><input id="qaChu" autocomplete="off" placeholder="Tên chủ tài khoản"></div>'+
-    '<div style="margin-top:8px"><button class="btn p" id="qaSave">Lưu mã QR</button></div><div class="mute" style="font-size:12px;margin-top:6px">Mã này lưu trên máy này. Máy của vợ/chồng cần thêm riêng.</div></div>';
+    '<div style="margin-top:8px"><button class="btn p" id="qaSave">Lưu mã QR</button></div><div class="mute" style="font-size:12px;margin-top:6px">Mã này chỉ lưu trên máy này. Muốn cả 2 máy cùng thấy, thêm tài khoản trong ⚙ › Tài khoản nhận tiền.</div></div>';
   $("dlgWrap").classList.remove("hidden");$("qBack").onclick=closeDlg;
   if($("qDs"))$("qDs").onclick=function(e){var b=e.target.closest("[data-q]");if(b){localStorage.setItem("qr_chon",b.getAttribute("data-q"));qrNhanhDlg(b.getAttribute("data-q"))}};
   $("qAdd").onclick=function(){$("qAddBox").classList.toggle("hidden");$("qaTen").focus()};
@@ -1663,13 +1670,45 @@ function bankCardHTML(){var b=BANK||{};
     '<label>Ngân hàng</label><select id="bkBank"><option value="">Chọn ngân hàng…</option>'+BANKS.map(function(x){return '<option value="'+x[0]+'"'+(b.bank===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'}).join("")+'</select>'+
     '<label style="margin-top:8px;display:block">Số tài khoản</label><input id="bkStk" inputmode="numeric" autocomplete="off" value="'+esc(b.stk||"")+'">'+
     '<label style="margin-top:8px;display:block">Tên chủ tài khoản</label><input id="bkTen" autocomplete="off" placeholder="VD: NGUYEN PHAN THANH DAT" value="'+esc(b.ten||"")+'">'+
-    '<div style="margin-top:10px"><button class="btn p" id="bkSave">Lưu tài khoản</button></div><div id="bkMsg" style="margin-top:8px"></div></div>'}
+    '<div style="margin-top:10px"><button class="btn p" id="bkSave">Lưu tài khoản</button></div><div id="bkMsg" style="margin-top:8px"></div>'+tkKhacHTML()+'</div>'}
+var TK_CUA=["Ann","Him"];
+function tkCuaTxt(c){return c?"mặc định cho đơn của "+c:"dùng chung"}
+function tkKhacHTML(){var D=BANKDS||[];
+  return '<div id="tkKhac" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><b>Tài khoản khác ('+D.length+'/4)</b><div class="mute" style="font-size:13px;margin:4px 0 8px">VD tài khoản của Ann và của Him. Cả 2 máy cùng thấy. Đơn của ai sẽ tự dùng tài khoản của người đó, vẫn đổi được khi mở QR.</div>'+
+    D.map(function(x,i){return '<div class="nvrow"><span class="nm">'+esc(x.ten||"TK")+'<br><span class="mute" style="font-weight:400;font-size:12px">'+esc(bankTen(x.bank))+' · '+esc(x.stk)+' · '+esc(x.chu||"")+' · '+esc(tkCuaTxt(x.cua))+'</span></span><button class="btn g" data-tkxoa="'+i+'">Xoá</button></div>'}).join("")+
+    (D.length<4?'<button class="btn g" id="tkMo" style="margin-top:6px">＋ Thêm tài khoản</button><div id="tkBox" class="hidden" style="margin-top:8px">'+
+      '<button class="btn g" id="tkUp" style="width:100%;margin-bottom:8px">📷 Tải ảnh mã QR lên (tự điền)</button><input type="file" id="tkFile" accept="image/*" class="hidden">'+
+      '<label>Tên gọi</label><input id="tkTen" autocomplete="off" maxlength="30" placeholder="VD: TK Ann">'+
+      '<label style="margin-top:8px;display:block">Mặc định cho đơn của</label><select id="tkCua"><option value="">Không (dùng chung)</option>'+TK_CUA.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join("")+'</select>'+
+      '<label style="margin-top:8px;display:block">Ngân hàng</label><select id="tkBank"><option value="">Chọn ngân hàng…</option>'+BANKS.filter(function(x){return x[2]}).map(function(x){return '<option value="'+x[0]+'">'+esc(x[1])+'</option>'}).join("")+'</select>'+
+      '<label style="margin-top:8px;display:block">Số tài khoản</label><input id="tkStk" inputmode="numeric" autocomplete="off">'+
+      '<label style="margin-top:8px;display:block">Tên chủ tài khoản</label><input id="tkChu" autocomplete="off">'+
+      '<div style="margin-top:10px"><button class="btn p" id="tkLuu">Lưu tài khoản này</button></div></div>':'')+
+    '<div id="tkMsg" style="margin-top:8px"></div></div>'}
+async function tkLuuDs(D,okTxt){var m=$("tkMsg");m.className="msg info";m.textContent="Đang lưu…";
+  try{var r=await srv("caiDat",{ds:D});if(!r||!r.bankDs)throw new Error("Máy chủ chưa cập nhật, nhắn em nhé");BANKDS=r.bankDs;var c=$("tkKhac");c.outerHTML=tkKhacHTML();bindTkKhac();$("tkMsg").className="msg ok";$("tkMsg").textContent=okTxt}
+  catch(e){m.className="msg err";m.textContent="Lỗi: "+(e&&e.message||e)}}
+function bindTkKhac(){var c=$("tkKhac");if(!c)return;
+  c.onclick=function(e){var b=e.target.closest("[data-tkxoa]");if(!b)return;if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Bấm lần nữa";return}
+    var D=(BANKDS||[]).slice();D.splice(+b.getAttribute("data-tkxoa"),1);tkLuuDs(D,"Đã xoá.")};
+  if(!$("tkMo"))return;
+  $("tkMo").onclick=function(){$("tkBox").classList.toggle("hidden")};
+  $("tkUp").onclick=function(){$("tkFile").click()};
+  $("tkFile").onchange=async function(){var f=this.files&&this.files[0],m=$("tkMsg");this.value="";if(!f)return;m.className="msg info";m.textContent="Đang đọc mã QR…";
+    try{var tk=qrDocVietQR(await qrDocAnh(f));if(!tk){m.className="msg err";m.textContent="Mã này không phải QR chuyển khoản ngân hàng (VietQR).";return}
+      $("tkBank").value=tk.bank;$("tkStk").value=tk.stk;if(tk.chu)$("tkChu").value=tk.chu;
+      m.className="msg ok";m.textContent="Đã đọc: "+bankTen(tk.bank)+" · "+tk.stk+(tk.chu?" · "+tk.chu:"")+". "+(tk.chu?"":"Gõ thêm tên chủ tài khoản. ")+"Đặt tên gọi rồi bấm Lưu."}
+    catch(e){m.className="msg err";m.textContent=(e&&e.message||e)+". Thử ảnh rõ hơn hoặc nhập tay."}};
+  $("tkLuu").onclick=function(){var d={ten:$("tkTen").value.trim(),cua:$("tkCua").value,bank:$("tkBank").value,stk:$("tkStk").value.replace(/\D/g,""),chu:boDau($("tkChu").value).trim().toUpperCase()};
+    if(!d.bank||d.stk.length<4){$("tkMsg").className="msg err";$("tkMsg").textContent="Chọn ngân hàng và nhập số tài khoản.";return}
+    if(!d.ten)d.ten=d.cua?"TK "+d.cua:"TK "+((BANKDS||[]).length+2);
+    tkLuuDs((BANKDS||[]).concat([d]),"Đã lưu "+d.ten+".")}}
 function qrDocAnh(file){return new Promise(function(ok,no){var im=new Image(),u=URL.createObjectURL(file);im.onload=async function(){try{
     var sc=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);var g=c.getContext("2d");g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
     if(window.BarcodeDetector){try{var r=await new BarcodeDetector({formats:["qr_code"]}).detect(c);if(r&&r[0])return ok(r[0].rawValue)}catch(e){}}
     if(!window.jsQR)await new Promise(function(a,b){var sc2=document.createElement("script");sc2.src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";sc2.integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx";sc2.crossOrigin="anonymous";sc2.onload=a;sc2.onerror=function(){b(new Error("Không tải được bộ đọc mã QR, kiểm tra mạng"))};document.head.appendChild(sc2)});
     var d=g.getImageData(0,0,c.width,c.height),q=window.jsQR(d.data,c.width,c.height,{inversionAttempts:"attemptBoth"});q?ok(q.data):no(new Error("Không thấy mã QR trong ảnh"))}catch(e){no(e)}};im.onerror=function(){no(new Error("Không mở được ảnh"))};im.src=u})}
-function bindBankCard(){if(!$("bkSave"))return;
+function bindBankCard(){if(!$("bkSave"))return;bindTkKhac();
   $("bkUp").onclick=function(){$("bkFile").click()};
   $("bkFile").onchange=async function(){var f=this.files&&this.files[0],m=$("bkMsg");this.value="";if(!f)return;m.className="msg info";m.textContent="Đang đọc mã QR…";
     try{var raw=await qrDocAnh(f),tk=qrDocVietQR(raw);if(!tk){m.className="msg err";m.textContent="Mã này không phải QR chuyển khoản ngân hàng (VietQR). Hãy dùng ảnh QR nhận tiền trong app ngân hàng.";return}
@@ -1796,7 +1835,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER="40";
+var APP_VER="41";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
