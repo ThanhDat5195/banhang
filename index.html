@@ -155,7 +155,7 @@ nav button{position:relative}.badge{position:absolute;top:4px;left:50%;margin-le
 #vdBtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round}
 /* ===== Danh bạ khách (bản 22) ===== */
 #dkList .grp{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:14px 4px 6px}
-#dkList .card{padding:0;overflow:hidden}
+#dkList .card{padding:0;overflow:hidden}.dkr .gkc{width:20px;height:20px;flex:0 0 auto;margin:0 4px 0 0;accent-color:var(--pri)}.dkr.gksel{background:var(--pri-soft,#eef4ff)}#gkBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;background:#fff;border:1px solid var(--line);box-shadow:0 8px 28px rgba(15,23,42,.18);border-radius:14px;padding:8px 10px 8px 16px;display:flex;gap:8px;align-items:center;white-space:nowrap}
 .dkr{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--line);cursor:pointer}
 .dkr:first-child{border-top:0}.dkr:hover{background:#f8fafc}
 .dkr .av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px}
@@ -406,7 +406,7 @@ body.nv nav [data-v=ncc],body.nv #gopKhBtn,body.nv #bankCard,body.nv #slCard,bod
   </section>
 
   <section id="v-dskh" class="hidden">
-    <div class="card"><div style="display:flex;gap:8px"><input id="dkq" placeholder="🔍 Tìm tên, số điện thoại hoặc địa chỉ…" autocomplete="off" style="flex:1"><button class="btn g" id="gopKhBtn" style="white-space:nowrap">🔀 Gộp khách trùng</button></div>
+    <div class="card"><div style="display:flex;gap:8px"><input id="dkq" placeholder="🔍 Tìm tên, số điện thoại hoặc địa chỉ…" autocomplete="off" style="flex:1"><button class="btn g" id="gopKhBtn" style="white-space:nowrap">☑ Chọn để gộp / đổi tên</button></div>
       <div class="chips" id="dkVung" style="margin-top:10px"></div><div class="chips" id="dkTinh" style="margin-top:8px"></div></div>
     <div id="dkList"></div>
   </section>
@@ -1065,7 +1065,7 @@ async function nSave(){
 }
 
 /* ---------- views & loading ---------- */
-function show(v){S.view=v;var ym=document.querySelector(".ymrow");if(ym)ym.classList.toggle("hidden",v!=="so");["so","nhap","tim","bc","nk","kho","kh","chat","nv","dskh","vd","ncc","cai"].forEach(function(k){$("v-"+k).classList.toggle("hidden",k!==v)});
+function show(v){S.view=v;if(v!=="dskh"&&S.gkOn&&typeof gkBar==="function"){S.gkOn=false;S.gkSel={};gkBar()}var ym=document.querySelector(".ymrow");if(ym)ym.classList.toggle("hidden",v!=="so");["so","nhap","tim","bc","nk","kho","kh","chat","nv","dskh","vd","ncc","cai"].forEach(function(k){$("v-"+k).classList.toggle("hidden",k!==v)});
   Array.prototype.forEach.call(document.querySelectorAll("nav button"),function(b){b.classList.toggle("on",b.getAttribute("data-v")===(v==="kh"?S.back:v))});var ab=document.querySelector("nav button.on");if(ab&&ab.scrollIntoView)try{ab.scrollIntoView({inline:"nearest",block:"nearest"})}catch(e){}render()}
 function render(){ if(!DB.months.length) return; ({so:renderSo,tim:renderTim,bc:renderBC,kho:renderKho,nk:renderNK,kh:renderKh,nhap:function(){},chat:renderChat,nv:renderNV,dskh:renderDsKh,vd:renderVD,ncc:renderNcc,cai:function(){}})[S.view]() }
 function afterLoad(raw,fromCache){
@@ -1075,13 +1075,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 71)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 72)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 71)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 72)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1406,7 +1406,7 @@ function renderDsKh(){
     return '<div class="grp">'+esc(g)+(v!=="X"?'<span class="vg '+v+'">'+VUNG[v].replace("Miền ","")+'</span>':'')+' · '+G[g].length+'</div><div class="card">'+G[g].map(function(c){
       var h=0;for(var i=0;i<c.ten.length;i++)h=(h*31+c.ten.charCodeAt(i))>>>0;
       var miss=!c.sdt&&!c.dc,nm=c.ten.replace(/^(anh|chị|chi|cô|chú|bác|em|a|c)\s+/i,"");
-      return '<div class="dkr" data-dk="'+esc(c.ten)+'"><span class="av" style="background:'+AVC[h%AVC.length]+'">'+esc((nm[0]||"?").toUpperCase())+'</span>'+
+      return '<div class="dkr'+(S.gkOn&&S.gkSel[c.ten]?' gksel':'')+'" data-dk="'+esc(c.ten)+'">'+(S.gkOn?'<input type="checkbox" class="gkc"'+(S.gkSel[c.ten]?' checked':'')+'>':'')+'<span class="av" style="background:'+AVC[h%AVC.length]+'">'+esc((nm[0]||"?").toUpperCase())+'</span>'+
         '<div class="bd"><div class="nm">'+esc(c.ten)+'</div>'+(c.sdt?'<div class="ph">'+esc(c.sdt)+'</div>':'')+'<div class="ad'+(miss?' miss':'')+'">'+(miss?'Chưa có SĐT, địa chỉ · bấm để thêm':(c.dc?'📍 '+esc(c.dc):'Chưa có địa chỉ'))+'</div></div>'+
         (c.sdt?'<a class="tel" href="tel:'+esc(c.sdt.replace(/[^\d+]/g,""))+'">📞 '+esc(c.sdt)+'</a>':'')+'</div>'}).join("")+'</div>'}).join("")
     :'<div class="card mute">Không tìm thấy khách nào.</div>';
@@ -1430,7 +1430,7 @@ function suaKhachDlg(ten){var k=(DB.kh||{})[ten.toLowerCase()]||{},dl=$("dlg"),n
     catch(e){b.disabled=false;m.className="msg err";m.textContent="Lỗi: "+(e&&e.message||e)}};
 }
 (function(){$("dkq").addEventListener("input",function(){renderDsKh()});
-  $("dkList").onclick=function(e){if(e.target.closest("a.tel"))return;var r=e.target.closest("[data-dk]");if(r)suaKhachDlg(r.getAttribute("data-dk"))}})();
+  $("dkList").onclick=function(e){if(e.target.closest("a.tel"))return;var r=e.target.closest("[data-dk]");if(!r)return;var t=r.getAttribute("data-dk");if(S.gkOn){S.gkSel=S.gkSel||{};if(S.gkSel[t])delete S.gkSel[t];else S.gkSel[t]=1;r.classList.toggle("gksel",!!S.gkSel[t]);var cb=r.querySelector(".gkc");if(cb)cb.checked=!!S.gkSel[t];gkBar();return}suaKhachDlg(t)}})();
 
 /* ---------- QR chuyển khoản (VietQR) ---------- */
 var BANK=null,BANKDS=[];
@@ -1892,24 +1892,31 @@ function vdDlg(ma){var v=vdRows().filter(function(x){return x.ma===ma})[0];if(!v
   if($("vTaoLai"))$("vTaoLai").onclick=function(){var od=donCuaVd(v);if(od)vtpDlg(od,v)};
   if($("vDaHuy"))$("vDaHuy").onclick=async function(){var t=this;t.disabled=true;try{var r=await srv("vtp",{op:"daHuy",ma:v.ma});VD=r.vandon||VD;if(typeof renderVD==="function")renderVD();if(typeof vdBaoTre==="function")vdBaoTre();var od=donCuaVd(v);if(od){toast("Đã huỷ "+v.ma+". Mở form tạo lại đơn Viettel",4000);vtpDlg(od,v)}else{toast("Đã đánh dấu huỷ "+v.ma);closeDlg()}}catch(e){t.disabled=false;toast("Chưa cập nhật được: "+(e&&e.message||e))}};
 }
-function gopKhDlg(){var dl=$("dlg");
-  dl.innerHTML='<h3><span>🔀 Gộp khách trùng</span></h3><div class="mute" style="font-size:13px">Đơn hàng, công nợ của khách bị gộp sẽ chuyển sang khách giữ lại. SĐT, địa chỉ còn thiếu sẽ lấy từ khách bị gộp. App tự sao lưu Sheet trước khi gộp.</div>'+
-    '<label>Khách bị gộp (tên sẽ bị xoá)<input id="gkTu" list="dlCust" autocomplete="off" placeholder="VD: Anh Quang"></label>'+
-    '<label>Gộp vào khách (giữ lại tên này)<input id="gkVao" list="dlCust" autocomplete="off" placeholder="VD: Anh Quang Nguyễn"></label>'+
+function gkBar(){var b=$("gkBar"),n=Object.keys(S.gkSel||{}).length;
+  if(!S.gkOn||S.view!=="dskh"){if(b)b.remove();return}
+  if(!b){b=document.createElement("div");b.id="gkBar";document.body.appendChild(b)}
+  b.innerHTML='<span>Đã chọn <b>'+n+'</b> khách</span><button class="btn p" id="gkGo"'+(n<1?' disabled':'')+'>🔀 '+(n>1?'Gộp':'Đổi tên')+'</button><button class="btn g" id="gkHuy">Huỷ</button>';
+  $("gkGo").onclick=gopKhDlg;$("gkHuy").onclick=function(){S.gkOn=false;S.gkSel={};renderDsKh();gkBar()}}
+function gkBat(){S.gkOn=!S.gkOn;S.gkSel={};renderDsKh();gkBar()}
+function gopKhDlg(){var ds=Object.keys(S.gkSel||{});if(!ds.length)return;var dl=$("dlg");
+  dl.innerHTML='<h3><span>🔀 '+(ds.length>1?'Gộp '+ds.length+' khách':'Đổi tên khách')+'</span></h3><div class="mute" style="font-size:13px">'+(ds.length>1?'Chọn tên giữ lại. Đơn hàng, công nợ của các tên kia chuyển sang tên này; SĐT, địa chỉ còn thiếu được lấy bổ sung. ':'')+'App tự sao lưu Sheet trước khi làm.</div>'+
+    (ds.length>1?'<div style="margin-top:10px">'+ds.map(function(t,i){return '<label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:500"><input type="radio" name="gkGiu" value="'+esc(t)+'"'+(i?'':' checked')+' style="width:auto"> '+esc(t)+'</label>'}).join("")+'</div>':'')+
+    '<label>Đặt tên mới '+(ds.length>1?'(không bắt buộc)':'')+'<input id="gkTen" autocomplete="off" placeholder="'+(ds.length>1?'Để trống = giữ tên đã chọn':'Tên mới cho '+esc(ds[0]))+'"></label>'+
     '<div id="gkMsg" class="mute" style="margin-top:8px;font-size:13px"></div>'+
     '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" id="gkOk">Kiểm tra</button><button class="btn g" id="gkDong">Đóng</button></div>';
   $("dlgWrap").classList.remove("hidden");$("gkDong").onclick=closeDlg;var dem=null;
-  var lay=function(){return{tu:$("gkTu").value.trim(),vao:$("gkVao").value.trim()}};
-  $("gkTu").oninput=$("gkVao").oninput=function(){dem=null;$("gkOk").textContent="Kiểm tra";$("gkOk").classList.remove("d","sure");$("gkOk").classList.add("p");$("gkMsg").textContent=""};
-  $("gkOk").onclick=async function(){var t=this,x=lay();if(!x.tu||!x.vao){toast("Chọn đủ 2 khách");return}
-    if(x.tu.toLowerCase()===x.vao.toLowerCase()){toast("Hai tên giống nhau");return}
+  var lay=function(){var r=dl.querySelector('input[name=gkGiu]:checked'),giu=r?r.value:ds[0];return{giu:giu,tu:ds.filter(function(t){return t!==giu}),ten:$("gkTen").value.trim()}};
+  var reset=function(){dem=null;var b=$("gkOk");b.textContent="Kiểm tra";b.classList.remove("d","sure");b.classList.add("p");$("gkMsg").textContent=""};
+  $("gkTen").oninput=reset;Array.prototype.forEach.call(dl.querySelectorAll('input[name=gkGiu]'),function(x){x.onchange=reset});
+  $("gkOk").onclick=async function(){var t=this,x=lay(),moi=x.ten||x.giu;
+    if(!x.tu.length&&(!x.ten||x.ten.toLowerCase()===x.giu.toLowerCase())){toast("Nhập tên mới");return}
     t.disabled=true;try{
-      if(!dem){var r=await srv("gopKhach",{tu:x.tu,vao:x.vao,thu:true});dem=r;
-        $("gkMsg").innerHTML='Sẽ đổi <b>'+r.don+'</b> đơn'+(r.congNo?' và <b>'+r.congNo+'</b> dòng công nợ':'')+' từ <b>'+esc(x.tu)+'</b> sang <b>'+esc(x.vao)+'</b>.'+(r.coA?' Xoá tên "'+esc(x.tu)+'" khỏi danh sách khách.':'')+(!r.don&&!r.coA?' <span style="color:#c92a2a">Không thấy khách này.</span>':'');
-        if(r.don||r.coA){t.textContent="Gộp ngay";t.classList.remove("p");t.classList.add("d","sure")}t.disabled=false;return}
-      t.textContent="Đang sao lưu và gộp…";var r2=await srv("gopKhach",{tu:x.tu,vao:x.vao});
-      closeDlg();toast("Đã gộp "+r2.don+" đơn vào "+x.vao,5000);refresh(true)
-    }catch(e){t.disabled=false;toast("Chưa gộp được: "+(e&&e.message||e))}}}
+      if(!dem){var r=await srv("gopKhach",{tu:x.tu,giu:x.giu,ten:x.ten,thu:true});dem=r;
+        $("gkMsg").innerHTML='Sẽ đổi <b>'+r.don+'</b> đơn'+(r.congNo?' và <b>'+r.congNo+'</b> dòng công nợ':'')+' sang tên <b>'+esc(moi)+'</b>.';
+        t.textContent=ds.length>1?"Gộp ngay":"Đổi tên ngay";t.classList.remove("p");t.classList.add("d","sure");t.disabled=false;return}
+      t.textContent="Đang sao lưu và cập nhật…";var r2=await srv("gopKhach",{tu:x.tu,giu:x.giu,ten:x.ten});
+      closeDlg();S.gkOn=false;S.gkSel={};gkBar();toast("Xong: "+r2.don+" đơn mang tên "+moi,5000);refresh(true)
+    }catch(e){t.disabled=false;toast("Chưa làm được: "+(e&&e.message||e))}}}
 function tenKh(t){var c=(DB.customers||[]).filter(function(n){return String(n).trim().toLowerCase()===t})[0];return c||t}
 function vtpDlg(o,cu){var dl=$("dlg"),k=(DB.kh||{})[String(o.customer||"").trim().toLowerCase()]||{};
   if(!VTP||!VTP.coToken||!VTP.nguoiGui){dl.innerHTML='<h3><span>🚚 Tạo đơn Viettel Post</span></h3><div class="msg info">'+(!VTP||!VTP.coToken?'Chưa kết nối Viettel Post. Anh/chị cất token Viettel vào Script Properties (VTP_TOKEN) rồi bấm ↻.':'Cần nhập địa chỉ lấy hàng 1 lần trong ⚙ › Viettel Post.')+'</div><div style="display:flex;gap:8px;margin-top:12px">'+($("v-cai")?'<button class="btn p" id="vGo">Mở cài đặt</button>':'')+'<button class="btn g" id="vBack">‹ Quay lại</button></div>';
@@ -1973,7 +1980,7 @@ function refreshVtpCard(){var c=$("vtpCard");if(!c||c.contains(document.activeEl
   $("vdList").onclick=function(e){var c=e.target.closest("[data-vc]");if(c){vcDlg(c.getAttribute("data-vc"));return}var r=e.target.closest("[data-vd]");if(r)vdDlg(r.getAttribute("data-vd"))};
   var cai=$("v-cai");if(cai){var bc=$("bankCard");if(bc)bc.insertAdjacentHTML("afterend",vtpCardHTML());else cai.insertAdjacentHTML("beforeend",vtpCardHTML());bindVtpCard()}
 })();
-if($("gopKhBtn"))$("gopKhBtn").onclick=gopKhDlg;
+if($("gopKhBtn"))$("gopKhBtn").onclick=gkBat;
 Array.prototype.forEach.call(document.querySelectorAll("nav button"),function(b){b.onclick=function(){var v=b.getAttribute("data-v");if(v==="qr"){qrNhanhDlg();return}show(v)}});
 Array.prototype.forEach.call($("fSeller").children,function(b){b.onclick=function(){setSeller(b.textContent)}});
 $("addLine").onclick=newLine;
@@ -2001,7 +2008,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "71";
+var APP_VER = "72";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
