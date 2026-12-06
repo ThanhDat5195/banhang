@@ -1070,13 +1070,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 62)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 63)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 62)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 63)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1814,7 +1814,10 @@ function nhanTuIn(v,w){w=w||window.open("","nhanvtp","popup=yes,width=460,height
 async function vdIn(mas,kho){toast("Đang lấy nhãn in…");var w=null;try{w=window.open("","_blank");if(w)w.document.write('<p style="font:16px system-ui;padding:20px">Đang lấy nhãn in từ Viettel Post…</p>')}catch(e){}
   try{var r=await srv("vtp",{op:"in",ma:mas}),u=kho==="a5"?r.a5:r.a6;if(w&&!w.closed)w.location.href=u;else window.open(u,"_blank")||(location.href=u)}catch(e){var em=String(e&&e.message||e);if(/order/i.test(em)&&w&&!w.closed&&mas.length===1){var vv=vdRows().filter(function(x){return x.ma===mas[0]})[0];if(vv){nhanTuIn(vv,w);toast("Viettel chưa trả nhãn, app in nhãn tự tạo có mã vạch vận đơn",6000);return}}if(w&&!w.closed)w.close();toast("Chưa in được: "+em)}}
 async function vdHuy(ma,btn){if(!btn.classList.contains("sure")){btn.classList.add("sure");btn.textContent="Bấm lần nữa để huỷ";return}
-  btn.disabled=true;try{var r=await srv("vtp",{op:"huy",ma:ma});VD=r.vandon||VD;toast("Đã huỷ vận đơn "+ma);if(S.view==="vd")renderVD();closeDlg()}catch(e){btn.disabled=false;toast("Chưa huỷ được: "+(e&&e.message||e))}}
+  btn.disabled=true;var xong=function(r){VD=r.vandon||VD;if(S.view==="vd")renderVD();var v=vdRows().filter(function(x){return x.ma===ma})[0],od=v&&donCuaVd(v);if(od){toast("Đã huỷ "+ma+". Mở form tạo lại đơn Viettel",4000);vtpDlg(od,v)}else{toast("Đã huỷ vận đơn "+ma);closeDlg()}};
+  try{xong(await srv("vtp",{op:"huy",ma:ma}))}catch(e){var em=String(e&&e.message||e);
+    if(/đã h[uủ]y|da huy|cancel/i.test(em)){try{xong(await srv("vtp",{op:"daHuy",ma:ma}));return}catch(e2){em=String(e2&&e2.message||e2)}}
+    btn.disabled=false;toast("Chưa huỷ được: "+em)}}
 var VCT=[],VC_HANG=[["Shopee (SPX)","https://spx.vn/track?"],["GHTK","https://i.ghtk.vn/"],["GHN","https://donhang.ghn.vn/?order_code="],["J&T Express","https://jtexpress.vn/vi/tracking?type=track&billcode="],["Ninja Van","https://www.ninjavan.co/vi-vn/tracking?id="],["Nhà xe / gửi xe",""],["Grab / giao tay",""],["Khác",""]];
 function vcRows(){return VCT.map(function(r){var s=function(x){return String(x||"").replace(/^'/,"")};return{tay:1,id:s(r[0]),key:s(r[1]),ten:s(r[2]),hang:s(r[3]),ma:s(r[4]),luc:s(r[5]),xong:s(r[6])==="Đã giao",ngGiao:s(r[7]),note:s(r[8]),st:s(r[6])==="Đã giao"?501:200,cod:0}}).reverse()}
 function vcOfOrder(o){return vcRows().filter(function(x){return x.key===o.key})[0]}
@@ -1960,7 +1963,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "62";
+var APP_VER = "63";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
