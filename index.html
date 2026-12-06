@@ -256,6 +256,22 @@ nav button.nhapbtn:active b{transform:scale(.95)}
 nav .badge{top:0;margin-left:10px;border:2px solid #101c3d;line-height:14px}
 .navgap{flex:0 0 28px;min-width:28px;max-width:none;position:relative}.navgap:after{content:"";position:absolute;left:50%;top:18%;bottom:18%;border-left:1px solid rgba(255,255,255,.18)}
 @media(max-width:600px){.navgap{flex:0 0 8px;min-width:8px}}
+@media(min-width:1000px){
+body{padding-bottom:24px;padding-left:220px}
+nav{top:var(--hdH,62px);bottom:0;left:0;right:auto;width:220px;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:0;padding:4px 0 16px;overflow-y:auto;background:#fff;border-top:0;border-right:1px solid #e5e7eb;box-shadow:2px 0 10px rgba(16,24,40,.05)}
+nav button{flex:0 0 auto;max-width:none;display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:0;font-size:14.5px;font-weight:500;color:#344054;text-align:left;white-space:nowrap;border-bottom:1px solid #eef0f3}
+nav button b{margin:0;width:24px;height:24px;flex:0 0 24px;border-radius:0;color:#667085;background:none}
+nav button b svg{width:21px;height:21px}
+nav button:hover{background:#f7f8fa;color:#101828}
+nav button.on{color:#ee0033;font-weight:600;background:#fff5f6;box-shadow:inset -3px 0 0 #ee0033}nav button.on b{background:none;color:#ee0033}
+nav button.nhapbtn{color:#344054;font-weight:600}nav button.nhapbtn.on{color:#ee0033}
+nav button.nhapbtn b{width:28px;height:28px;flex:0 0 28px;border-radius:8px;box-shadow:0 2px 6px rgba(59,130,246,.4)}
+nav button.nhapbtn b svg{width:18px;height:18px}
+nav button.nhapbtn.on b{box-shadow:0 2px 6px rgba(59,130,246,.4)}
+nav button .badge{left:30px;top:5px;margin-left:0;border-color:#fff}
+.navgap{flex:0 0 auto;min-width:0;height:10px;margin:0;background:#f2f4f7;border-bottom:1px solid #eef0f3}.navgap:after{display:none}
+#gkBar{left:calc(50% + 110px)}
+}
 @media(max-width:600px){nav{padding:7px 4px calc(7px + env(safe-area-inset-bottom));gap:0}nav button{font-size:10.5px}nav button b{width:40px;height:30px}nav button.nhapbtn b{width:46px}}
 @media(max-width:600px){nav:has(> button:nth-child(9)){overflow-x:auto;justify-content:flex-start;scrollbar-width:none}nav:has(> button:nth-child(9))::-webkit-scrollbar{display:none}nav:has(> button:nth-child(9)) button{flex:0 0 auto;min-width:62px}}
 @media(max-width:430px){nav{padding-left:2px;padding-right:2px}nav button{font-size:9.5px;letter-spacing:-.02em}nav button b{width:34px;height:28px}nav button b svg{width:20px;height:20px}nav button.nhapbtn b{width:40px}}
@@ -1086,13 +1102,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 80)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 81)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 80)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 81)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2085,7 +2101,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "80";
+var APP_VER = "81";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
