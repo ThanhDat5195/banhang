@@ -426,7 +426,7 @@ body.nv nav [data-v=ncc],body.nv #gopKhBtn,body.nv #vtNnBtn,body.nv #bankCard,bo
   </section>
 
   <section id="v-dskh" class="hidden">
-    <div class="card"><div style="display:flex;gap:8px"><input id="dkq" placeholder="🔍 Tìm tên, số điện thoại hoặc địa chỉ…" autocomplete="off" style="flex:1"><button class="btn g" id="gopKhBtn" style="white-space:nowrap">☑ Chọn để gộp / đổi tên</button><button class="btn g" id="vtNnBtn" style="white-space:nowrap">⬇ SĐT, địa chỉ từ Viettel</button></div>
+    <div class="card"><div style="display:flex;gap:8px"><input id="dkq" placeholder="🔍 Tìm tên, số điện thoại hoặc địa chỉ…" autocomplete="off" style="flex:1"><button class="btn g" id="gopKhBtn" style="white-space:nowrap">☑ Chọn để gộp / đổi tên</button><button class="btn g" id="vtNnBtn" style="white-space:nowrap">⬇ SĐT, địa chỉ từ Viettel/SPX</button></div>
       <div class="chips" id="dkVung" style="margin-top:10px"></div><div class="chips" id="dkTinh" style="margin-top:8px"></div></div>
     <div id="dkList"></div>
   </section>
@@ -1116,13 +1116,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 86)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 87)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 86)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 87)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1960,6 +1960,13 @@ function vtNnTach(txt){var out=[];String(txt||"").split(/\r?\n/).forEach(functio
     var ten=rest.filter(function(c){return c.length<=50&&!/\d{3,}/.test(c)})[0]||"";if(!ten)return;
     var dc=rest.filter(function(c){return c!==ten}).sort(function(a,b){return b.length-a.length})[0]||"";
     out.push({ten:ten,sdt:ph,dc:dc.length>=8?dc:""})});
+  if(!out.length){var L=String(txt||"").split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);
+    L.forEach(function(line,i){var m=line.match(/(?:\+?84|0)[\d .-]{8,13}\d/);if(!m)return;var ph=sdtChuan(m[0]);if(!ph)return;
+      var truoc=line.slice(0,m.index).replace(/[|,;:\-–()\s]+$/,"").replace(/^(tên|người nhận)\s*:?\s*/i,"").trim(),sau=line.slice(m.index+m[0].length).replace(/^[|,;:\-–()\s]+/,"").trim();
+      var ten=truoc;if(!ten&&i>0&&!/\d{6,}/.test(L[i-1].replace(/\D/g,""))&&L[i-1].length<=50)ten=L[i-1];
+      var dc=sau;if(dc.length<8&&L[i+1]&&!/(?:\+?84|0)\d{8,10}/.test(L[i+1].replace(/[ .-]/g,"")))dc=L[i+1];
+      ten=ten.replace(/^(tên|người nhận)\s*:?\s*/i,"").trim();dc=dc.replace(/^(địa chỉ)\s*:?\s*/i,"").trim();
+      if(ten&&ten.length<=50&&!/\d{3,}/.test(ten))out.push({ten:ten,sdt:ph,dc:dc.length>=8?dc:""})})}
   var seen={};return out.filter(function(r){var k=r.sdt+"|"+r.ten.toLowerCase();if(seen[k])return false;seen[k]=1;return true})}
 function vtNnDoi(ds){var kh=dsKhach(),theoSdt={},theoTen={},theoGon={},demTen={},kq=[];
   kh.forEach(function(c){var p=sdtChuan(c.sdt);if(p)(theoSdt[p]=theoSdt[p]||[]).push(c);var t=c.ten.trim().toLowerCase();(theoTen[t]=theoTen[t]||[]).push(c);var g=tenGon(c.ten);if(g)(theoGon[g]=theoGon[g]||[]).push(c)});
@@ -1973,8 +1980,8 @@ function vtNnDoi(ds){var kh=dsKhach(),theoSdt={},theoTen={},theoGon={},demTen={}
     kq.push({r:r,c:cs[0],ds:cs,loai:loai})});
   return kq}
 function vtNnDlg(){var dl=$("dlg");
-  dl.innerHTML='<h3><span>⬇ Lấy SĐT, địa chỉ từ Viettel</span></h3><div class="mute" style="font-size:13px">1. Mở <a href="https://viettelpost.vn/danh-sach-nguoi-nhan" target="_blank">viettelpost.vn › Danh sách người nhận</a>.<br>2. Bôi đen cả bảng (kéo chuột từ dòng đầu tới dòng cuối), bấm Ctrl+C.<br>3. Dán vào ô dưới, bấm Đối chiếu. Có nhiều trang thì dán nối tiếp.<br>App chỉ điền vào chỗ <b>còn trống</b>, không ghi đè SĐT, địa chỉ đã có.</div>'+
-    '<textarea id="vnTxt" rows="6" style="width:100%;margin-top:8px" placeholder="Dán bảng người nhận Viettel vào đây"></textarea>'+
+  dl.innerHTML='<h3><span>⬇ Lấy SĐT, địa chỉ từ Viettel / SPX</span></h3><div class="mute" style="font-size:13px">1. Mở <a href="https://viettelpost.vn/danh-sach-nguoi-nhan" target="_blank">Viettel › Danh sách người nhận</a> hoặc trang sổ địa chỉ người nhận của SPX (spx.vn).<br>2. Bôi đen cả bảng (kéo chuột từ dòng đầu tới dòng cuối), bấm Ctrl+C.<br>3. Dán vào ô dưới, bấm Đối chiếu. Có nhiều trang thì dán nối tiếp.<br>App chỉ điền vào chỗ <b>còn trống</b>, không ghi đè SĐT, địa chỉ đã có.</div>'+
+    '<textarea id="vnTxt" rows="6" style="width:100%;margin-top:8px" placeholder="Dán danh sách người nhận (Viettel hoặc SPX) vào đây"></textarea>'+
     '<div id="vnKq" style="margin-top:8px;max-height:46vh;overflow:auto"></div>'+
     '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" id="vnOk">Đối chiếu</button><button class="btn g" id="vnDong">Đóng</button></div>';
   $("dlgWrap").classList.remove("hidden");$("vnDong").onclick=closeDlg;var KQ=null;
@@ -2115,7 +2122,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "86";
+var APP_VER = "87";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
