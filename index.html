@@ -772,7 +772,7 @@ function renderKh(){
 }
 
 /* ---------- Chi tiết đơn: sửa, xoá, công nợ, gửi, in ---------- */
-var SHOP="Ann & Him";
+var SHOP="Ann Store";
 function findOrder(id){return DB.orders.filter(function(o){return o.id===id})[0]}
 function closeDlg(){$("dlgWrap").classList.add("hidden")}
 function receiptText(o){
@@ -784,7 +784,7 @@ function receiptText(o){
 }
 function receiptHTML(o){
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Phiếu '+esc(o.customer)+'</title><style>@page{size:80mm auto;margin:4mm}body{font:13px/1.4 system-ui,Arial,sans-serif;color:#000;width:72mm;margin:0 auto}h1{font-size:16px;text-align:center;margin:0 0 2px}.c{text-align:center}.r{text-align:right}table{width:100%;border-collapse:collapse;margin:6px 0}td{padding:3px 0;vertical-align:top;border-bottom:1px dashed #999}.t{font-size:15px;font-weight:700;display:flex;justify-content:space-between;margin-top:4px}</style></head><body>'+
-    '<h1>'+esc(SHOP)+'</h1><div class="c">PHIẾU BÁN HÀNG</div><div>Ngày: '+esc(o.date)+'<br>Khách: <b>'+esc(o.customer)+'</b><br>Người bán: '+esc(o.seller)+'</div><table>'+
+    '<h1>'+esc(SHOP)+'</h1><div class="c">PHIẾU BÁN HÀNG</div><div>Ngày: '+esc(o.date)+'<br>Khách hàng: <b>'+esc(o.customer)+'</b><br>Người bán: '+esc(SHOP)+'</div><table>'+
     o.lines.map(function(l){return '<tr><td>'+esc(l.sp)+(l.note?' ('+esc(l.note)+')':'')+'<br>'+l.sl.toLocaleString("vi-VN")+' '+esc(l.dvt)+(l.km?' · Khuyến mãi':l.gia?' x '+money(l.gia):'')+'</td><td class="r">'+(l.tt?money(l.tt):'—')+'</td></tr>'}).join("")+'</table>'+
     '<div class="t"><span>TỔNG</span><span>'+money(o.total)+'</span></div>'+
     (o.debt&&o.debt.con>0?'<div class="t" style="font-size:13px"><span>Đã trả</span><span>'+money(o.debt.paid)+'</span></div><div class="t" style="font-size:13px"><span>Còn nợ</span><span>'+money(o.debt.con)+'</span></div>':'')+
@@ -1057,13 +1057,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 52)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 53)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 52)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 53)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1919,7 +1919,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER="52";
+var APP_VER = "53";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
