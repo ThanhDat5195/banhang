@@ -791,7 +791,14 @@ function receiptHTML(o){
     (o.debt&&o.debt.con>0?'<div class="t" style="font-size:13px"><span>Đã trả</span><span>'+money(o.debt.paid)+'</span></div><div class="t" style="font-size:13px"><span>Còn nợ</span><span>'+money(o.debt.con)+'</span></div>':'')+
     '<p class="c" style="margin:6px 0 0">Cảm ơn quý khách!</p></body></html>';
 }
-function printOrder(o){var f=$("printFrame");f.srcdoc=receiptHTML(o);f.onload=function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}f.onload=null}}
+function printOrder(o){var old=document.getElementById("inXem");if(old)old.remove();
+  var w=document.createElement("div");w.id="inXem";w.style.cssText="position:fixed;inset:0;z-index:60;background:rgba(20,25,35,.55);display:flex;align-items:center;justify-content:center;padding:12px";
+  w.innerHTML='<div style="background:#fff;border-radius:14px;padding:12px;width:min(380px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.3)"><div style="display:flex;justify-content:space-between;align-items:center"><b>Xem trước bill</b><button id="inDong" style="border:0;background:#f2f4f7;border-radius:8px;padding:6px 12px;font-size:15px;cursor:pointer">✕ Đóng</button></div><iframe id="inKhung" title="Bill" style="width:100%;height:min(520px,65vh);border:1px solid #e4e7ec;border-radius:8px;background:#fff"></iframe><button id="inIn" class="btn p">🖨 In bill</button></div>';
+  document.body.appendChild(w);var f=w.querySelector("#inKhung");f.srcdoc=receiptHTML(o);
+  function dong(){w.remove();document.removeEventListener("keydown",phim)}function phim(e){if(e.key==="Escape")dong()}
+  document.addEventListener("keydown",phim);w.querySelector("#inDong").onclick=dong;w.onclick=function(e){if(e.target===w)dong()};
+  w.querySelector("#inIn").onclick=function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}};
+}
 async function shareOrder(o,btn){
   var t=receiptText(o);
   if(navigator.share){try{await navigator.share({title:"Phiếu bán hàng",text:t});return}catch(e){if(e&&e.name==="AbortError")return}}
@@ -1057,13 +1064,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 54)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 55)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 54)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 55)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1919,7 +1926,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "54";
+var APP_VER = "55";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
