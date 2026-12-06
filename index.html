@@ -1118,13 +1118,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 89)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 90)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 89)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 90)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1771,10 +1771,28 @@ function nccDlg(loai){var dl=$("dlg"),tra=loai==="Trả",ds=nccDs(),today=new Da
     try{var r=await srv("tncc",d);TNCC=r.tncc||TNCC;S.ncc=d.ncc;closeDlg();toast(tra?"Đã ghi trả "+money(d.tien)+" cho "+d.ncc:"Đã ghi "+money(d.tien));renderNcc()}
     catch(e){b.disabled=false;m.className="msg err";m.textContent="Chưa lưu được: "+(e&&e.message||e)}};
   setTimeout(function(){$(S.ncc?"pTien":"pNcc").focus()},50)}
+function nccSuaDlg(x){var dl=$("dlg"),m=String(x.mo||"").match(/^(.*) · ([\d.,]+) (\S+) × ([\d.]+)đ$/),ct=!!m;
+  var v=ct?{ten:m[1],sl:num(m[2]),dvt:m[3],gia:num(m[4])}:{ten:x.mo||"",sl:"",dvt:"",gia:""};
+  dl.innerHTML='<h3><span>✏ Sửa hàng nhập</span><span id="sTong">'+money(x.tien)+'</span></h3><div class="mute" style="font-size:13px">'+esc(x.ncc)+'</div>'+
+    '<label>Ngày<input type="date" id="sNgay" value="'+esc(isoOf(x.date))+'"></label>'+
+    '<label>'+(ct?'Tên hàng':'Mô tả')+'<input id="sTen" value="'+esc(v.ten)+'" autocomplete="off"></label>'+
+    (ct?'<div style="display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px"><label>Số lượng<input id="sSl" inputmode="decimal" value="'+v.sl+'"></label><label>Đơn vị<input id="sDvt" value="'+esc(v.dvt)+'" list="dlDvt" autocomplete="off"></label><label>Đơn giá<input id="sGia" inputmode="numeric" value="'+v.gia.toLocaleString("vi-VN")+'"></label></div>'
+       :'<label>Thành tiền<input id="sTien" inputmode="numeric" value="'+x.tien.toLocaleString("vi-VN")+'"></label>')+
+    '<div id="sMsg" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" id="sOk">Lưu</button><button class="btn g" id="sBack">‹ Quay lại</button></div>';
+  $("dlgWrap").classList.remove("hidden");$("sBack").onclick=function(){nccXoaDlg(x)};
+  function tinh(){return ct?Math.round(num($("sSl").value)*num($("sGia").value)):num($("sTien").value)}
+  dl.querySelectorAll("input").forEach(function(i){i.addEventListener("input",function(){$("sTong").textContent=money(tinh())})});
+  $("sOk").onclick=async function(){var b=this,msg=$("sMsg"),tien=tinh(),ten=$("sTen").value.trim(),note;
+    if(ct){var sl=num($("sSl").value),dv=$("sDvt").value.trim()||v.dvt,gia=num($("sGia").value);if(!ten||!(sl>0)||!(gia>0)){msg.className="msg err";msg.textContent="Nhập đủ tên hàng, số lượng, đơn giá.";return}
+      note=ten+" · "+sl.toLocaleString("vi-VN")+" "+dv.replace(/\s+/g," ")+" × "+gia.toLocaleString("vi-VN")+"đ"}else note=ten;
+    if(!(tien>0)){msg.className="msg err";msg.textContent="Thành tiền chưa đúng.";return}
+    b.disabled=true;msg.className="msg info";msg.textContent="Đang lưu…";
+    try{var r=await srv("tncc",{op:"sua",row:x.row,ncc:x.ncc,tienCu:x.tien,ngay:$("sNgay").value,tien:tien,note:note});if(!(r.tncc||[]).some(function(q){return q[8]===x.row&&Math.round(+q[3])===tien}))throw new Error("máy chủ chưa cập nhật bản có nút Sửa. Anh bấm \"Triển khai luôn\" ở thẻ triển khai rồi thử lại.");TNCC=r.tncc;closeDlg();toast("Đã sửa: "+money(tien));renderNcc()}
+    catch(e){b.disabled=false;msg.className="msg err";msg.textContent="Chưa lưu được: "+(e&&e.message||e)}}}
 function nccXoaDlg(x){var dl=$("dlg");
   dl.innerHTML='<h3><span>'+(x.loai==="tra"?'💵 Trả tiền':'📦 Nợ cũ / hàng')+'</span><span>'+money(x.tien)+'</span></h3><div class="mute" style="font-size:14px">'+esc(x.ncc)+' · '+esc(x.date)+(x.vat?'<br>VAT '+money(x.vat)+(x.hd?' · '+esc(x.hd):''):'')+(x.mo?'<br>'+esc(x.mo):'')+(x.by?'<br>Người ghi: '+esc(x.by):'')+'</div>'+
-    '<div id="xMsg" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn d" id="xDel">Xoá dòng này</button><button class="btn g" id="xBack">Đóng</button></div>';
-  $("dlgWrap").classList.remove("hidden");$("xBack").onclick=closeDlg;
+    '<div id="xMsg" style="margin-top:8px"></div><div style="display:flex;gap:8px;margin-top:12px">'+(x.loai==="hang"?'<button class="btn p" id="xSua">✏ Sửa</button>':'')+'<button class="btn d" id="xDel">Xoá dòng này</button><button class="btn g" id="xBack">Đóng</button></div>';
+  $("dlgWrap").classList.remove("hidden");$("xBack").onclick=closeDlg;if($("xSua"))$("xSua").onclick=function(){nccSuaDlg(x)};
   $("xDel").onclick=async function(){var b=this;if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Bấm lần nữa để xoá";return}b.disabled=true;
     try{var r=await srv("tncc",{op:"xoa",row:x.row,ncc:x.ncc,tien:x.tien});TNCC=r.tncc||TNCC;closeDlg();toast("Đã xoá");renderNcc()}catch(e){b.disabled=false;$("xMsg").className="msg err";$("xMsg").textContent=(e&&e.message||e)}}}
 /* ---------- Sao lưu dữ liệu (⚙) ---------- */
@@ -2124,7 +2142,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "89";
+var APP_VER = "90";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
