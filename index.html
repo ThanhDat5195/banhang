@@ -120,6 +120,7 @@ header{flex-wrap:wrap;row-gap:6px}header .ymrow{margin:0;flex:1;min-width:0}head
 .cnote{font-size:13px;color:#2b8a3e;margin-top:4px}
 .khx{display:grid;grid-template-columns:minmax(120px,1fr) 2fr;gap:8px;margin-top:6px}@media(max-width:560px){.khx{grid-template-columns:1fr}}
 .cdup{margin-top:6px;padding:9px 11px;border-radius:10px;background:#fff4e5;border:1px solid #ffc078;color:#7a4100;font-size:13.5px}.cdup .dupb{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.cdup .btn{padding:5px 10px;font-size:13px}
+#nccChips:empty{display:none}
 .nccSel{width:auto!important;margin:0!important;font:inherit;font-size:15px;font-weight:600;color:var(--ink);min-width:200px;max-width:100%;padding:8px 38px 8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23667085' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 13px center;-webkit-appearance:none;appearance:none;cursor:pointer}
 .cinfo{font-size:13px;color:var(--mute);margin-top:4px}
 .alert{background:#fff4e6;border:1px solid #ffd8a8;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px;color:#a33c00}
@@ -395,7 +396,7 @@ body.nv nav [data-v=ncc],body.nv #gopKhBtn,body.nv #vtNnBtn,body.nv #bankCard,bo
   </section>
 
   <section id="v-ncc" class="hidden">
-    <div class="card"><div class="kh2" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0"><h3 style="margin:0">🤝 Nhà cung cấp</h3><select id="nccSel" class="nccSel hidden"></select></div><button class="btn g" id="nccAdd">＋ Thêm nhà cung cấp</button></div><div class="chips" id="nccChips" style="margin-top:8px"></div><div id="nccInfo" style="margin-top:8px"></div></div>
+    <div class="card"><div class="kh2" style="display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap"><h3 style="margin:0">🤝 Nhà cung cấp</h3><select id="nccSel" class="nccSel hidden"></select><div id="nccInfo" style="flex:1;min-width:180px;font-size:14px"></div><div style="display:flex;gap:8px;margin-left:auto"><button class="btn g hidden" id="nccEdit">✏ Sửa thông tin</button><button class="btn g" id="nccAdd">＋ Thêm nhà cung cấp</button></div></div><div class="chips" id="nccChips"></div></div>
     <div class="card" id="nccTop"></div>
     <div class="card" id="nccList"></div>
   </section>
@@ -1117,13 +1118,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 88)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 89)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 88)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 89)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1701,8 +1702,8 @@ function renderNcc(){var ds=nccDs();
   $("nccChips").innerHTML="";var se=$("nccSel");se.classList.toggle("hidden",!ds.length);se.innerHTML=ds.map(function(t){return '<option value="'+esc(t)+'"'+(t===S.ncc?' selected':'')+'>'+esc(t)+'</option>'}).join("");se.onchange=function(){S.ncc=se.value;renderNcc()};
   if(!ds.length){$("nccChips").innerHTML='<div class="mute" style="font-size:14px">Chưa có nhà cung cấp. Khi <b>Nhập kho</b> anh ghi tên nhà cung cấp, app sẽ tự cộng tiền hàng vào đây.</div>'}
   var inf=nccInfoOf(S.ncc);$("nccAdd").onclick=function(){nccInfoDlg("")};
-  $("nccInfo").innerHTML=S.ncc?'<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;font-size:14px"><div style="flex:1;min-width:200px">'+(inf.sdt?'<a class="tel" href="tel:'+esc(inf.sdt.replace(/[^\d+]/g,""))+'">📞 '+esc(inf.sdt)+'</a> ':'')+(inf.dc?'<div class="mute">📍 '+esc(inf.dc)+'</div>':'')+(inf.note?'<div class="mute">📝 '+esc(inf.note)+'</div>':'')+(!inf.sdt&&!inf.dc&&!inf.note?'<span class="mute">Chưa có SĐT, địa chỉ.</span>':'')+'</div><button class="btn g" id="nccEdit">✏ Sửa thông tin</button></div>':'';
-  if($("nccEdit"))$("nccEdit").onclick=function(){nccInfoDlg(S.ncc)};
+  $("nccInfo").innerHTML=S.ncc?[inf.sdt?'<a class="tel" href="tel:'+esc(inf.sdt.replace(/[^\d+]/g,""))+'">📞 '+esc(inf.sdt)+'</a>':'',inf.dc?'<span class="mute">📍 '+esc(inf.dc)+'</span>':'',inf.note?'<span class="mute">📝 '+esc(inf.note)+'</span>':'',!inf.sdt&&!inf.dc&&!inf.note?'<span class="mute">Chưa có SĐT, địa chỉ.</span>':''].filter(Boolean).join(' <span class="mute">·</span> '):'';$("nccEdit").classList.toggle("hidden",!S.ncc);
+  $("nccEdit").onclick=function(){nccInfoDlg(S.ncc)};
   var so=S.ncc?nccSo(S.ncc):{L:[],nhap:0,tra:0,con:0};
   $("nccTop").innerHTML=(S.ncc?'<div class="mute" style="font-size:13px">'+(so.con>0?'Mình còn nợ '+esc(S.ncc):so.con<0?esc(S.ncc)+' đang giữ tiền trả trước':'Đã trả hết cho '+esc(S.ncc))+'</div>'+
       '<div class="nccBig" style="color:'+(so.con>0?'#c2410c':'#047857')+'">'+money(Math.abs(so.con))+'</div>'+
@@ -2123,7 +2124,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "88";
+var APP_VER = "89";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
