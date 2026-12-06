@@ -886,7 +886,7 @@ async function saveEdit(o,msg){
 // Chỉ tính sản phẩm đã từng nhập kho (có theo dõi tồn)
 function ngOf(p){var v=DB.ng[norm(p.ten)];return v===undefined?DB.ngDef:v}
 function isLow(p){return p&&p.ton!==null&&p.daNhap>0&&p.ton<=ngOf(p)}
-function toast(t){var el=$("toast");el.textContent=t;el.classList.remove("hidden");clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.add("hidden")},2600)}
+function toast(t,ms){var el=$("toast");el.textContent=t;el.classList.remove("hidden");clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.add("hidden")},ms||2600)}
 async function saveNg(inp){
   var sp=inp.getAttribute("data-ng"),v=inp.value.trim(),isDef=sp==="(Mặc định)";
   if(v!==""&&!(+v>=0)){inp.classList.add("bad");return}
@@ -1070,13 +1070,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 58)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 59)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 58)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 59)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1795,7 +1795,7 @@ function vdBadge(st){var l=VDL[vdLoai(st)];return '<span class="vdb" style="colo
 function vdOfOrder(o){return vdRows().filter(function(v){return v.key===o.key&&vdLoai(v.st)!=="huy"})[0]}
 function vdTracking(ma){return "https://viettelpost.com.vn/tra-cuu-hanh-trinh-don/?KEY="+encodeURIComponent(ma)}
 async function vdIn(mas,kho){toast("Đang lấy nhãn in…");var w=null;try{w=window.open("","_blank");if(w)w.document.write('<p style="font:16px system-ui;padding:20px">Đang lấy nhãn in từ Viettel Post…</p>')}catch(e){}
-  try{var r=await srv("vtp",{op:"in",ma:mas}),u=kho==="a5"?r.a5:r.a6;if(w&&!w.closed)w.location.href=u;else window.open(u,"_blank")||(location.href=u)}catch(e){if(w&&!w.closed)w.close();toast("Chưa in được: "+(e&&e.message||e))}}
+  try{var r=await srv("vtp",{op:"in",ma:mas}),u=kho==="a5"?r.a5:r.a6;if(w&&!w.closed)w.location.href=u;else window.open(u,"_blank")||(location.href=u)}catch(e){var em=String(e&&e.message||e);if(/order/i.test(em)&&w&&!w.closed){try{navigator.clipboard&&navigator.clipboard.writeText(mas.join(" "))}catch(e2){}w.location.href="https://viettelpost.vn/";toast("Viettel chưa cho lấy nhãn qua app. Đã chép mã "+mas.join(", ")+": dán vào ô tìm đơn trên viettelpost.vn rồi bấm In",9000);return}if(w&&!w.closed)w.close();toast("Chưa in được: "+em)}}
 async function vdHuy(ma,btn){if(!btn.classList.contains("sure")){btn.classList.add("sure");btn.textContent="Bấm lần nữa để huỷ";return}
   btn.disabled=true;try{var r=await srv("vtp",{op:"huy",ma:ma});VD=r.vandon||VD;toast("Đã huỷ vận đơn "+ma);if(S.view==="vd")renderVD();closeDlg()}catch(e){btn.disabled=false;toast("Chưa huỷ được: "+(e&&e.message||e))}}
 var VCT=[],VC_HANG=[["Shopee (SPX)","https://spx.vn/track?"],["GHTK","https://i.ghtk.vn/"],["GHN","https://donhang.ghn.vn/?order_code="],["J&T Express","https://jtexpress.vn/vi/tracking?type=track&billcode="],["Ninja Van","https://www.ninjavan.co/vi-vn/tracking?id="],["Nhà xe / gửi xe",""],["Grab / giao tay",""],["Khác",""]];
@@ -1937,7 +1937,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "58";
+var APP_VER = "59";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
