@@ -298,7 +298,7 @@ nav .badge{top:0;margin-left:10px;border:2px solid #101c3d;line-height:14px}
 .nvrow code{background:#f2f4f7;border-radius:6px;padding:3px 8px;font-size:13px;letter-spacing:.04em}
 .pill.own{background:#eaf1ff;color:#1d4ed8;margin-left:6px}.pill{font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px}.pill.on{background:#dcfce7;color:#15803d}.pill.off{background:#f2f4f7;color:#667085}
 .nvrow .btn{padding:6px 10px;font-size:13px}
-body.nv nav [data-v=ncc],body.nv #bankCard,body.nv #slCard,body.nv #vdBtn,body.nv nav [data-v=vd],body.nv #dVtp,body.nv #dVcK,body.nv #vtpCard,body.nv nav [data-v=bc],body.nv nav [data-v=nk],body.nv .pd,body.nv #dEdit,body.nv #dDel,body.nv #dNo,body.nv .stat .pb,body.nv .stat .st-f,body.nv #nvCard{display:none!important}
+body.nv nav [data-v=ncc],body.nv #gopKhBtn,body.nv #bankCard,body.nv #slCard,body.nv #vdBtn,body.nv nav [data-v=vd],body.nv #dVtp,body.nv #dVcK,body.nv #vtpCard,body.nv nav [data-v=bc],body.nv nav [data-v=nk],body.nv .pd,body.nv #dEdit,body.nv #dDel,body.nv #dNo,body.nv .stat .pb,body.nv .stat .st-f,body.nv #nvCard{display:none!important}
 @media(max-width:700px){header .net{font-size:0;padding:0;width:10px;height:10px;background:#22c55e;box-shadow:0 0 0 3px #dcfce7}header .net.off{background:#f59f00;box-shadow:0 0 0 3px #fff3bf}header .btn.g{width:34px;height:34px}}
 @media(max-width:700px){.chatwrap{height:calc(100vh - 215px);height:calc(100dvh - 215px)}}
 </style>
@@ -406,7 +406,7 @@ body.nv nav [data-v=ncc],body.nv #bankCard,body.nv #slCard,body.nv #vdBtn,body.n
   </section>
 
   <section id="v-dskh" class="hidden">
-    <div class="card"><input id="dkq" placeholder="🔍 Tìm tên, số điện thoại hoặc địa chỉ…" autocomplete="off">
+    <div class="card"><div style="display:flex;gap:8px"><input id="dkq" placeholder="🔍 Tìm tên, số điện thoại hoặc địa chỉ…" autocomplete="off" style="flex:1"><button class="btn g" id="gopKhBtn" style="white-space:nowrap">🔀 Gộp khách trùng</button></div>
       <div class="chips" id="dkVung" style="margin-top:10px"></div><div class="chips" id="dkTinh" style="margin-top:8px"></div></div>
     <div id="dkList"></div>
   </section>
@@ -815,7 +815,7 @@ async function shareOrder(o,btn){
   if(navigator.share){try{await navigator.share({title:"Phiếu bán hàng",text:t});return}catch(e){if(e&&e.name==="AbortError")return}}
   try{await navigator.clipboard.writeText(t);btn.textContent="✓ Đã chép, dán vào Zalo"}catch(e){btn.textContent="Không chép được"}
 }
-var SRV_FN={caiDat:"caiDatWeb",giaVon:"giaVonWeb",suaKhach:"suaKhachWeb",guiTin:"guiTinWeb",docTin:"docTinWeb",nhanVien:"nhanVienWeb",suaDon:"suaDonWeb",xoaDon:"xoaDonWeb",congNo:"congNoWeb",congNoNhieu:"congNoNhieuWeb",nguong:"nguongWeb",saoLuu:"saoLuuTuan",dangKyBao:"dangKyBaoWeb"};
+var SRV_FN={caiDat:"caiDatWeb",giaVon:"giaVonWeb",suaKhach:"suaKhachWeb",guiTin:"guiTinWeb",docTin:"docTinWeb",nhanVien:"nhanVienWeb",suaDon:"suaDonWeb",xoaDon:"xoaDonWeb",congNo:"congNoWeb",congNoNhieu:"congNoNhieuWeb",nguong:"nguongWeb",saoLuu:"saoLuuTuan",dangKyBao:"dangKyBaoWeb",gopKhach:"gopKhachWeb"};
 async function srv(a,d){if(!navigator.onLine)throw NetErr("Cần có mạng để sửa, xoá hoặc ghi công nợ.");return api(a,d)}
 function refOf(o){return{tab:o.tab,seller:o.seller,row:o.row,rowEnd:o.rowEnd||o.row,sp:o.lines[0]?o.lines[0].sp:""}}
 function openOrder(o){
@@ -1075,13 +1075,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 70)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 71)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 70)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 71)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1892,6 +1892,24 @@ function vdDlg(ma){var v=vdRows().filter(function(x){return x.ma===ma})[0];if(!v
   if($("vTaoLai"))$("vTaoLai").onclick=function(){var od=donCuaVd(v);if(od)vtpDlg(od,v)};
   if($("vDaHuy"))$("vDaHuy").onclick=async function(){var t=this;t.disabled=true;try{var r=await srv("vtp",{op:"daHuy",ma:v.ma});VD=r.vandon||VD;if(typeof renderVD==="function")renderVD();if(typeof vdBaoTre==="function")vdBaoTre();var od=donCuaVd(v);if(od){toast("Đã huỷ "+v.ma+". Mở form tạo lại đơn Viettel",4000);vtpDlg(od,v)}else{toast("Đã đánh dấu huỷ "+v.ma);closeDlg()}}catch(e){t.disabled=false;toast("Chưa cập nhật được: "+(e&&e.message||e))}};
 }
+function gopKhDlg(){var dl=$("dlg");
+  dl.innerHTML='<h3><span>🔀 Gộp khách trùng</span></h3><div class="mute" style="font-size:13px">Đơn hàng, công nợ của khách bị gộp sẽ chuyển sang khách giữ lại. SĐT, địa chỉ còn thiếu sẽ lấy từ khách bị gộp. App tự sao lưu Sheet trước khi gộp.</div>'+
+    '<label>Khách bị gộp (tên sẽ bị xoá)<input id="gkTu" list="dlCust" autocomplete="off" placeholder="VD: Anh Quang"></label>'+
+    '<label>Gộp vào khách (giữ lại tên này)<input id="gkVao" list="dlCust" autocomplete="off" placeholder="VD: Anh Quang Nguyễn"></label>'+
+    '<div id="gkMsg" class="mute" style="margin-top:8px;font-size:13px"></div>'+
+    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" id="gkOk">Kiểm tra</button><button class="btn g" id="gkDong">Đóng</button></div>';
+  $("dlgWrap").classList.remove("hidden");$("gkDong").onclick=closeDlg;var dem=null;
+  var lay=function(){return{tu:$("gkTu").value.trim(),vao:$("gkVao").value.trim()}};
+  $("gkTu").oninput=$("gkVao").oninput=function(){dem=null;$("gkOk").textContent="Kiểm tra";$("gkOk").classList.remove("d","sure");$("gkOk").classList.add("p");$("gkMsg").textContent=""};
+  $("gkOk").onclick=async function(){var t=this,x=lay();if(!x.tu||!x.vao){toast("Chọn đủ 2 khách");return}
+    if(x.tu.toLowerCase()===x.vao.toLowerCase()){toast("Hai tên giống nhau");return}
+    t.disabled=true;try{
+      if(!dem){var r=await srv("gopKhach",{tu:x.tu,vao:x.vao,thu:true});dem=r;
+        $("gkMsg").innerHTML='Sẽ đổi <b>'+r.don+'</b> đơn'+(r.congNo?' và <b>'+r.congNo+'</b> dòng công nợ':'')+' từ <b>'+esc(x.tu)+'</b> sang <b>'+esc(x.vao)+'</b>.'+(r.coA?' Xoá tên "'+esc(x.tu)+'" khỏi danh sách khách.':'')+(!r.don&&!r.coA?' <span style="color:#c92a2a">Không thấy khách này.</span>':'');
+        if(r.don||r.coA){t.textContent="Gộp ngay";t.classList.remove("p");t.classList.add("d","sure")}t.disabled=false;return}
+      t.textContent="Đang sao lưu và gộp…";var r2=await srv("gopKhach",{tu:x.tu,vao:x.vao});
+      closeDlg();toast("Đã gộp "+r2.don+" đơn vào "+x.vao,5000);refresh(true)
+    }catch(e){t.disabled=false;toast("Chưa gộp được: "+(e&&e.message||e))}}}
 function tenKh(t){var c=(DB.customers||[]).filter(function(n){return String(n).trim().toLowerCase()===t})[0];return c||t}
 function vtpDlg(o,cu){var dl=$("dlg"),k=(DB.kh||{})[String(o.customer||"").trim().toLowerCase()]||{};
   if(!VTP||!VTP.coToken||!VTP.nguoiGui){dl.innerHTML='<h3><span>🚚 Tạo đơn Viettel Post</span></h3><div class="msg info">'+(!VTP||!VTP.coToken?'Chưa kết nối Viettel Post. Anh/chị cất token Viettel vào Script Properties (VTP_TOKEN) rồi bấm ↻.':'Cần nhập địa chỉ lấy hàng 1 lần trong ⚙ › Viettel Post.')+'</div><div style="display:flex;gap:8px;margin-top:12px">'+($("v-cai")?'<button class="btn p" id="vGo">Mở cài đặt</button>':'')+'<button class="btn g" id="vBack">‹ Quay lại</button></div>';
@@ -1955,6 +1973,7 @@ function refreshVtpCard(){var c=$("vtpCard");if(!c||c.contains(document.activeEl
   $("vdList").onclick=function(e){var c=e.target.closest("[data-vc]");if(c){vcDlg(c.getAttribute("data-vc"));return}var r=e.target.closest("[data-vd]");if(r)vdDlg(r.getAttribute("data-vd"))};
   var cai=$("v-cai");if(cai){var bc=$("bankCard");if(bc)bc.insertAdjacentHTML("afterend",vtpCardHTML());else cai.insertAdjacentHTML("beforeend",vtpCardHTML());bindVtpCard()}
 })();
+if($("gopKhBtn"))$("gopKhBtn").onclick=gopKhDlg;
 Array.prototype.forEach.call(document.querySelectorAll("nav button"),function(b){b.onclick=function(){var v=b.getAttribute("data-v");if(v==="qr"){qrNhanhDlg();return}show(v)}});
 Array.prototype.forEach.call($("fSeller").children,function(b){b.onclick=function(){setSeller(b.textContent)}});
 $("addLine").onclick=newLine;
@@ -1982,7 +2001,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "70";
+var APP_VER = "71";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
