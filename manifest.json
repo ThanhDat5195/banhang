@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Quản lí bán hàng",
-  "short_name": "Quản lí bán hàng",
+  "name": "Ann-Store",
+  "short_name": "Ann-Store",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

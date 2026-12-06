@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Quản lí bán hàng</title>
+<title>Ann-Store</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2f6fed">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Quản lí bán hàng">
+<meta name="apple-mobile-web-app-title" content="Ann-Store">
 <style>
 :root{color-scheme:light;--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--mute:#6b7383;--line:#e4e7ec;--pri:#2f6fed;--ann:#d9480f;--him:#0b7285;--ok:#2b8a3e;--warn:#e8590c}
 *{box-sizing:border-box}
@@ -322,7 +322,7 @@ body.nv nav [data-v=ncc],body.nv #gopKhBtn,body.nv #vtNnBtn,body.nv #bankCard,bo
 </style>
 </head>
 <body>
-<header><h1><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h13l-1.2 11.2a1 1 0 0 1-1 .8H7.7a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><span class="ttl">Quản lí bán hàng</span></h1><small id="who"></small><span class="net" id="net">Online</span><button class="btn g" id="reload" title="Tải lại dữ liệu">↻</button><button class="btn g" id="gear" title="Cài đặt">⚙</button></header>
+<header><h1><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h13l-1.2 11.2a1 1 0 0 1-1 .8H7.7a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><span class="ttl">Ann-Store</span></h1><small id="who"></small><span class="net" id="net">Online</span><button class="btn g" id="reload" title="Tải lại dữ liệu">↻</button><button class="btn g" id="gear" title="Cài đặt">⚙</button></header>
 <main>
   <div id="status" class="msg info">Đang tải dữ liệu…</div>
   <div id="outbox" class="msg info hidden"></div>
@@ -1104,13 +1104,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 82)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 83)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 82)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 83)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1131,7 +1131,7 @@ function rowToMsg(r){return{t:+r[0]||0,from:String(r[1]||""),text:String(r[2]||"
 function chatSeen(){try{return JSON.parse(localStorage.getItem("bh_chat_seen"))||{}}catch(e){return {}}}
 function unreadIn(room){var seen=chatSeen(),me=myName();return CHAT.filter(function(m){return (room===undefined||m.room===room)&&m.from!==me&&m.t>(seen[m.room]||0)}).length}
 function drawChatBadge(){var n=unreadIn(),b=$("chatBadge");baoBadge(n);baoSoSW(n);if(b){b.textContent=n>9?"9+":n;b.classList.toggle("hidden",!n)}
-  document.title=(n?"("+n+") ":"")+"Quản lí bán hàng"}
+  document.title=(n?"("+n+") ":"")+"Ann-Store"}
 function mergeChat(list){var have={};CHAT.forEach(function(m){have[m.id||m.t+m.from+m.text]=1});var me=myName(),fresh=[];
   list.forEach(function(m){var k=m.id||m.t+m.from+m.text;if(have[k])return;have[k]=1;CHAT.push(m);if(m.from!==me)fresh.push(m)});
   CHAT.sort(function(a,b){return a.t-b.t});return fresh}
@@ -1315,7 +1315,7 @@ function onbMoTrinhDuyet(ua){var link=location.origin+"/";
 function onbIOS(){var d=onbShow('<div style="font-size:20px;font-weight:700">📱 Thêm app vào màn hình chính</div><div class="mute" style="margin-top:6px;line-height:1.5">iPhone chỉ cho nhận thông báo khi app được mở từ biểu tượng trên màn hình chính.</div>'+
     onbBuoc(1,'Bấm nút <b>Chia sẻ</b> <span style="display:inline-block;border:1.5px solid var(--pri);border-radius:5px;padding:0 5px;color:var(--pri)">⬆</span> ở thanh dưới của Safari.')+
     onbBuoc(2,'Kéo xuống, chọn <b>Thêm vào MH chính</b> › bấm <b>Thêm</b>.')+
-    onbBuoc(3,'Ra màn hình chính, mở app <b>Quản lí bán hàng</b> từ biểu tượng mới. App sẽ hỏi bật thông báo.')+
+    onbBuoc(3,'Ra màn hình chính, mở app <b>Ann-Store</b> từ biểu tượng mới. App sẽ hỏi bật thông báo.')+
     '<div class="mute" style="font-size:13px;margin-top:6px">Cần iOS 16.4 trở lên. Nếu không thấy nút Chia sẻ, hãy mở link này bằng Safari.</div>'+onbNut("onbX","Đã hiểu",true));
   $("onbX").onclick=function(){onbSet({ios:Date.now(),hoi:Date.now()});onbClose()}}
 function onbPin(ua){var ds=ONB_PIN[ua.hang]||ONB_PIN[""];
@@ -1329,7 +1329,7 @@ function onbBat(ua){var d=onbShow('<div style="font-size:20px;font-weight:700">�
   $("onbX").onclick=function(){onbSet({hoi:Date.now()});onbClose()};
   $("onbOk").onclick=async function(){var m=$("onbMsg");baoUnlock();
     try{var r=await Notification.requestPermission();
-      if(r!=="granted"){m.className="msg err";m.textContent=r==="denied"?"Máy đang chặn thông báo. Vào Cài đặt › Thông báo › "+(ua.ios?"Quản lí bán hàng":"Chrome")+", bật cho phép rồi mở lại app.":"Chưa cho phép. Bấm lại và chọn Cho phép.";return}
+      if(r!=="granted"){m.className="msg err";m.textContent=r==="denied"?"Máy đang chặn thông báo. Vào Cài đặt › Thông báo › "+(ua.ios?"Ann-Store":"Chrome")+", bật cho phép rồi mở lại app.":"Chưa cho phép. Bấm lại và chọn Cho phép.";return}
       m.className="msg info";m.textContent="Đang bật…";await baoDangKy(true);onbSet({ok:Date.now()});
       if(ua.android&&!onbCfg().pin)onbPin(ua);else{onbClose();toast("Đã bật. Đang gửi thử thông báo…")}
       if(typeof refreshBaoCard==="function")refreshBaoCard()}
@@ -2103,7 +2103,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "82";
+var APP_VER = "83";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}

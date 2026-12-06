@@ -1,6 +1,6 @@
 // Lưu sẵn giao diện app để mở được khi không có mạng.
 // Khi sửa app, tăng số phiên bản này để máy tải bản mới.
-var VER = 'banhang-v82';
+var VER = 'banhang-v83';
 var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
@@ -58,7 +58,7 @@ self.addEventListener('push', function (e) {
     return baoDoc().then(function (n) {
       n = dangXem ? n : n + 1;
       return baoGhi(n).then(function () {
-        return self.registration.showNotification('Quản lí bán hàng', {
+        return self.registration.showNotification('Ann-Store', {
           body: n > 1 ? 'Bạn có ' + n + ' tin nhắn mới' : 'Bạn có tin nhắn mới',
           tag: 'bh-chat', renotify: true, icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [120, 60, 120]
         });
