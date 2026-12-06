@@ -1085,13 +1085,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 75)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 76)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 75)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 76)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1913,18 +1913,17 @@ function gopKhDlg(){var ds=Object.keys(S.gkSel||{});if(!ds.length)return;var dl=
     (ds.length>1?'<div style="margin-top:10px">'+ds.map(function(t,i){return '<label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:500"><input type="radio" name="gkGiu" value="'+esc(t)+'"'+(i?'':' checked')+' style="width:auto"> '+esc(t)+'</label>'}).join("")+'</div>':'')+
     '<label>Đặt tên mới '+(ds.length>1?'(không bắt buộc)':'')+'<input id="gkTen" autocomplete="off" placeholder="'+(ds.length>1?'Để trống = giữ tên đã chọn':'Tên mới cho '+esc(ds[0]))+'"></label>'+
     '<div id="gkMsg" class="mute" style="margin-top:8px;font-size:13px"></div>'+
-    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" id="gkOk">Kiểm tra</button><button class="btn g" id="gkDong">Đóng</button></div>';
+    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" id="gkOk">'+(ds.length>1?'Gộp':'Đổi tên')+'</button><button class="btn g" id="gkDong">Đóng</button></div>';
   $("dlgWrap").classList.remove("hidden");$("gkDong").onclick=closeDlg;var dem=null;
   var lay=function(){var r=dl.querySelector('input[name=gkGiu]:checked'),giu=r?r.value:ds[0];return{giu:giu,tu:ds.filter(function(t){return t!==giu}),ten:$("gkTen").value.trim()}};
-  var reset=function(){dem=null;var b=$("gkOk");b.textContent="Kiểm tra";b.classList.remove("d","sure");b.classList.add("p");$("gkMsg").textContent=""};
+  var reset=function(){dem=null;var b=$("gkOk");b.textContent=ds.length>1?"Gộp":"Đổi tên";b.classList.remove("d","sure");b.classList.add("p");$("gkMsg").textContent=""};
   $("gkTen").oninput=reset;Array.prototype.forEach.call(dl.querySelectorAll('input[name=gkGiu]'),function(x){x.onchange=reset});
   $("gkOk").onclick=async function(){var t=this,x=lay(),moi=x.ten||x.giu;
     if(!x.tu.length&&(!x.ten||x.ten.toLowerCase()===x.giu.toLowerCase())){toast("Nhập tên mới");return}
     t.disabled=true;try{
-      if(!dem){var r=await srv("gopKhach",{tu:x.tu,giu:x.giu,ten:x.ten,thu:true});dem=r;
-        $("gkMsg").innerHTML='Sẽ đổi <b>'+r.don+'</b> đơn'+(r.congNo?' và <b>'+r.congNo+'</b> dòng công nợ':'')+' sang tên <b>'+esc(moi)+'</b>.';
-        t.textContent=ds.length>1?"Gộp ngay":"Đổi tên ngay";t.classList.remove("p");t.classList.add("d","sure");t.disabled=false;return}
-      t.textContent="Đang sao lưu và cập nhật…";var r2=await srv("gopKhach",{tu:x.tu,giu:x.giu,ten:x.ten});
+      if(!dem){dem=1;$("gkMsg").innerHTML='Mọi đơn, công nợ của '+[x.giu].concat(x.tu).filter(function(n){return n!==moi}).map(function(n){return '<b>'+esc(n)+'</b>'}).join(", ")+' sẽ chuyển sang tên <b>'+esc(moi)+'</b>. Bấm lần nữa để làm.';
+        t.textContent=ds.length>1?"Bấm lần nữa để gộp":"Bấm lần nữa để đổi tên";t.classList.remove("p");t.classList.add("d","sure");t.disabled=false;return}
+      t.textContent="Đang cập nhật…";var r2=await srv("gopKhach",{tu:x.tu,giu:x.giu,ten:x.ten});
       closeDlg();S.gkOn=false;S.gkSel={};gkBar();toast("Xong: "+r2.don+" đơn mang tên "+moi,5000);refresh(true)
     }catch(e){t.disabled=false;toast("Chưa làm được: "+(e&&e.message||e))}}}
 function tenKh(t){var c=(DB.customers||[]).filter(function(n){return String(n).trim().toLowerCase()===t})[0];return c||t}
@@ -2018,7 +2017,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "75";
+var APP_VER = "76";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
