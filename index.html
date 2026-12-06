@@ -1070,13 +1070,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 56)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 57)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 56)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 57)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1526,12 +1526,14 @@ function billDlg(o){var dl=$("dlg"),cv=billCanvas(o),url=cv.toDataURL("image/png
   cv.toBlob(function(b){blob=b},"image/png");
   dl.innerHTML='<h3><span>🧾 Bill gửi khách</span><span>'+money(o.total)+'</span></h3>'+
     '<div style="text-align:center;margin:10px 0;max-height:55vh;overflow:auto"><img src="'+url+'" alt="Bill" style="width:min(360px,86vw);height:auto;border:1px solid var(--line);border-radius:10px"></div>'+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="bShare" style="flex:1 1 100%;font-size:16px;padding:12px">'+(laMayTinh()?"📋 Chép ảnh bill (dán vào Zalo bằng Ctrl+V)":"📤 Gửi bill qua Zalo")+'</button><button class="btn g" id="bSave">⬇ Lưu ảnh</button><button class="btn g" id="bText">Gửi dạng chữ</button><button class="btn g" id="bBack">‹ Quay lại</button></div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="bShare" style="flex:1 1 100%;font-size:16px;padding:12px">'+(laMayTinh()?"📋 Chép ảnh bill (dán vào Zalo bằng Ctrl+V)":"📤 Gửi bill qua Zalo")+'</button><button class="btn g" id="bSave">⬇ Lưu ảnh</button><button class="btn g" id="bText">Gửi dạng chữ</button><button class="btn g" id="bBack">‹ Quay lại</button>'+(laMayTinh()&&navigator.share?'<button class="btn g" id="bChia">📤 Chia sẻ</button>':'')+'</div>'+
     '';
   $("bBack").onclick=function(){openOrder(o)};
   $("bText").onclick=function(){shareOrder(o,this)};
   function luu(){var a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();toast("Đã lưu ảnh bill. Gửi ảnh này cho khách trên Zalo")}
   $("bSave").onclick=luu;
+  if($("bChia"))$("bChia").onclick=function(){if(!blob){toast("Đang tạo ảnh, bấm lại sau 1 giây");return}var f=new File([blob],fname,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(e){if(e&&e.name!=="AbortError")toast("Máy chưa chia sẻ được, dùng nút Chép ảnh bill")});else toast("Máy chưa hỗ trợ chia sẻ ảnh, dùng nút Chép ảnh bill")};
   $("bShare").onclick=function(){if(!blob){toast("Đang tạo ảnh, bấm lại sau 1 giây");return}
     var f=new File([blob],fname,{type:"image/png"});
     if(laMayTinh()&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){navigator.clipboard.write([new ClipboardItem({"image/png":blob})]).then(function(){toast("✅ Đã chép ảnh bill. Mở Zalo, vào ô chat của khách, bấm Ctrl+V rồi Enter")},luu);return}
@@ -1550,12 +1552,14 @@ function qrDlgCore(o){var dl=$("dlg"),BK=BANK;
   dl.innerHTML='<h3><span>QR chuyển khoản</span><span>'+money(tien)+'</span></h3><div class="mute" style="font-size:13px">'+esc(o.customer||"")+' · '+esc(o.date)+(o.debt&&o.debt.con>0&&o.debt.con<o.total?' · số còn nợ':'')+'</div>'+
     '<div style="text-align:center;margin:12px 0"><img id="qImg" src="'+esc(url)+'" alt="Mã QR" style="width:min(320px,80vw);height:auto;border-radius:12px;border:1px solid var(--line)"></div>'+
     '<div class="mute" style="font-size:13px;text-align:center'+(cv?';display:none':'')+'">'+esc(bankTen(BANK.bank))+' · <b>'+esc(BANK.stk)+'</b> · '+esc(BANK.ten||"")+'<br>Nội dung: <b>'+esc(nd)+'</b></div>'+
-    '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn p" id="qShare" style="flex:1 1 100%;font-size:16px;padding:12px">'+(laMayTinh()?"📋 Chép ảnh QR (dán vào Zalo bằng Ctrl+V)":"📤 Gửi QR qua Zalo")+'</button><button class="btn g" id="qCopy">Chép số TK</button><button class="btn g" id="qSave">⬇ Lưu ảnh</button><button class="btn g" id="qBack">‹ Quay lại</button></div>';
+    '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn p" id="qShare" style="flex:1 1 100%;font-size:16px;padding:12px">'+(laMayTinh()?"📋 Chép ảnh QR (dán vào Zalo bằng Ctrl+V)":"📤 Gửi QR qua Zalo")+'</button><button class="btn g" id="qCopy">Chép số TK</button><button class="btn g" id="qSave">⬇ Lưu ảnh</button><button class="btn g" id="qBack">‹ Quay lại</button>'+(laMayTinh()&&navigator.share?'<button class="btn g" id="qChia">📤 Chia sẻ</button>':'')+'</div>';
   $("qBack").onclick=function(){openOrder(o)};
   $("qCopy").onclick=function(){var t=bankTen(BK.bank)+" "+BK.stk+" "+(BK.ten||"")+"\nSố tiền: "+money(tien)+"\nNội dung: "+nd;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast("Đã chép, dán vào Zalo")},function(){toast(t)})};
   var fname="QR-"+nd+".png";
   function luuAnh(){var a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();toast("Đã lưu ảnh QR. Gửi ảnh này cho khách trên Zalo")}
   $("qSave").onclick=luuAnh;
+  if($("qChia"))$("qChia").onclick=function(){if(!blob){toast("Đang tạo ảnh, bấm lại sau 1 giây");return}var f=new File([blob],fname,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:txt}).catch(function(e){if(e&&e.name!=="AbortError")toast("Máy chưa chia sẻ được, dùng nút Chép ảnh QR")});else toast("Máy chưa hỗ trợ chia sẻ ảnh, dùng nút Chép ảnh QR")};
   $("qShare").onclick=function(){
     if(!cv||!blob){if(!cv){window.open(url,"_blank");return}toast("Đang tạo ảnh, bấm lại sau 1 giây");return}
     var f=new File([blob],fname,{type:"image/png"});
@@ -1932,7 +1936,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "56";
+var APP_VER = "57";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
