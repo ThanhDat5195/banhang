@@ -1124,13 +1124,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 92)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 93)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 92)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 93)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1563,9 +1563,9 @@ function billCanvas(o){var W=720,P=40,F="system-ui,-apple-system,Segoe UI,Roboto
     y+=46;g.font="bold 30px "+F;g.fillStyle="#111";var kh=billWrap(g,"Khách hàng: "+(o.customer||""),W-2*P);kh.forEach(function(t,i){if(draw)g.fillText(t,P,y+i*38)});y+=(kh.length-1)*38+28;
     if(draw){g.strokeStyle="#d0d5dd";g.lineWidth=2;g.beginPath();g.moveTo(P,y);g.lineTo(W-P,y);g.stroke()}
     y+=38;g.font="bold 22px "+F;g.fillStyle="#667085";if(draw){g.fillText("Tên hàng · Số lượng × Đơn giá",P,y);g.textAlign="right";g.fillText("Thành tiền",W-P,y);g.textAlign="left"}
-    y+=10;o.lines.forEach(function(l){g.font="27px "+F;var nm=billWrap(g,l.sp,W-2*P);y+=40;
+    y+=10;o.lines.forEach(function(l){g.font="bold 27px "+F;var nm=billWrap(g,l.sp,W-2*P);y+=40;
       if(draw){g.fillStyle="#111";nm.forEach(function(t,i){g.fillText(t,P,y+i*34)})}y+=(nm.length-1)*34+36;
-      var sl=slHien(l.sl)+" "+(l.dvt||""),trai=l.km?sl+" · 🎁 Quà tặng":(l.gia?sl+" × "+money(l.gia):sl),phai=l.km?"0đ":(l.tt?money(l.tt):"");
+      var dvB=String(l.dvt||"").trim();if(!dvB){var pB=findProd(l.sp);dvB=pB&&pB.dvt?String(pB.dvt).trim():""}var sl=slHien(l.sl)+(dvB?" "+dvB:""),trai=l.km?sl+" · 🎁 Quà tặng":(l.gia?sl+" × "+money(l.gia):sl),phai=l.km?"0đ":(l.tt?money(l.tt):"");
       g.font="25px "+F;if(draw){g.fillStyle=l.km?"#c2255c":"#475467";g.fillText(trai,P,y);g.textAlign="right";g.font="bold 26px "+F;g.fillStyle=l.km?"#c2255c":"#111";g.fillText(phai,W-P,y);g.textAlign="left"}
       if(l.note){g.font="italic 23px "+F;billWrap(g,"Ghi chú: "+l.note,W-2*P).forEach(function(t){y+=31;if(draw){g.fillStyle="#667085";g.fillText(t,P,y)}})}
       y+=16;if(draw){g.strokeStyle="#eaecf0";g.lineWidth=1;g.beginPath();g.moveTo(P,y);g.lineTo(W-P,y);g.stroke()}});
@@ -2148,7 +2148,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "92";
+var APP_VER = "93";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
