@@ -30,10 +30,12 @@ $a = $menu.Items.Add('Mở Ann-Store'); $a.Font = New-Object System.Drawing.Font
 $a.add_Click({ MoApp })
 $flag = Join-Path $dir 'mayin.on'
 function MoMayIn { Start-Process -FilePath $e -ArgumentList @('--kiosk-printing', ('--user-data-dir="' + (Join-Path $dir 'mayin') + '"'), ('--app=' + $url + '/?mayin=1')) }
+function MayInChay { @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like ('*' + (Join-Path $dir 'mayin') + '*') }).Count -gt 0 }
+function TatMayIn { Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like ('*' + (Join-Path $dir 'mayin') + '*') } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } }
 $c = $menu.Items.Add('Bật máy in từ xa (in thẳng, không hỏi)')
 $c.CheckOnClick = $true
 $c.Checked = (Test-Path -LiteralPath $flag)
-$c.add_Click({ if ($c.Checked) { Set-Content -LiteralPath $flag -Value '1'; MoMayIn; $ni.ShowBalloonTip(4000, 'Ann-Store', 'Đã bật máy in từ xa. Máy in mặc định của Windows sẽ in nhãn.', [System.Windows.Forms.ToolTipIcon]::Info) } else { Remove-Item -LiteralPath $flag -Force; $ni.ShowBalloonTip(3000, 'Ann-Store', 'Đã tắt máy in từ xa. Đóng cửa sổ máy in nếu còn mở.', [System.Windows.Forms.ToolTipIcon]::Info) } })
+$c.add_Click({ if ($c.Checked) { Set-Content -LiteralPath $flag -Value '1'; MoMayIn; $ni.ShowBalloonTip(4000, 'Ann-Store', 'Đã bật máy in từ xa. Máy in mặc định của Windows sẽ in nhãn.', [System.Windows.Forms.ToolTipIcon]::Info) } else { Remove-Item -LiteralPath $flag -Force; TatMayIn; $ni.ShowBalloonTip(3000, 'Ann-Store', 'Đã tắt máy in từ xa.', [System.Windows.Forms.ToolTipIcon]::Info) } })
 $pm = New-Object System.Windows.Forms.ToolStripMenuItem('Chọn máy in để in từ xa')
 [void]$menu.Items.Add($pm)
 $pm.add_DropDownOpening({
@@ -90,6 +92,13 @@ $tm.add_Tick({
     }
     if ($rq.HttpMethod -eq 'OPTIONS') { $body = '' }
     elseif ($o -ne $appOrigin) { $rs.StatusCode = 403 }
+    elseif ($rq.Url.AbsolutePath -eq '/mayin') {
+      if ($rq.HttpMethod -eq 'POST') {
+        if ([string]$rq.QueryString['bat'] -eq '1') { Set-Content -LiteralPath $flag -Value '1'; $c.Checked = $true; if (-not (MayInChay)) { MoMayIn } }
+        else { Remove-Item -LiteralPath $flag -Force -ErrorAction SilentlyContinue; $c.Checked = $false; TatMayIn }
+      }
+      $body = ConvertTo-Json -InputObject @{ bat = [bool](Test-Path -LiteralPath $flag); chay = [bool](MayInChay) } -Compress
+    }
     elseif ($rq.Url.AbsolutePath -eq '/may-in') { $body = ConvertTo-Json -InputObject (DsMayIn) -Compress }
     elseif ($rq.Url.AbsolutePath -eq '/chon') {
       $t = [string]$rq.QueryString['ten']; $d = DsMayIn
