@@ -1216,13 +1216,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 119)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 120)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 119)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 120)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2209,7 +2209,9 @@ function vtpDlg(o,cu,rieng){var dl=$("dlg"),k=(DB.kh||{})[String(o.customer||"")
     $("vKhMsg").textContent="🔁 Tạo lại từ vận đơn đã huỷ "+cu.ma+". Kiểm tra lại rồi bấm Tính cước.";}
   function data(){return{key:o.key,ten:$("vTen").value.trim(),sdt:$("vSdt").value.trim(),dc:$("vDc").value.trim(),hang:$("vHang").value.trim()||"Hàng hoá",kl:num($("vKl").value)||500,giaTri:o.total,cod:num($("vCod").value),khachTraShip:$("vShip").value==="1",note:$("vNote").value.trim()}}
   function msg(c,t){var m=$("vMsg");m.className="msg "+c;m.textContent=t}
+  var DCVD="Ghi đủ: số nhà + đường, phường/xã, quận/huyện, tỉnh/thành, cách nhau bằng dấu phẩy. Ví dụ: 389/8 Lê Văn Quới, Bình Hưng Hoà A, Bình Tân, TP.HCM";
   $("vGia").onclick=async function(){var d=data();if(!d.sdt||!d.dc){msg("err","Cần SĐT và địa chỉ người nhận.");return}
+    if(d.dc.split(/[,\-–]/).filter(function(x){return x.trim()}).length<3){msg("err","Địa chỉ chưa đủ để Viettel tính cước. "+DCVD);$("vDc").focus();return}
     var b=this;b.disabled=true;msg("info","Đang hỏi giá Viettel Post…");
     try{var r=await srv("vtp",Object.assign({op:"gia"},d)),L=(r&&r.dv)||[];b.disabled=false;
       if(!L.length){msg("err","Viettel Post không có dịch vụ cho địa chỉ này. Anh/chị kiểm tra lại địa chỉ.");return}
@@ -2222,7 +2224,7 @@ function vtpDlg(o,cu,rieng){var dl=$("dlg"),k=(DB.kh||{})[String(o.customer||"")
             if(String(cu.sdt||"").replace(/^'/,"")!==d2.sdt||String(cu.dc||"").replace(/^'/,"")!==d2.dc){DB.kh[kk]={sdt:d2.sdt,dc:d2.dc};srv("suaKhach",{ten:d2.ten,sdt:d2.sdt,dc:d2.dc}).then(function(){toast("Đã lưu "+d2.ten+" vào danh bạ khách")},function(){})}}
           toast("Đã tạo vận đơn "+x.ma);vdDlg(x.ma);if(wIn&&!wIn.closed){if(rieng){var vx=vdRows().filter(function(y){return y.ma===x.ma})[0]||{ma:x.ma,ten:d2.ten,sdt:d2.sdt,dc:d2.dc,cod:d2.cod,dv:d2.dv,luc:new Date().toLocaleDateString("vi-VN")};nhanTuIn(vx,wIn)}else vdIn([x.ma],"a6",wIn)}}
         catch(e){if(wIn&&!wIn.closed)wIn.close();t.disabled=false;msg("err","Chưa tạo được: "+(e&&e.message||e))}};
-    }catch(e){b.disabled=false;msg("err","Lỗi: "+(e&&e.message||e))}};
+    }catch(e){b.disabled=false;var em=String(e&&e.message||e);if(/itinerary|does not apply|address|địa chỉ/i.test(em)){msg("err","Viettel không nhận ra địa chỉ này. "+DCVD);$("vDc").focus()}else msg("err","Lỗi: "+em)}};
 }
 function vtpCardHTML(){var g=(VTP&&VTP.nguoiGui)||{},c=cfg();
   return '<div class="card" id="vtpCard"><b>🚚 Viettel Post</b><div class="mute" style="font-size:13px;margin:4px 0 10px">'+(VTP&&VTP.coToken?'✅ Đã có token Viettel Post.':'⚠ Chưa có token. Cất token vào Apps Script › Cài đặt dự án › Thuộc tính tập lệnh, tên VTP_TOKEN.')+'</div>'+
@@ -2274,7 +2276,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "119"; var APP_DATE = "09/12/2026";
+var APP_VER = "120"; var APP_DATE = "09/12/2026";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
