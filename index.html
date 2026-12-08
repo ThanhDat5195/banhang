@@ -403,7 +403,7 @@ body.nv nav [data-v=ncc],body.nv #gopKhBtn,body.nv #vtNnBtn,body.nv #bankCard,bo
 
   <section id="v-ncc" class="hidden">
     <div class="card" id="nccTop"><div class="kh2" style="display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap"><h3 style="margin:0">🤝 Nhà cung cấp</h3><select id="nccSel" class="nccSel hidden"></select><div id="nccInfo" style="flex:1;min-width:180px;font-size:14px"></div><div style="display:flex;gap:8px;margin-left:auto"><button class="btn g hidden" id="nccEdit">✏ Sửa thông tin</button><button class="btn g" id="nccAdd">＋ Thêm nhà cung cấp</button></div></div><div class="chips" id="nccChips"></div></div>
-    <div class="card" id="nccTop"></div>
+    <div class="card" id="nccSo"></div>
     <div class="card" id="nccList"></div>
   </section>
   <section id="v-nk" class="hidden">
@@ -1195,13 +1195,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 102)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 103)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 102)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 103)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1782,7 +1782,7 @@ function renderNcc(){var ds=nccDs();
   $("nccInfo").innerHTML=S.ncc?[inf.sdt?'<a class="tel" href="tel:'+esc(inf.sdt.replace(/[^\d+]/g,""))+'">📞 '+esc(inf.sdt)+'</a>':'',inf.dc?'<span class="mute">📍 '+esc(inf.dc)+'</span>':'',inf.note?'<span class="mute">📝 '+esc(inf.note)+'</span>':'',!inf.sdt&&!inf.dc&&!inf.note?'<span class="mute">Chưa có SĐT, địa chỉ.</span>':''].filter(Boolean).join(' <span class="mute">·</span> '):'';$("nccEdit").classList.toggle("hidden",!S.ncc);
   $("nccEdit").onclick=function(){nccInfoDlg(S.ncc)};
   var so=S.ncc?nccSo(S.ncc):{L:[],nhap:0,tra:0,con:0};
-  $("nccTop").innerHTML=(S.ncc?'<div class="mute" style="font-size:13px">'+(so.con>0?'Mình còn nợ '+esc(S.ncc):so.con<0?esc(S.ncc)+' đang giữ tiền trả trước':'Đã trả hết cho '+esc(S.ncc))+'</div>'+
+  $("nccSo").innerHTML=(S.ncc?'<div class="mute" style="font-size:13px">'+(so.con>0?'Mình còn nợ '+esc(S.ncc):so.con<0?esc(S.ncc)+' đang giữ tiền trả trước':'Đã trả hết cho '+esc(S.ncc))+'</div>'+
       '<div class="nccBig" style="color:'+(so.con>0?'#c2410c':'#047857')+'">'+money(Math.abs(so.con))+'</div>'+
       '<div class="nccRow"><div><div class="mute" style="font-size:12px">Tiền hàng đã nhập</div><b>'+money(so.nhap)+'</b></div><div><div class="mute" style="font-size:12px">Đã trả (chưa tính VAT)</div><b>'+money(so.tra)+'</b></div></div>':'')+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn p" id="nccPay" style="flex:1 1 100%;font-size:16px;padding:12px">💵 Ghi thanh toán</button>'+
@@ -2224,7 +2224,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "102";
+var APP_VER = "103";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
