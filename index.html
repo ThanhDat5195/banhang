@@ -1240,13 +1240,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 126)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 127)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 126)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 127)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2065,13 +2065,13 @@ async function nhanInNhanh(v,w){try{var r=await srv("inxa",{op:"ds"}),L=(r&&r.ma
     await srv("inxa",{op:"gui",may:m,v:{ma:v.ma,ten:v.ten,sdt:v.sdt,dc:v.dc,cod:v.cod,dv:v.dv,luc:v.luc,ex:Object.assign({},ex,{sp:nhanSp(v,ex)}),kho:nhanKho()}});if(w&&!w.closed)w.close();toast("🖨 Đã gửi nhãn "+v.ma+" tới máy in ("+m+")");return}}catch(e){}
   nhanTuIn(v,w)}
 function mayInStart(){if(mayInStart.on)return;mayInStart.on=1;var may=(typeof cfg==="function"&&cfg().seller)||"Máy tính",n=0;
-  var bn=document.createElement("div");bn.id="mayInBar";bn.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#0f766e;color:#fff;padding:8px 14px;font:600 14px system-ui;text-align:center";document.body.appendChild(bn);
+  var bn=$("mayInBar")||document.createElement("div");bn.id="mayInBar";bn.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#0f766e;color:#fff;padding:8px 14px;font:600 14px system-ui;text-align:center";document.body.appendChild(bn);
   function st(t){bn.textContent="🖨 Chế độ máy in đang bật (máy "+may+") · "+t+" · Giữ cửa sổ này mở"}st("đang chờ lệnh");
   async function inJob(j){var old=localStorage.getItem("nhan_kho");try{if(j.v&&j.v.kho)localStorage.setItem("nhan_kho",j.v.kho)}catch(e){}
     var html=nhanTuInHTML(j.v).replace(/<script>[\s\S]*?<\/script>/g,"");if(old!==null)try{localStorage.setItem("nhan_kho",old)}catch(e){}
     var f=document.createElement("iframe");f.style.cssText="position:fixed;width:0;height:0;border:0;left:-9999px";document.body.appendChild(f);var d=f.contentWindow.document;d.open();d.write(html);d.close();
     await new Promise(function(r){setTimeout(r,500)});try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}await new Promise(function(r){setTimeout(r,2500)});f.remove()}
-  async function tick(){try{var r=await srv("inxa",{op:"nhip",may:may});var V=(r&&r.viec)||[];for(var i=0;i<V.length;i++){st("đang in "+V[i].v.ma);await inJob(V[i]);await srv("inxa",{op:"xong",id:V[i].id});n++}st(n?"đã in "+n+" nhãn":"đang chờ lệnh")}catch(e){st("lỗi kết nối, thử lại…")}setTimeout(tick,8000)}
+  async function tick(){try{var r=await srv("inxa",{op:"nhip",may:may});var V=(r&&r.viec)||[];for(var i=0;i<V.length;i++){st("đang in "+V[i].v.ma);await inJob(V[i]);await srv("inxa",{op:"xong",id:V[i].id});n++}st(n?"đã in "+n+" nhãn":"đang chờ lệnh");bn.style.background="#0f766e"}catch(e){st("lỗi: "+(e&&e.message||e)+" · thử lại…");bn.style.background="#b91c1c"}setTimeout(tick,8000)}
   tick()}
 function nhanTuIn(v,w){w=w||window.open("","nhanvtp","popup=yes,width=460,height=680");if(!w){toast("Máy đang chặn cửa sổ bật lên, bấm Cho phép rồi thử lại");return}w.document.open();w.document.write(nhanTuInHTML(v));w.document.close()}
 async function vdIn(mas,kho,w0){toast("Đang lấy nhãn in…");var w=w0||null;try{navigator.clipboard&&navigator.clipboard.writeText(mas.join(" ")).catch(function(){})}catch(e){}try{w=w||window.open("","_blank");if(w)w.document.write('<p style="font:16px system-ui;padding:20px">Đang lấy nhãn in từ Viettel Post…</p>')}catch(e){}
@@ -2330,7 +2330,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "126"; var APP_DATE = "09/12/2026";
+var APP_VER = "127"; var APP_DATE = "09/12/2026";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
@@ -2362,7 +2362,8 @@ refresh(!!DB.months.length);
     var v=(e.state&&e.state.v)||"so";if(v===S.view)return;HN.pop=true;try{show(v)}finally{HN.pop=false}});
   /* bấm chữ Ann-Store: tải lại dữ liệu + kiểm tra bản mới */
   var h1=document.querySelector("header h1");if(h1){h1.style.cursor="pointer";h1.title="Bấm để tải lại và cập nhật bản mới";h1.addEventListener("click",function(){toast("Đang tải lại và kiểm tra bản mới…");try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()})}catch(e){}var rl=$("reload");if(rl)rl.click();else if(typeof refresh==="function")refresh()})}
-  if(/[?&]mayin=/.test(location.search))setTimeout(function(){if(typeof cfg!=="function"||cfg().key)mayInStart();else toast("Cửa sổ máy in: nhập link và mã truy cập 1 lần rồi mở lại")},2000);
+  if(/[?&]mayin=/.test(location.search)){var mb=document.createElement("div");mb.id="mayInBar";mb.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b45309;color:#fff;padding:8px 14px;font:600 14px system-ui;text-align:center";document.body.appendChild(mb);
+    (function cho(){if(typeof cfg!=="function"||(cfg().key&&cfg().url)){mayInStart();return}mb.textContent="🖨 Cửa sổ máy in: vào ⚙ Cài đặt › Kết nối Google Sheet, nhập link + mã truy cập, chọn máy của ai, bấm Lưu. Máy in sẽ tự bật.";if(S.view!=="cai")try{show("cai")}catch(e){}setTimeout(cho,3000)})()}
   setTimeout(setup,0);setTimeout(setup,800);setTimeout(mSearch,0);setTimeout(mSearch,900);if(mq.addEventListener)mq.addEventListener("change",setup);
 })();
 (function(){var y=document.querySelector(".ymrow"),h=document.querySelector("header h1");if(y&&h){h.insertAdjacentElement("afterend",y);var t=document.createElement("small");t.id="stTiny";y.insertAdjacentElement("afterend",t)}})();
