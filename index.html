@@ -179,6 +179,7 @@ nav button{position:relative}.badge{position:absolute;top:4px;left:50%;margin-le
 #inFab{display:none}@media(max-width:600px){#inFab{position:fixed;right:14px;bottom:calc(142px + env(safe-area-inset-bottom,0px));z-index:40;width:54px;height:54px;border-radius:50%;background:#0f766e;color:#fff;box-shadow:0 8px 22px rgba(15,118,110,.45);display:grid;place-items:center;font-size:24px;cursor:pointer;margin:0}body.v-chat #inFab,body:has(#dlgWrap:not(.hidden)) #inFab,body:has(#inXem) #inFab,body.mayin #inFab{display:none}}
 #v-cai .accH>b{order:1}#v-cai .accT{order:2}#v-cai #mixSw{order:3}#v-cai .accC{order:4}#v-cai .sw{position:relative;display:inline-block;width:42px;height:24px;margin:0 2px 0 6px;flex:0 0 auto;cursor:pointer}#v-cai .sw input{opacity:0;width:0;height:0;position:absolute}#v-cai .sw i{position:absolute;inset:0;background:#cbd5e1;border-radius:24px;transition:.15s}#v-cai .sw i:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}#v-cai .sw input:checked+i{background:#16a34a}#v-cai .sw input:checked+i:before{transform:translateX(18px)}
 @media(max-width:600px){header{position:sticky}#hdIco{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:8px;align-items:center;z-index:2}#hdIco #chatBtn.hdBtn,#hdIco #inFab{position:relative;inset:auto;width:38px!important;height:38px!important;min-width:0;border-radius:50%!important;display:grid!important;place-items:center;padding:0!important;margin:0;border:0!important;box-shadow:none!important;font-size:17px;cursor:pointer}#hdIco #chatBtn.hdBtn{background:#eef2ff!important;color:#2563eb!important}#hdIco #chatBtn.hdBtn svg{width:20px;height:20px}#hdIco #chatBtn.hdBtn .cbadge{top:-4px;right:-4px}#hdIco #inFab{background:#e6f4f1;color:#0f766e}body:has(#dlgWrap:not(.hidden)) #hdIco #inFab,body.v-chat #hdIco #inFab{display:grid!important}}
+#caiAppBar{display:none!important}
 @media(max-width:600px){.vdg{flex-wrap:wrap;gap:4px 6px}.vdg .vn{flex:0 0 46%}.vdg .vst{flex:0 0 auto}.vdg .vdcp{min-width:140px;font-size:12px;padding:2px 7px}}
 #kqCard,#nccTop,#v-vd>.card:first-child{position:sticky;top:calc(var(--hdH,62px) + 6px);z-index:4;box-shadow:0 6px 18px rgba(15,23,42,.10)}#kList tr.spsel td{background:#eef4ff}#kList .spc{width:18px;height:18px;margin:0}
 #spBar,#gkBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;background:#fff;border:1px solid var(--line);box-shadow:0 8px 28px rgba(15,23,42,.18);border-radius:14px;padding:8px 10px 8px 16px;display:flex;gap:8px;align-items:center;white-space:nowrap}
@@ -1328,13 +1329,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 139)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 140)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 139)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 140)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2427,7 +2428,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "139"; var APP_DATE = "09/12/2026";
+var APP_VER = "140"; var APP_DATE = "09/12/2026";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
