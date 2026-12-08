@@ -113,6 +113,26 @@ $tm.add_Tick({
   try { $b = [Text.Encoding]::UTF8.GetBytes($body); $rs.ContentType = 'application/json; charset=utf-8'; $rs.ContentLength64 = $b.Length; if ($b.Length) { $rs.OutputStream.Write($b, 0, $b.Length) }; $rs.Close() } catch {}
 })
 $tm.Start()
+# Tự cập nhật khi đang chạy: 20 phút kiểm tra 1 lần, có bản mới thì tự khởi động lại biểu tượng
+$tu = New-Object System.Windows.Forms.Timer
+$tu.Interval = 1200000
+$tu.add_Tick({
+  try {
+    $me = $MyInvocation.MyCommand.Path; if (-not $me) { $me = Join-Path $dir 'tray.ps1' }
+    $nw = Join-Path $dir 'tray.ps1.new'
+    Invoke-WebRequest -Uri 'https://app.tibilliards.com/tray.ps1' -OutFile $nw -UseBasicParsing -TimeoutSec 15
+    $cu = Join-Path $dir 'tray.ps1'
+    if ((Get-Item -LiteralPath $nw).Length -gt 1000 -and ((Get-Content -LiteralPath $nw -Raw) -match 'AnnStoreTray') -and (Get-FileHash -LiteralPath $nw).Hash -ne (Get-FileHash -LiteralPath $cu).Hash) {
+      Copy-Item -LiteralPath $nw -Destination $cu -Force; Remove-Item -LiteralPath $nw -Force
+      $vb = Join-Path $dir 'tray.vbs'
+      try { if ($hl) { $hl.Stop() } } catch {}
+      $ni.Visible = $false; $ni.Dispose(); try { $m.ReleaseMutex() } catch {}
+      if (Test-Path -LiteralPath $vb) { Start-Process -FilePath (Join-Path $env:WINDIR 'System32\wscript.exe') -ArgumentList ('"' + $vb + '"') }
+      [System.Windows.Forms.Application]::Exit()
+    } else { Remove-Item -LiteralPath $nw -Force -ErrorAction SilentlyContinue }
+  } catch {}
+})
+$tu.Start()
 if ($args -notcontains '-khongmo') { MoApp }
 if (Test-Path -LiteralPath $flag) { Start-Sleep -Seconds 3; MoMayIn }
 [System.Windows.Forms.Application]::Run()
