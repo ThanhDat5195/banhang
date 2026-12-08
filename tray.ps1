@@ -60,6 +60,50 @@ $b.add_Click({ $ni.Visible = $false; $ni.Dispose(); [System.Windows.Forms.Applic
 $ni.ContextMenuStrip = $menu
 $ni.add_MouseClick({ param($s, $ev) if ($ev.Button -eq [System.Windows.Forms.MouseButtons]::Left) { MoApp } })
 $ni.Visible = $true
+# Cổng nội bộ để cửa sổ máy in (app) đọc danh sách máy in và đổi máy in mặc định. Chỉ nhận yêu cầu từ app Ann-Store.
+$appOrigin = 'https://app.tibilliards.com'
+$hl = $null
+try { $hl = New-Object System.Net.HttpListener; $hl.Prefixes.Add('http://localhost:47123/'); $hl.Start() } catch { $hl = $null }
+$script:ctxT = $null
+if ($hl) { $script:ctxT = $hl.GetContextAsync() }
+function DsMayIn {
+  $ds = @(Get-CimInstance Win32_Printer -ErrorAction SilentlyContinue | Sort-Object Name)
+  $md = ''
+  foreach ($p in $ds) { if ($p.Default) { $md = [string]$p.Name } }
+  return @{ ds = @($ds | ForEach-Object { [string]$_.Name }); md = $md }
+}
+$tm = New-Object System.Windows.Forms.Timer
+$tm.Interval = 300
+$tm.add_Tick({
+  if (-not $hl -or -not $script:ctxT -or -not $script:ctxT.IsCompleted) { return }
+  $ctx = $null
+  try { $ctx = $script:ctxT.Result } catch {}
+  try { $script:ctxT = $hl.GetContextAsync() } catch { $script:ctxT = $null }
+  if (-not $ctx) { return }
+  $rq = $ctx.Request; $rs = $ctx.Response; $o = $rq.Headers['Origin']; $body = '{}'
+  try {
+    if ($o -eq $appOrigin) {
+      $rs.AddHeader('Access-Control-Allow-Origin', $o)
+      $rs.AddHeader('Access-Control-Allow-Private-Network', 'true')
+      $rs.AddHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+      $rs.AddHeader('Access-Control-Allow-Headers', '*')
+    }
+    if ($rq.HttpMethod -eq 'OPTIONS') { $body = '' }
+    elseif ($o -ne $appOrigin) { $rs.StatusCode = 403 }
+    elseif ($rq.Url.AbsolutePath -eq '/may-in') { $body = ConvertTo-Json -InputObject (DsMayIn) -Compress }
+    elseif ($rq.Url.AbsolutePath -eq '/chon') {
+      $t = [string]$rq.QueryString['ten']; $d = DsMayIn
+      if ($d.ds -contains $t) {
+        Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Windows' -Name 'LegacyDefaultPrinterMode' -Value 1 -Type DWord
+        (New-Object -ComObject WScript.Network).SetDefaultPrinter($t)
+        $ni.ShowBalloonTip(3000, 'Ann-Store', ('Lệnh in từ xa sẽ in ra: ' + $t), [System.Windows.Forms.ToolTipIcon]::Info)
+        $body = ConvertTo-Json -InputObject (DsMayIn) -Compress
+      } else { $rs.StatusCode = 404 }
+    } else { $rs.StatusCode = 404 }
+  } catch { $rs.StatusCode = 500 }
+  try { $b = [Text.Encoding]::UTF8.GetBytes($body); $rs.ContentType = 'application/json; charset=utf-8'; $rs.ContentLength64 = $b.Length; if ($b.Length) { $rs.OutputStream.Write($b, 0, $b.Length) }; $rs.Close() } catch {}
+})
+$tm.Start()
 if ($args -notcontains '-khongmo') { MoApp }
 if (Test-Path -LiteralPath $flag) { Start-Sleep -Seconds 3; MoMayIn }
 [System.Windows.Forms.Application]::Run()
