@@ -158,7 +158,7 @@ nav button{position:relative}.badge{position:absolute;top:4px;left:50%;margin-le
 #vdBtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round}
 /* ===== Danh bạ khách (bản 22) ===== */
 #dkList .grp{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:14px 4px 6px}
-#dkList .card{padding:0;overflow:hidden}.soTop{position:sticky;top:var(--hdH,62px);z-index:4;background:var(--bg);margin:-8px -6px 8px;padding:8px 6px 2px;box-shadow:0 8px 12px -10px rgba(15,23,42,.25)}.soTop #status{margin-bottom:8px}#v-tim>.card:first-child,#v-dskh>.card:first-child{position:sticky;top:calc(var(--hdH,62px) + 6px);z-index:4;box-shadow:0 6px 18px rgba(15,23,42,.10)}.dkr .gkc{width:20px;height:20px;flex:0 0 auto;margin:0 4px 0 0;accent-color:var(--pri)}.dkr.gksel{background:var(--pri-soft,#eef4ff)}html,body{max-width:100%;overflow-x:hidden}main,section,.card{min-width:0;max-width:100%}.card{box-sizing:border-box}@media(max-width:600px){.dkTop .btn{flex:1 1 auto;white-space:normal!important;font-size:13px;padding:8px 10px}}
+#dkList .card{padding:0;overflow:hidden}.soTop{position:sticky;top:var(--hdH,62px);z-index:4;background:var(--bg);margin:-8px -6px 8px;padding:8px 6px 2px;box-shadow:0 8px 12px -10px rgba(15,23,42,.25)}.soTop #status{margin-bottom:8px}#v-tim>.card:first-child,#v-dskh>.card:first-child{position:sticky;top:calc(var(--hdH,62px) + 6px);z-index:4;box-shadow:0 6px 18px rgba(15,23,42,.10)}.dkr .gkc{width:20px;height:20px;flex:0 0 auto;margin:0 4px 0 0;accent-color:var(--pri)}.dkr.gksel{background:var(--pri-soft,#eef4ff)}html,body{max-width:100%;overflow-x:clip}main,section,.card{min-width:0;max-width:100%}.card{box-sizing:border-box}@media(max-width:600px){.dkTop .btn{flex:1 1 auto;white-space:normal!important;font-size:13px;padding:8px 10px}}
 .vdcp{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 9px;border:1px solid #d0d5dd;border-radius:999px;background:#fff;font:inherit;font-size:13px;font-weight:600;color:#344054;cursor:pointer;vertical-align:middle;font-variant-numeric:tabular-nums}.vdcp:hover{border-color:#ee0033;color:#ee0033}.vdcp.ok{background:#ecfdf3;border-color:#12b76a;color:#027a48}.vdcp span{font-size:12px}
 #vdList .vdr,.vdr[data-vd],.vdr[data-vc]{border-left:4px solid transparent;padding-left:8px}.vdg{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}.vdg .vn{flex:0 0 210px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vdg .vst{flex:0 0 104px}.vdg .vdb{white-space:nowrap}.vdg .vdcp{flex:0 0 auto;min-width:150px;justify-content:space-between;margin-left:0}.vdg>*:nth-child(n+4){flex:0 1 auto;min-width:0}
 @media(max-width:600px){.vdg{flex-wrap:wrap;gap:4px 6px}.vdg .vn{flex:0 0 46%}.vdg .vst{flex:0 0 auto}.vdg .vdcp{min-width:140px;font-size:12px;padding:2px 7px}}
@@ -1183,13 +1183,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 100)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 101)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 100)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 101)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2212,7 +2212,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "100";
+var APP_VER = "101";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
