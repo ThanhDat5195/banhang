@@ -6,6 +6,16 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 $url = 'https://app.tibilliards.com'
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
+# Tu cap nhat: tai ban moi cua file nay o nen, lan mo sau se dung ban moi
+try {
+  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+  $me = $MyInvocation.MyCommand.Path; $nw = $me + '.new'
+  Invoke-WebRequest -Uri 'https://app.tibilliards.com/tray.ps1' -OutFile $nw -UseBasicParsing -TimeoutSec 8
+  if ((Test-Path -LiteralPath $nw) -and (Get-Item -LiteralPath $nw).Length -gt 1000 -and ((Get-Content -LiteralPath $nw -Raw) -match 'AnnStoreTray')) {
+    if ((Get-FileHash -LiteralPath $nw).Hash -ne (Get-FileHash -LiteralPath $me).Hash) { Copy-Item -LiteralPath $nw -Destination $me -Force }
+  }
+  Remove-Item -LiteralPath $nw -Force
+} catch {}
 $e = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe').'(default)'
 if (-not $e -or -not (Test-Path -LiteralPath $e)) {
   foreach ($p in @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe")) { if (Test-Path -LiteralPath $p) { $e = $p; break } }
