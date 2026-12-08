@@ -498,7 +498,7 @@ function todayISO(){var d=new Date();return d.getFullYear()+"-"+String(d.getMont
 var VER_DATA="";
 function verBox(){var v=$("v-cai");if(!v)return;var d=$("verInfo");if(!d){d=document.createElement("div");d.id="verInfo";d.className="mute";d.style.cssText="text-align:center;font-size:12.5px;padding:14px 0 6px;line-height:1.6"}
   var win=/Windows/i.test(navigator.userAgent)&&!/Mobi|Android/i.test(navigator.userAgent);
-  d.innerHTML=(win&&$("reload")?'<div class="card" style="text-align:left;margin-bottom:12px"><b>🪟 Ann-Store trên máy tính Windows</b><div class="mute" style="font-size:13px;margin:4px 0 10px">Tạo biểu tượng Ann-Store ở Desktop, menu Start và <b>tự mở khi bật máy</b>. Tải về, giải nén, bấm đúp <b>CaiDat-AnnStore.cmd</b>. Muốn tắt tự mở thì chạy <b>TatKhoiDong-AnnStore.cmd</b>.</div><a class="btn p" style="display:inline-block;width:auto" href="CaiDat-AnnStore.zip" download>⬇ Tải bộ cài Windows</a></div>':'')+($("reload")?'<div class="card" style="text-align:left;margin-bottom:12px"><b>🖨 Máy in từ xa</b><div class="mute" style="font-size:13px;margin:4px 0 10px">Xem máy tính nào đang bật <b>chế độ máy in</b> (sẵn sàng nhận lệnh in từ điện thoại).</div><label style="display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13.5px;color:var(--ink)">Luôn gửi lệnh in tới máy:<select id="mixCo" style="width:auto;flex:0 0 auto">'+["","Ann","Him"].map(function(m){return '<option value="'+m+'"'+((inMay())===m?" selected":"")+'>'+(m||"Tự tìm máy đang bật")+'</option>'}).join("")+'</select></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn p" id="mixKt" style="width:auto">Kiểm tra</button><label class="btn g" style="width:auto;margin:0;cursor:pointer">🖼 In ảnh từ máy này<input type="file" id="mixFile" accept="image/*" hidden></label></div><div id="mixKq" style="margin-top:8px">'+(MIX_HTML||'')+'</div></div>':'')+($("reload")?'<button type="button" class="btn g" style="width:auto;margin:0 auto 10px;display:inline-block" onclick="document.getElementById(\'reload\').click()">↻ Tải lại dữ liệu</button><br>':'')+(typeof APP_VER!=="undefined"?"Phiên bản "+APP_VER+(typeof APP_DATE!=="undefined"?" · cập nhật ngày "+APP_DATE:""):"")+(VER_DATA?"<br>"+esc(VER_DATA):"");v.appendChild(d);[].forEach.call(v.querySelectorAll(":scope>.vbCard"),function(x){x.remove()});[].forEach.call(d.querySelectorAll(":scope>.card"),function(x){x.classList.add("vbCard");x.style.marginBottom="";v.insertBefore(x,d)});var kb=$("mixKt");if(kb)kb.onclick=mixKiemTra;var mc=$("mixCo");if(mc)mc.onchange=function(){try{localStorage.setItem("in_may",this.value)}catch(e){}toast(this.value?"Lệnh in sẽ luôn gửi tới máy "+this.value:"Sẽ tự tìm máy đang bật chế độ máy in")};var kq=$("mixKq");if(kq)kq.onclick=mixInThu;var mf=$("mixFile");if(mf)mf.onchange=function(){var f=this.files&&this.files[0];this.value="";if(f)inAnhXa(f)};caiGon();mayInDat()}
+  d.innerHTML=(win&&$("reload")?'<div class="card" style="text-align:left;margin-bottom:12px"><b>🪟 Ann-Store trên máy tính Windows</b><div class="mute" style="font-size:13px;margin:4px 0 10px">Tạo biểu tượng Ann-Store ở Desktop, menu Start và <b>tự mở khi bật máy</b>. Tải về, giải nén, bấm đúp <b>CaiDat-AnnStore.cmd</b>. Muốn tắt tự mở thì chạy <b>TatKhoiDong-AnnStore.cmd</b>.</div><a class="btn p" style="display:inline-block;width:auto" href="CaiDat-AnnStore.zip" download>⬇ Tải bộ cài Windows</a></div>':'')+($("reload")?'<div class="card" style="text-align:left;margin-bottom:12px"><b>🖨 Máy in từ xa</b><div class="mute" style="font-size:13px;margin:4px 0 10px">Xem máy tính nào đang bật <b>chế độ máy in</b> (sẵn sàng nhận lệnh in từ điện thoại).</div><label style="display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13.5px;color:var(--ink)">Luôn gửi lệnh in tới máy:<select id="mixCo" style="width:auto;flex:0 0 auto">'+["","Ann","Him"].map(function(m){return '<option value="'+m+'"'+((inMay())===m?" selected":"")+'>'+(m||"Tự tìm máy đang bật")+'</option>'}).join("")+'</select></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn p" id="mixKt" style="width:auto">Kiểm tra</button><label class="btn g" style="width:auto;margin:0;cursor:pointer">🖼 In ảnh / PDF từ máy này<input type="file" id="mixFile" accept="image/*,application/pdf" hidden></label></div><div id="mixKq" style="margin-top:8px">'+(MIX_HTML||'')+'</div></div>':'')+($("reload")?'<button type="button" class="btn g" style="width:auto;margin:0 auto 10px;display:inline-block" onclick="document.getElementById(\'reload\').click()">↻ Tải lại dữ liệu</button><br>':'')+(typeof APP_VER!=="undefined"?"Phiên bản "+APP_VER+(typeof APP_DATE!=="undefined"?" · cập nhật ngày "+APP_DATE:""):"")+(VER_DATA?"<br>"+esc(VER_DATA):"");v.appendChild(d);[].forEach.call(v.querySelectorAll(":scope>.vbCard"),function(x){x.remove()});[].forEach.call(d.querySelectorAll(":scope>.card"),function(x){x.classList.add("vbCard");x.style.marginBottom="";v.insertBefore(x,d)});var kb=$("mixKt");if(kb)kb.onclick=mixKiemTra;var mc=$("mixCo");if(mc)mc.onchange=function(){try{localStorage.setItem("in_may",this.value)}catch(e){}toast(this.value?"Lệnh in sẽ luôn gửi tới máy "+this.value:"Sẽ tự tìm máy đang bật chế độ máy in")};var kq=$("mixKq");if(kq)kq.onclick=mixInThu;var mf=$("mixFile");if(mf)mf.onchange=function(){var f=this.files&&this.files[0];this.value="";if(f)inAnhXa(f)};caiGon();mayInDat()}
 var MIB=null;function mayInDat(){var b=MIB||$("mayInBar");if(!b)return;var k=$("mixKt"),c=k&&k.closest(".card"),t=c?(c.querySelector(":scope>.accB")||c):$("v-cai");if(t&&b.parentNode!==t)t.insertBefore(b,t.firstChild)}
 var ACC={};
 function caiTom(c){try{if(c.querySelector("#mixKt"))return mixTom();var k=cfg();if(!c.id&&/Google Sheet/.test(c.textContent.slice(0,60)))return k.key?'✓ Đã kết nối'+(k.seller?' · máy '+esc(k.seller):''):'<span style="color:#b91c1c">Chưa kết nối</span>';
@@ -513,18 +513,72 @@ function caiGon(){var v=$("v-cai");if(!v)return;[].forEach.call(v.querySelectorA
     B=document.createElement("div");B.className="accB";while(H.nextSibling)B.appendChild(H.nextSibling);c.appendChild(B);c.classList.add("acc");
     H.onclick=function(e){if(e.target.closest("button,a,input,select"))return;var o=!c.classList.contains("open");c.classList.toggle("open",o);ACC[key]=o;var tt=H.querySelector(".accT");if(tt)tt.innerHTML=(o&&!c.querySelector("#mixKt"))?"":caiTom(c)}}
   var open=key in ACC?ACC[key]:(/Google Sheet/.test(key)&&!cfg().key);c.classList.toggle("open",open);var tt=c.querySelector(":scope>.accH>.accT");if(tt)tt.innerHTML=(open&&!c.querySelector("#mixKt"))?"":caiTom(c)})}
-/* in 1 ảnh (khổ A6 / nhãn) qua máy in từ xa: nén ảnh đen trắng cho nhẹ */
-async function inAnhXa(f){if(!/^image\//.test(f.type)){toast("Chỉ in được ảnh (JPG, PNG). File PDF: chụp màn hình trang đó rồi in ảnh.");return}
-  mixVe('<div class="msg info">Đang chuẩn bị ảnh…</div>');toast("Đang gửi ảnh in…");
-  try{var u=URL.createObjectURL(f),im=new Image();await new Promise(function(ok,no){im.onload=ok;im.onerror=function(){no(new Error("không đọc được ảnh"))};im.src=u});
-    var w=im.naturalWidth,h=im.naturalHeight,xoay=w>h*1.15,du="",W=900,q=.72;
-    for(var k=0;k<7;k++){var sw=xoay?h:w,sh=xoay?w:h,sc=Math.min(1,W/sw),cw=Math.round(sw*sc),ch=Math.round(sh*sc),c=document.createElement("canvas");c.width=cw;c.height=ch;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cw,ch);x.filter="grayscale(1) contrast(1.15)";
-      if(xoay){x.translate(cw,0);x.rotate(Math.PI/2);x.drawImage(im,0,0,w*sc,h*sc)}else x.drawImage(im,0,0,cw,ch);du=c.toDataURL("image/jpeg",q);if(du.length<70000)break;W=Math.round(W*.82);q=Math.max(.45,q-.06)}
-    URL.revokeObjectURL(u);if(du.length>90000)throw new Error("ảnh quá nặng, hãy cắt nhỏ lại");
-    var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Ảnh</title><style>'+nhanPageCss()+'html,body{margin:0;padding:0}body{max-width:none}img{display:block;width:100%;height:auto;max-height:100vh;object-fit:contain;margin:0 auto}</style></head><body><img src="'+du+'"></body></html>';
-    var c2=await inXaChon();if(!c2)throw new Error("chưa có máy tính nào bật chế độ máy in");
-    await srv("inxa",{op:"gui",may:c2.m,v:{ma:"ANH",html:html}});mixVe('<div class="msg ok">✓ Đã gửi ảnh tới máy '+esc(c2.m)+(c2.on?'':' (máy chưa bật chế độ máy in, bật lên là tự in)')+'.</div>');toast("🖨 Đã gửi ảnh tới máy "+c2.m+(c2.on?"":" (máy chưa bật chế độ máy in)"))}
-  catch(e){mixVe('<div class="msg err">Chưa in được ảnh: '+esc(String(e&&e.message||e))+'</div>');toast("Chưa in được ảnh: "+(e&&e.message||e))}}
+/* ---------- In ảnh / PDF qua máy in từ xa ---------- */
+function anhNen(cv,maxLen){var du="",W=cv.width,q=.75;for(var k=0;k<8;k++){var c=cv;if(W<cv.width){c=document.createElement("canvas");c.width=W;c.height=Math.round(cv.height*W/cv.width);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(cv,0,0,c.width,c.height)}
+  du=c.toDataURL("image/jpeg",q);if(du.length<maxLen)break;W=Math.round(W*.85);q=Math.max(.45,q-.05)}if(du.length>90000)throw new Error("ảnh quá nặng, hãy cắt nhỏ lại");return du}
+function anhHtml(du,pageCss){return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Ảnh</title><style>'+pageCss+'html,body{margin:0;padding:0}body{max-width:none}img{display:block;width:100%;height:100vh;object-fit:contain;object-position:center top;margin:0 auto}</style></head><body><img src="'+du+'"></body></html>'}
+async function anhGui(html,ten){var c2=await inXaChon();if(!c2)throw new Error("chưa có máy tính nào bật chế độ máy in");
+  await srv("inxa",{op:"gui",may:c2.m,v:{ma:"ANH",html:html}});var t="✓ Đã gửi "+ten+" tới máy "+c2.m+(c2.on?"":" (máy chưa bật chế độ máy in, bật lên là tự in)");mixVe('<div class="msg ok">'+esc(t)+'</div>');toast("🖨 "+t)}
+/* xem trước bản in trên điện thoại, bấm Gửi mới sang máy in */
+function anhXem(trang,ar,tieuDe,quayLai,xong){var w=document.createElement("div");w.style.cssText="position:fixed;inset:0;z-index:72;background:#111827;display:flex;flex-direction:column;color:#fff";
+  var may=inMay()||"in từ xa";
+  w.innerHTML='<div style="display:flex;align-items:center;gap:8px;padding:10px 12px"><button type="button" class="btn g" data-k="lai" style="width:auto">‹ '+(quayLai?'Sửa lại':'Huỷ')+'</button><b style="flex:1;text-align:center;font-size:15px">Xem trước · '+esc(tieuDe)+'</b></div>'+
+    '<div style="flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:14px">'+trang.map(function(t,i){return '<div style="flex:0 0 auto;width:min(78vw,calc((100vh - 200px)*'+ar+'));aspect-ratio:'+ar+';background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;overflow:hidden"><img src="'+t.du+'" style="width:100%;height:100%;object-fit:contain;object-position:center top;display:block"></div>'+(trang.length>1?'<div style="font-size:12px;color:#94a3b8;margin-top:-8px">Trang '+(i+1)+'/'+trang.length+'</div>':'')}).join("")+'</div>'+
+    '<div style="padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#0b1220"><button type="button" class="btn p" data-k="gui" style="width:100%">🖨 Gửi in sang máy '+esc(may)+(trang.length>1?' ('+trang.length+' trang)':'')+'</button></div>';
+  document.body.appendChild(w);
+  w.querySelector('[data-k=lai]').onclick=function(){w.remove();if(quayLai)quayLai()};
+  w.querySelector('[data-k=gui]').onclick=async function(){var b=this;b.disabled=true;
+    try{for(var i=0;i<trang.length;i++){b.textContent="Đang gửi "+(trang.length>1?"trang "+(i+1)+"/"+trang.length:"")+"…";await anhGui(anhHtml(trang[i].du,trang[i].css),trang[i].ten)}w.remove();if(xong)xong()}
+    catch(e){b.disabled=false;b.textContent="🖨 Gửi lại";toast("Chưa gửi được: "+(e&&e.message||e))}}}
+function inAnhXa(f){if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name||""))return inPdfXa(f);if(!/^image\//.test(f.type)){toast("Chỉ in được ảnh (JPG, PNG) hoặc PDF.");return}anhSua(f)}
+/* màn chỉnh ảnh: kéo để di chuyển, 2 ngón hoặc thanh trượt để zoom, xoay, khung = khổ nhãn (phần trong khung là phần được in) */
+function anhSua(f){var u=URL.createObjectURL(f),im=new Image();im.onerror=function(){URL.revokeObjectURL(u);toast("Không đọc được ảnh")};im.onload=function(){
+  var kho=nhanKho(),ar=kho==="100x100"?1:kho==="a6"?105/148:100/150,ten=kho==="100x100"?"100x100":kho==="a6"?"A6":"100x150";
+  var w=document.createElement("div");w.id="anhSua";w.style.cssText="position:fixed;inset:0;z-index:70;background:#111827;display:flex;flex-direction:column;color:#fff;touch-action:none;user-select:none";
+  w.innerHTML='<div style="display:flex;align-items:center;gap:8px;padding:10px 12px"><button type="button" id="asHuy" class="btn g" style="width:auto">✕ Huỷ</button><b style="flex:1;text-align:center;font-size:15px">Chỉnh ảnh · khổ '+ten+'</b><button type="button" id="asIn" class="btn p" style="width:auto">Xem trước ›</button></div>'+
+    '<div id="asVung" style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative"><div id="asKhung" style="position:relative;background:#fff;overflow:hidden;box-shadow:0 0 0 2000px rgba(0,0,0,.55),0 0 0 2px #22c55e"><img id="asAnh" draggable="false" style="position:absolute;left:50%;top:50%;max-width:none;transform-origin:center center;pointer-events:none"></div></div>'+
+    '<div style="padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;background:#0b1220">'+
+    '<label style="display:flex;align-items:center;gap:10px;font-size:13px;color:#cbd5e1">🔍<input id="asZoom" type="range" min="0.3" max="5" step="0.01" value="1" style="flex:1"></label>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn g" id="asXoay" style="width:auto">↻ Xoay</button><button type="button" class="btn g" id="asVua" style="width:auto">Vừa khung</button><button type="button" class="btn g" id="asDay" style="width:auto">Lấp đầy</button><button type="button" class="btn g" id="asBw" style="width:auto">⚫ Đen trắng: bật</button></div>'+
+    '<div style="font-size:12px;color:#94a3b8;text-align:center">Kéo để di chuyển · 2 ngón để phóng to/thu nhỏ · Phần trong khung trắng sẽ được in</div></div>';
+  document.body.appendChild(w);var V=$("asVung"),K=$("asKhung"),I=$("asAnh");I.src=u;
+  var nw=im.naturalWidth,nh=im.naturalHeight,rot=0,z=1,tx=0,ty=0,bw=true,fw=0,fh=0;
+  function rw(){return rot%2?nh:nw}function rh(){return rot%2?nw:nh}
+  function fit(){return Math.min(fw/rw(),fh/rh())}function fill(){return Math.max(fw/rw(),fh/rh())}
+  function khung(){var vw=V.clientWidth-28,vh=V.clientHeight-28;fw=Math.min(vw,vh*ar);fh=fw/ar;K.style.width=fw+"px";K.style.height=fh+"px";ve()}
+  function ve(){var s=fit()*z;I.style.width=nw+"px";I.style.height=nh+"px";I.style.transform="translate(-50%,-50%) translate("+tx+"px,"+ty+"px) rotate("+(rot*90)+"deg) scale("+s+")";I.style.filter=bw?"grayscale(1) contrast(1.15)":"none";$("asZoom").value=z}
+  var P={},d0=0,z0=1,m0=null,t0=null;
+  function pts(){return Object.keys(P).map(function(k){return P[k]})}
+  V.addEventListener("pointerdown",function(e){V.setPointerCapture(e.pointerId);P[e.pointerId]={x:e.clientX,y:e.clientY};var p=pts();if(p.length===2){d0=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);z0=z}m0={x:e.clientX,y:e.clientY};t0={x:tx,y:ty}});
+  V.addEventListener("pointermove",function(e){if(!P[e.pointerId])return;P[e.pointerId]={x:e.clientX,y:e.clientY};var p=pts();
+    if(p.length>=2){var d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(d0>0){z=Math.min(5,Math.max(.3,z0*d/d0));ve()}}
+    else if(m0){tx=t0.x+(e.clientX-m0.x);ty=t0.y+(e.clientY-m0.y);ve()}});
+  function len(e){delete P[e.pointerId];var p=pts();if(p.length===1){m0={x:p[0].x,y:p[0].y};t0={x:tx,y:ty}}else m0=null;d0=0}
+  V.addEventListener("pointerup",len);V.addEventListener("pointercancel",len);
+  V.addEventListener("wheel",function(e){e.preventDefault();z=Math.min(5,Math.max(.3,z*(e.deltaY<0?1.08:1/1.08)));ve()},{passive:false});
+  $("asZoom").oninput=function(){z=+this.value;ve()};
+  $("asXoay").onclick=function(){rot=(rot+1)%4;tx=0;ty=0;z=1;ve()};
+  $("asVua").onclick=function(){z=1;tx=0;ty=0;ve()};$("asDay").onclick=function(){z=fill()/fit();tx=0;ty=0;ve()};
+  $("asBw").onclick=function(){bw=!bw;this.textContent="⚫ Đen trắng: "+(bw?"bật":"tắt");ve()};
+  function dong(){window.removeEventListener("resize",khung);w.remove();URL.revokeObjectURL(u)}
+  $("asHuy").onclick=dong;window.addEventListener("resize",khung);
+  $("asIn").onclick=function(){
+    try{var CW=900,CH=Math.round(CW/ar),k=CW/fw,c=document.createElement("canvas");c.width=CW;c.height=CH;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,CW,CH);if(bw)x.filter="grayscale(1) contrast(1.15)";
+      x.translate(CW/2+tx*k,CH/2+ty*k);x.rotate(rot*Math.PI/2);var s=fit()*z*k;x.scale(s,s);x.drawImage(im,-nw/2,-nh/2);
+      w.style.visibility="hidden";anhXem([{du:anhNen(c,70000),css:nhanPageCss(),ten:"ảnh"}],ar,"khổ "+ten,function(){w.style.visibility=""},dong)}
+    catch(e){toast("Chưa tạo được bản in: "+(e&&e.message||e))}};
+  khung();z=1;ve()};im.src=u}
+/* PDF: mặc định khổ A6, mỗi trang gửi thành 1 lệnh in */
+function pdfLib(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);return new Promise(function(ok,no){var s=document.createElement("script");s.src="pdfjs/pdf.min.js";s.onload=function(){try{window.pdfjsLib.GlobalWorkerOptions.workerSrc="pdfjs/pdf.worker.min.js";ok(window.pdfjsLib)}catch(e){no(e)}};s.onerror=function(){no(new Error("không tải được bộ đọc PDF"))};document.head.appendChild(s)})}
+async function inPdfXa(f){toast("Đang đọc file PDF…");mixVe('<div class="msg info">Đang đọc file PDF…</div>');
+  try{var L=await pdfLib(),doc=await L.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,n=doc.numPages;if(n>10)throw new Error("file có "+n+" trang, chỉ in tối đa 10 trang mỗi lần");
+    var css="@page{size:A6 portrait;margin:0}body{max-width:none}",T=[];
+    for(var i=1;i<=n;i++){var pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),xoay=v0.width>v0.height*1.1,vp=pg.getViewport({scale:1000/Math.min(v0.width,v0.height),rotation:xoay?90:0}),c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
+      await pg.render({canvasContext:x,viewport:vp}).promise;
+      var g=document.createElement("canvas");g.width=c.width;g.height=c.height;var gx=g.getContext("2d");gx.filter="grayscale(1)";gx.drawImage(c,0,0);
+      T.push({du:anhNen(g,70000),css:css,ten:"PDF trang "+i+"/"+n})}
+    mixVe("");anhXem(T,105/148,"PDF khổ A6",null,null)}
+  catch(e){mixVe('<div class="msg err">Chưa in được PDF: '+esc(String(e&&e.message||e))+'</div>');toast("Chưa in được PDF: "+(e&&e.message||e))}}
 var MIX_HTML="",MIX_ST="",MIX_AT=0,MIX_ME="";
 function mixTomVe(){var k=$("mixKt"),c=k&&k.closest(".card"),t=c&&c.querySelector(":scope>.accH>.accT");if(t)t.innerHTML=mixTom(1)}
 function mixTom(chi){if(MIX_ME)return MIX_ME;if(!chi&&Date.now()-MIX_AT>20000&&typeof srv==="function"){MIX_AT=Date.now();srv("inxa",{op:"ds"}).then(function(r){var L=(r&&r.may)||[],co=inMay(),on=co?(L.indexOf(co)>=0||L.length===1):L.length>0;MIX_ST=on?'<span style="color:#047857">🟢 Đang bật</span>':'<span style="color:#667085">⚪ Đang tắt</span>';mixTomVe()}).catch(function(){})}return MIX_ST}
@@ -1259,13 +1313,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 134)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 135)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 134)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 135)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2356,7 +2410,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "134"; var APP_DATE = "09/12/2026";
+var APP_VER = "135"; var APP_DATE = "09/12/2026";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
@@ -2388,7 +2442,7 @@ refresh(!!DB.months.length);
     var v=(e.state&&e.state.v)||"so";if(v===S.view)return;HN.pop=true;try{show(v)}finally{HN.pop=false}});
   /* bấm chữ Ann-Store: tải lại dữ liệu + kiểm tra bản mới */
   var h1=document.querySelector("header h1");if(h1){h1.style.cursor="pointer";h1.title="Bấm để tải lại và cập nhật bản mới";h1.addEventListener("click",function(){toast("Đang tải lại và kiểm tra bản mới…");try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()})}catch(e){}var rl=$("reload");if(rl)rl.click();else if(typeof refresh==="function")refresh()})}
-  (function(){if($("inFab"))return;var l=document.createElement("label");l.id="inFab";l.title="In ảnh qua máy in từ xa";l.setAttribute("aria-label","In ảnh qua máy in từ xa");l.innerHTML='🖨<input type="file" accept="image/*" hidden>';document.body.appendChild(l);
+  (function(){if($("inFab"))return;var l=document.createElement("label");l.id="inFab";l.title="In ảnh qua máy in từ xa";l.setAttribute("aria-label","In ảnh qua máy in từ xa");l.innerHTML='🖨<input type="file" accept="image/*,application/pdf" hidden>';document.body.appendChild(l);
     l.querySelector("input").onchange=function(){var f=this.files&&this.files[0];this.value="";if(f)inAnhXa(f)}})();
   if(/[?&]mayin=/.test(location.search)){document.body.classList.add("mayin");var mb=document.createElement("div");mb.id="mayInBar";MIB=mb;mb.style.cssText="background:#b45309;color:#fff;padding:8px 12px;border-radius:8px;margin-top:8px;font:600 13.5px/1.4 system-ui";ACC["🖨 Máy in từ xa"]=true;mayInDat();
     (function cho(){if(typeof cfg!=="function"||(cfg().key&&cfg().url)){mayInStart();return}mb.textContent="🖨 Cửa sổ máy in: vào ⚙ Cài đặt › Kết nối Google Sheet, nhập link + mã truy cập, chọn máy của ai, bấm Lưu. Máy in sẽ tự bật.";if(S.view!=="cai")try{show("cai")}catch(e){}setTimeout(cho,3000)})()}
