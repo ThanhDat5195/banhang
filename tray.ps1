@@ -34,6 +34,27 @@ $c = $menu.Items.Add('Bật máy in từ xa (in thẳng, không hỏi)')
 $c.CheckOnClick = $true
 $c.Checked = (Test-Path -LiteralPath $flag)
 $c.add_Click({ if ($c.Checked) { Set-Content -LiteralPath $flag -Value '1'; MoMayIn; $ni.ShowBalloonTip(4000, 'Ann-Store', 'Đã bật máy in từ xa. Máy in mặc định của Windows sẽ in nhãn.', [System.Windows.Forms.ToolTipIcon]::Info) } else { Remove-Item -LiteralPath $flag -Force; $ni.ShowBalloonTip(3000, 'Ann-Store', 'Đã tắt máy in từ xa. Đóng cửa sổ máy in nếu còn mở.', [System.Windows.Forms.ToolTipIcon]::Info) } })
+$pm = New-Object System.Windows.Forms.ToolStripMenuItem('Chọn máy in để in từ xa')
+[void]$menu.Items.Add($pm)
+$pm.add_DropDownOpening({
+  $pm.DropDownItems.Clear()
+  $ds = @(Get-CimInstance Win32_Printer -ErrorAction SilentlyContinue | Sort-Object Name)
+  if (-not $ds.Count) { [void]$pm.DropDownItems.Add('(Không thấy máy in nào)') }
+  foreach ($p in $ds) {
+    $it = New-Object System.Windows.Forms.ToolStripMenuItem($p.Name)
+    $it.Checked = [bool]$p.Default
+    $it.Tag = $p.Name
+    $it.add_Click({ param($s, $ev)
+      try {
+        Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Windows' -Name 'LegacyDefaultPrinterMode' -Value 1 -Type DWord
+        (New-Object -ComObject WScript.Network).SetDefaultPrinter([string]$s.Tag)
+        $ni.ShowBalloonTip(3000, 'Ann-Store', ('Lệnh in từ xa sẽ in ra: ' + $s.Tag), [System.Windows.Forms.ToolTipIcon]::Info)
+      } catch { $ni.ShowBalloonTip(4000, 'Ann-Store', ('Chưa đổi được máy in: ' + $_.Exception.Message), [System.Windows.Forms.ToolTipIcon]::Error) }
+    })
+    [void]$pm.DropDownItems.Add($it)
+  }
+})
+[void]$pm.DropDownItems.Add('...')
 $b = $menu.Items.Add('Tắt biểu tượng này')
 $b.add_Click({ $ni.Visible = $false; $ni.Dispose(); [System.Windows.Forms.Application]::Exit() })
 $ni.ContextMenuStrip = $menu
