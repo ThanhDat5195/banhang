@@ -18,10 +18,17 @@ $ni.Text = 'Ann-Store'
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
 $a = $menu.Items.Add('Mở Ann-Store'); $a.Font = New-Object System.Drawing.Font($a.Font, [System.Drawing.FontStyle]::Bold)
 $a.add_Click({ MoApp })
+$flag = Join-Path $dir 'mayin.on'
+function MoMayIn { Start-Process -FilePath $e -ArgumentList @('--kiosk-printing', ('--user-data-dir="' + (Join-Path $dir 'mayin') + '"'), ('--app=' + $url + '/?mayin=1')) }
+$c = $menu.Items.Add('Bật máy in từ xa (in thẳng, không hỏi)')
+$c.CheckOnClick = $true
+$c.Checked = (Test-Path -LiteralPath $flag)
+$c.add_Click({ if ($c.Checked) { Set-Content -LiteralPath $flag -Value '1'; MoMayIn; $ni.ShowBalloonTip(4000, 'Ann-Store', 'Đã bật máy in từ xa. Máy in mặc định của Windows sẽ in nhãn.', [System.Windows.Forms.ToolTipIcon]::Info) } else { Remove-Item -LiteralPath $flag -Force; $ni.ShowBalloonTip(3000, 'Ann-Store', 'Đã tắt máy in từ xa. Đóng cửa sổ máy in nếu còn mở.', [System.Windows.Forms.ToolTipIcon]::Info) } })
 $b = $menu.Items.Add('Tắt biểu tượng này')
 $b.add_Click({ $ni.Visible = $false; $ni.Dispose(); [System.Windows.Forms.Application]::Exit() })
 $ni.ContextMenuStrip = $menu
 $ni.add_MouseClick({ param($s, $ev) if ($ev.Button -eq [System.Windows.Forms.MouseButtons]::Left) { MoApp } })
 $ni.Visible = $true
 if ($args -notcontains '-khongmo') { MoApp }
+if (Test-Path -LiteralPath $flag) { Start-Sleep -Seconds 3; MoMayIn }
 [System.Windows.Forms.Application]::Run()
