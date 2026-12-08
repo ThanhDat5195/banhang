@@ -1199,13 +1199,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 108)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 109)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 108)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 109)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1756,7 +1756,7 @@ function qrNhanhDlg(chon){var dl=$("dlg"),L=qrDanhSach();
 /* ---------- Nhà cung cấp: tiền hàng (theo Nhập kho) và các lần thanh toán ---------- */
 var TNCC=[],NCCI=[];
 function nccKey(t){return norm(String(t||"").trim())}
-function nccDs(){var m={};NCCI.forEach(function(r){if(r[0])m[nccKey(r[0])]=m[nccKey(r[0])]||String(r[0]).trim()});(DB.receipts||[]).forEach(function(r){if(r.ncc)m[nccKey(r.ncc)]=m[nccKey(r.ncc)]||r.ncc});TNCC.forEach(function(r){if(r[1])m[nccKey(r[1])]=m[nccKey(r[1])]||r[1]});return Object.keys(m).map(function(k){return m[k]})}
+function nccDs(){var m={};NCCI.forEach(function(r){if(r[0])m[nccKey(r[0])]=m[nccKey(r[0])]||String(r[0]).trim()});(DB.receipts||[]).forEach(function(r){if(r.ncc)m[nccKey(r.ncc)]=m[nccKey(r.ncc)]||r.ncc});TNCC.forEach(function(r){if(r[1])m[nccKey(r[1])]=m[nccKey(r[1])]||r[1]});return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return String(a).localeCompare(String(b),"vi",{sensitivity:"base"})})}
 function nccInfoOf(ten){var k=nccKey(ten),r=NCCI.filter(function(x){return nccKey(x[0])===k})[0];return r?{ten:r[0],sdt:String(r[1]||""),dc:String(r[2]||""),note:String(r[3]||"")}:{ten:ten||"",sdt:"",dc:"",note:""}}
 function nccInfoDlg(ten){var x=nccInfoOf(ten),moi=!ten,dl=$("dlg"),coLs=!moi&&nccSo(ten).L.length>0;
   dl.innerHTML='<h3><span>'+(moi?'＋ Thêm nhà cung cấp':'✏ '+esc(ten))+'</span></h3>'+
@@ -2236,7 +2236,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "108";
+var APP_VER = "109";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
