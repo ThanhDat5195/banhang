@@ -20,7 +20,19 @@ $e = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Path
 if (-not $e -or -not (Test-Path -LiteralPath $e)) {
   foreach ($p in @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe")) { if (Test-Path -LiteralPath $p) { $e = $p; break } }
 }
-function MoApp { Start-Process -FilePath $e -ArgumentList ('--app=' + $url) }
+# App chạy trong hồ sơ riêng có in thẳng (không hỏi). Bật "máy in từ xa" thì chính cửa sổ app nhận lệnh in, không mở thêm cửa sổ.
+$prof = Join-Path $dir 'mayin'
+$appArgs = '--kiosk-printing --user-data-dir="' + $prof + '" --app=' + $url
+function MoApp { Start-Process -FilePath $e -ArgumentList $appArgs }
+try {
+  $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+  if ((Get-ItemProperty -Path $run -Name 'Ann-Store' -ErrorAction SilentlyContinue)) { Set-ItemProperty -Path $run -Name 'Ann-Store' -Value ('"' + $e + '" ' + $appArgs) }
+  $ws = New-Object -ComObject WScript.Shell
+  foreach ($d in @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'Microsoft\Windows\Start Menu\Programs'))) {
+    $lp = Join-Path $d 'Ann-Store.lnk'
+    try { if (Test-Path -LiteralPath $lp) { $sc = $ws.CreateShortcut($lp); if ($sc.Arguments -ne $appArgs) { $sc.TargetPath = $e; $sc.Arguments = $appArgs; $sc.Save() } } } catch {}
+  }
+} catch {}
 $ni = New-Object System.Windows.Forms.NotifyIcon
 $ico = Join-Path $dir 'app.ico'
 if (Test-Path -LiteralPath $ico) { $ni.Icon = New-Object System.Drawing.Icon($ico) } else { $ni.Icon = [System.Drawing.Icon]::ExtractAssociatedIcon($e) }
@@ -29,13 +41,13 @@ $menu = New-Object System.Windows.Forms.ContextMenuStrip
 $a = $menu.Items.Add('Mở Ann-Store'); $a.Font = New-Object System.Drawing.Font($a.Font, [System.Drawing.FontStyle]::Bold)
 $a.add_Click({ MoApp })
 $flag = Join-Path $dir 'mayin.on'
-function MoMayIn { Start-Process -FilePath $e -ArgumentList @('--kiosk-printing', ('--user-data-dir="' + (Join-Path $dir 'mayin') + '"'), ('--app=' + $url + '/?mayin=1')) }
+function MoMayIn { MoApp }
 function MayInChay { @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like ('*' + (Join-Path $dir 'mayin') + '*') }).Count -gt 0 }
 function TatMayIn { Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like ('*' + (Join-Path $dir 'mayin') + '*') } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } }
 $c = $menu.Items.Add('Bật máy in từ xa (in thẳng, không hỏi)')
 $c.CheckOnClick = $true
 $c.Checked = (Test-Path -LiteralPath $flag)
-$c.add_Click({ if ($c.Checked) { Set-Content -LiteralPath $flag -Value '1'; MoMayIn; $ni.ShowBalloonTip(4000, 'Ann-Store', 'Đã bật máy in từ xa. Máy in mặc định của Windows sẽ in nhãn.', [System.Windows.Forms.ToolTipIcon]::Info) } else { Remove-Item -LiteralPath $flag -Force; TatMayIn; $ni.ShowBalloonTip(3000, 'Ann-Store', 'Đã tắt máy in từ xa.', [System.Windows.Forms.ToolTipIcon]::Info) } })
+$c.add_Click({ if ($c.Checked) { Set-Content -LiteralPath $flag -Value '1'; if (-not (MayInChay)) { MoApp }; $ni.ShowBalloonTip(4000, 'Ann-Store', 'Đã bật máy in từ xa: cửa sổ Ann-Store sẽ tự nhận lệnh in.', [System.Windows.Forms.ToolTipIcon]::Info) } else { Remove-Item -LiteralPath $flag -Force; $ni.ShowBalloonTip(3000, 'Ann-Store', 'Đã tắt máy in từ xa.', [System.Windows.Forms.ToolTipIcon]::Info) } })
 $pm = New-Object System.Windows.Forms.ToolStripMenuItem('Chọn máy in để in từ xa')
 [void]$menu.Items.Add($pm)
 $pm.add_DropDownOpening({
@@ -94,8 +106,8 @@ $tm.add_Tick({
     elseif ($o -ne $appOrigin) { $rs.StatusCode = 403 }
     elseif ($rq.Url.AbsolutePath -eq '/mayin') {
       if ($rq.HttpMethod -eq 'POST') {
-        if ([string]$rq.QueryString['bat'] -eq '1') { Set-Content -LiteralPath $flag -Value '1'; $c.Checked = $true; if (-not (MayInChay)) { MoMayIn } }
-        else { Remove-Item -LiteralPath $flag -Force -ErrorAction SilentlyContinue; $c.Checked = $false; TatMayIn }
+        if ([string]$rq.QueryString['bat'] -eq '1') { Set-Content -LiteralPath $flag -Value '1'; $c.Checked = $true; }
+        else { Remove-Item -LiteralPath $flag -Force -ErrorAction SilentlyContinue; $c.Checked = $false }
       }
       $body = ConvertTo-Json -InputObject @{ bat = [bool](Test-Path -LiteralPath $flag); chay = [bool](MayInChay) } -Compress
     }
@@ -134,5 +146,4 @@ $tu.add_Tick({
 })
 $tu.Start()
 if ($args -notcontains '-khongmo') { MoApp }
-if (Test-Path -LiteralPath $flag) { Start-Sleep -Seconds 3; MoMayIn }
 [System.Windows.Forms.Application]::Run()
