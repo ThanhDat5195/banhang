@@ -168,6 +168,10 @@ nav button{position:relative}.badge{position:absolute;top:4px;left:50%;margin-le
 @media(max-width:600px){.vdTopR #vdInAll{font-size:14px;padding:10px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vdTopR .vmini{padding:8px 9px;font-size:12.5px}}
 .nccHd{justify-content:flex-start!important}.nccBt{display:flex;gap:6px;margin-left:auto}.nccBt .btn{padding:6px 10px;font-size:13px}.nccHd #nccSel{flex:0 1 260px}.nccBt .btn{margin:0;width:auto;white-space:nowrap}.nccAct{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.nccAct .btn{margin:0;white-space:nowrap}.nccAct #nccPay{flex:1 1 100%;font-size:16px;padding:12px}.nccAct #nccCopy,.nccAct #nccOld{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){.nccHd{gap:8px}.nccHd h3{font-size:17px}.nccHd h3{display:none}.nccHd .nccBt{order:2;margin-left:0}.nccHd #nccSel{order:1;flex:1 1 0;min-width:0!important;font-size:14px;padding:6px 30px 6px 10px;background-position:right 8px center}.nccHd #nccInfo{order:3;min-width:0;flex:1 1 100%;font-size:13px}.nccBt .btn{padding:5px 8px;font-size:12.5px;border-radius:8px}#nccTop{padding:10px 12px}.nccAct #nccPay{font-size:15px;padding:10px}.nccAct #nccCopy,.nccAct #nccOld{padding:6px 6px;font-size:12.5px;border-radius:8px}}
+@media(max-width:600px){#kList table.kt,#kList table.kt tbody{display:block;width:100%}#kList table.kt tr:first-child{display:none}#kList table.kt tr{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.2fr) minmax(0,.8fr) minmax(0,.7fr) minmax(0,.9fr);gap:4px 8px;padding:10px 2px;border-bottom:1px solid var(--line);align-items:end}#kList table.kt td[data-l="Giá bán"]{white-space:nowrap;padding-bottom:6px!important}#kList table.kt td{padding:0!important;border:0!important;text-align:left!important;font-size:13px;min-width:0;overflow-wrap:anywhere}#kList table.kt td.kn{grid-column:1/-1;font-size:14.5px;font-weight:600}#kList table.kt td.kck{grid-column:1;grid-row:1}#kList table.kt tr[data-sp] td.kn{grid-column:2/-1;grid-row:1}#kList table.kt td[data-l]:before{content:attr(data-l);display:block;font-size:10.5px;color:var(--mute);font-weight:500;margin-bottom:2px;white-space:nowrap}#kList table.kt td input{width:100%!important;min-width:0!important;padding:5px 6px!important;font-size:13px!important;text-align:left!important}}
+@media(max-width:600px){input,select,textarea{font-size:14px;padding:8px 9px}input::placeholder,textarea::placeholder{font-size:13.5px}#nLines .line.k{grid-template-columns:minmax(0,1fr) 50px 82px 22px!important;gap:5px}#nLines .line.k input{padding:8px 7px}#nLines .line.k .x{padding:0;width:22px}.line.s{grid-template-columns:minmax(0,1fr) 50px 82px 22px!important;gap:5px}.line.s>input{padding:8px 7px}}
+@media(max-width:400px){header{column-gap:8px!important;padding-left:10px!important;padding-right:10px!important}header .btn.g{width:34px!important;height:34px!important}header .ttl{font-size:19px!important}}
+@supports(-webkit-touch-callout:none){@media(max-width:600px){input,select,textarea{font-size:16px}}}
 @media(max-width:600px){.vdg{flex-wrap:wrap;gap:4px 6px}.vdg .vn{flex:0 0 46%}.vdg .vst{flex:0 0 auto}.vdg .vdcp{min-width:140px;font-size:12px;padding:2px 7px}}
 #kqCard,#nccTop,#v-vd>.card:first-child{position:sticky;top:calc(var(--hdH,62px) + 6px);z-index:4;box-shadow:0 6px 18px rgba(15,23,42,.10)}#kList tr.spsel td{background:#eef4ff}#kList .spc{width:18px;height:18px;margin:0}
 #spBar,#gkBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;background:#fff;border:1px solid var(--line);box-shadow:0 8px 28px rgba(15,23,42,.18);border-radius:14px;padding:8px 10px 8px 16px;display:flex;gap:8px;align-items:center;white-space:nowrap}
@@ -990,9 +994,9 @@ function renderKho(){
   var list=DB.products.filter(function(p){return (!q||norm(p.ten).indexOf(q)>=0||norm(p.nhom).indexOf(q)>=0)&&(!S.kGv||!p.giaNhap)&&(!S.spDupOn||dupK[spKey(p.ten)])});
   if(S.spDupOn)list.sort(function(a,b){return spKey(a.ten).localeCompare(spKey(b.ten))||a.ten.localeCompare(b.ten,"vi")});
   var spOn=!!S.spOn,sel=S.spSel||{};
-  $("kList").innerHTML=list.length?'<table><tr>'+(spOn?'<th style="width:30px"></th>':'')+'<th style="text-align:left">Sản phẩm</th><th>Giá bán</th><th class="gvc">Giá vốn</th><th>Đã nhập</th><th>Tồn</th><th>Báo khi ≤</th></tr>'+list.map(function(p){
+  $("kList").innerHTML=list.length?'<table class="kt"><tr>'+(spOn?'<th style="width:30px"></th>':'')+'<th style="text-align:left">Sản phẩm</th><th>Giá bán</th><th class="gvc">Giá vốn</th><th>Đã nhập</th><th>Tồn</th><th>Báo khi ≤</th></tr>'+list.map(function(p){
     var lowCls=isLow(p)?' class="low"':'';
-    return '<tr'+(spOn?' data-sp="'+esc(p.ten)+'" style="cursor:pointer"'+(sel[p.ten]?' class="spsel"':''):'')+'>'+(spOn?'<td><input type="checkbox" class="spc"'+(sel[p.ten]?' checked':'')+'></td>':'')+'<td style="text-align:left">'+esc(p.ten)+'<div class="mute" style="font-size:12px">'+esc(p.nhom)+' · '+esc(p.dvt)+'</div></td><td>'+(p.gia1?money(p.gia1):'')+'</td><td class="gvc"><input class="gv" inputmode="numeric" data-gv="'+esc(p.ten)+'" value="'+(p.giaNhap?p.giaNhap.toLocaleString("vi-VN"):'')+'" placeholder="chưa có"></td><td>'+p.daNhap.toLocaleString("vi-VN")+'</td><td'+lowCls+'>'+(p.ton===null?'':slHien(p.ton))+'</td><td>'+(p.ton===null?'':ngInput(p))+'</td></tr>'}).join("")+'</table><div class="mute" style="font-size:12px;margin-top:8px">Số tồn lấy từ tab Sản phẩm (tồn đầu kỳ + đã nhập − đã bán từ 1/12).</div>':'<div class="mute">Không có sản phẩm.</div>';
+    return '<tr'+(spOn?' data-sp="'+esc(p.ten)+'" style="cursor:pointer"'+(sel[p.ten]?' class="spsel"':''):'')+'>'+(spOn?'<td class="kck"><input type="checkbox" class="spc"'+(sel[p.ten]?' checked':'')+'></td>':'')+'<td class="kn" style="text-align:left">'+esc(p.ten)+'<div class="mute" style="font-size:12px">'+esc(p.nhom)+' · '+esc(p.dvt)+'</div></td><td data-l="Giá bán">'+(p.gia1?money(p.gia1):'')+'</td><td class="gvc" data-l="Giá vốn"><input class="gv" inputmode="numeric" data-gv="'+esc(p.ten)+'" value="'+(p.giaNhap?p.giaNhap.toLocaleString("vi-VN"):'')+'" placeholder="chưa có"></td><td data-l="Đã nhập">'+p.daNhap.toLocaleString("vi-VN")+'</td><td data-l="Tồn"'+lowCls+'>'+(p.ton===null?'':slHien(p.ton))+'</td><td data-l="Báo khi ≤">'+(p.ton===null?'':ngInput(p))+'</td></tr>'}).join("")+'</table><div class="mute" style="font-size:12px;margin-top:8px">Số tồn lấy từ tab Sản phẩm (tồn đầu kỳ + đã nhập − đã bán từ 1/12).</div>':'<div class="mute">Không có sản phẩm.</div>';
 }
 function spKey(t){return norm(t).replace(/(\d)[.,](\d)/g,"$1$2").replace(/\b(phi|mm|cm|loai|hang)\b/g," ").replace(/[^a-z0-9]/g,"")}
 function spDup(){var g={};DB.products.forEach(function(p){var k=spKey(p.ten);if(k)(g[k]=g[k]||[]).push(p.ten)});var o={};Object.keys(g).forEach(function(k){if(g[k].length>1)o[k]=1});return o}
@@ -1206,13 +1210,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 113)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 115)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 113)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 115)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2243,7 +2247,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "113"; var APP_DATE = "08/12/2026";
+var APP_VER = "115"; var APP_DATE = "08/12/2026";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
