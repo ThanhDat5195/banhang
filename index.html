@@ -167,7 +167,7 @@ nav button{position:relative}.badge{position:absolute;top:4px;left:50%;margin-le
 .vdTopR{display:flex;gap:8px;align-items:stretch;flex-wrap:nowrap}.vdTopR #vdInAll{flex:1 1 auto;min-width:0;margin:0}.vdTopR .vmini{flex:0 0 auto;width:auto;margin:0;padding:8px 12px;font-size:13.5px;white-space:nowrap}
 @media(max-width:600px){.vdTopR #vdInAll{font-size:14px;padding:10px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vdTopR .vmini{padding:8px 9px;font-size:12.5px}}
 .nccHd{justify-content:flex-start!important}.nccBt{display:flex;gap:6px;margin-left:auto}.nccBt .btn{padding:6px 10px;font-size:13px}.nccHd #nccSel{flex:0 1 260px}.nccBt .btn{margin:0;width:auto;white-space:nowrap}.nccAct{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.nccAct .btn{margin:0;white-space:nowrap}.nccAct #nccPay{flex:1 1 100%;font-size:16px;padding:12px}.nccAct #nccCopy,.nccAct #nccOld{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:600px){.nccHd{gap:8px}.nccHd h3{font-size:17px}.nccHd h3{display:none}.nccHd .nccBt{order:2;margin-left:0}.nccHd #nccSel{order:1;flex:1 1 0;min-width:0!important;font-size:14px;padding:6px 30px 6px 10px;background-position:right 8px center}.nccHd #nccInfo{order:3;min-width:0;flex:1 1 100%;font-size:13px}.nccBt .btn{padding:5px 8px;font-size:12.5px;border-radius:8px}#nccTop{padding:10px 12px}.nccAct #nccPay{font-size:15px;padding:10px}.nccAct #nccCopy,.nccAct #nccOld{padding:8px 6px;font-size:13px}}
+@media(max-width:600px){.nccHd{gap:8px}.nccHd h3{font-size:17px}.nccHd h3{display:none}.nccHd .nccBt{order:2;margin-left:0}.nccHd #nccSel{order:1;flex:1 1 0;min-width:0!important;font-size:14px;padding:6px 30px 6px 10px;background-position:right 8px center}.nccHd #nccInfo{order:3;min-width:0;flex:1 1 100%;font-size:13px}.nccBt .btn{padding:5px 8px;font-size:12.5px;border-radius:8px}#nccTop{padding:10px 12px}.nccAct #nccPay{font-size:15px;padding:10px}.nccAct #nccCopy,.nccAct #nccOld{padding:6px 6px;font-size:12.5px;border-radius:8px}}
 @media(max-width:600px){.vdg{flex-wrap:wrap;gap:4px 6px}.vdg .vn{flex:0 0 46%}.vdg .vst{flex:0 0 auto}.vdg .vdcp{min-width:140px;font-size:12px;padding:2px 7px}}
 #kqCard,#nccTop,#v-vd>.card:first-child{position:sticky;top:calc(var(--hdH,62px) + 6px);z-index:4;box-shadow:0 6px 18px rgba(15,23,42,.10)}#kList tr.spsel td{background:#eef4ff}#kList .spc{width:18px;height:18px;margin:0}
 #spBar,#gkBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;background:#fff;border:1px solid var(--line);box-shadow:0 8px 28px rgba(15,23,42,.18);border-radius:14px;padding:8px 10px 8px 16px;display:flex;gap:8px;align-items:center;white-space:nowrap}
@@ -1201,13 +1201,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 110)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 111)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 110)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 111)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2238,7 +2238,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "110";
+var APP_VER = "111";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
