@@ -486,7 +486,12 @@ function short(n){ if(Math.abs(n)>=1e6) return (n/1e6).toLocaleString("vi-VN",{m
 var NORM_C=new Map();function norm(s){s=String(s||"");var v=NORM_C.get(s);if(v!==undefined)return v;v=s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").trim();if(NORM_C.size>20000)NORM_C.clear();NORM_C.set(s,v);return v}
 function hoan(fn,ms){var t,cho=false;var f=function(){var a=arguments,s=this;cho=true;clearTimeout(t);t=setTimeout(function(){cho=false;fn.apply(s,a)},ms||150)};f.ngay=function(){if(cho){clearTimeout(t);cho=false;fn()}};return f}
 function todayISO(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function status(t,kind){var el=$("status"); if(!t){el.className="hidden";return} var tn=$("stTiny"); if(kind==="ok"&&tn){el.className="hidden";tn.textContent=t.replace(/^Dữ liệu lúc /,"Cập nhật ").replace(/\.\s*\(/," (");return} if(tn)tn.textContent=""; el.className="msg "+(kind||"info"); el.textContent=t}
+var VER_DATA="";
+function verBox(){var v=$("v-cai");if(!v)return;var d=$("verInfo");if(!d){d=document.createElement("div");d.id="verInfo";d.className="mute";d.style.cssText="text-align:center;font-size:12.5px;padding:14px 0 6px;line-height:1.6"}
+  d.innerHTML=(typeof APP_VER!=="undefined"?"Phiên bản "+APP_VER+(typeof APP_DATE!=="undefined"?" · cập nhật ngày "+APP_DATE:""):"")+(VER_DATA?"<br>"+esc(VER_DATA):"");v.appendChild(d)}
+function status(t,kind){var el=$("status"),tn=$("stTiny");if(tn)tn.textContent="";if(!t){el.className="hidden";return}
+  if(kind!=="err"){el.className="hidden";VER_DATA=t.replace(/\s*\(bản \d+\)/,"");verBox();return}
+  el.className="msg err"; el.textContent=t}
 function yearSel(el,items,cur,onPick){el.innerHTML='<select class="ysel" aria-label="Năm">'+items.map(function(it){return '<option value="'+esc(it.v)+'"'+(it.v===cur?" selected":"")+'>'+esc(it.t)+'</option>'}).join("")+'</select>';el.firstChild.onchange=function(){onPick(this.value)}}
 
 /* ---------- data source: Apps Script API (doPost) ---------- */
@@ -1191,7 +1196,7 @@ async function nSave(){
 
 /* ---------- views & loading ---------- */
 function soStMove(v){var st=$("status"),top=$("soTop");if(!st||!top)return;if(v==="so"){if(st.parentNode!==top)top.insertBefore(st,top.firstChild)}else if(st.parentNode===top){var m=document.querySelector("main");m.insertBefore(st,m.firstChild)}}
-function show(v){S.view=v;soStMove(v);if(v!=="dskh"&&S.gkOn&&typeof gkBar==="function"){S.gkOn=false;S.gkSel={};gkBar()}if(v!=="kho"&&S.spOn){S.spOn=false;S.spDupOn=false;S.spSel={};spBar()}var ym=document.querySelector(".ymrow");if(ym)ym.classList.toggle("hidden",v!=="so");["so","nhap","tim","bc","nk","kho","kh","chat","nv","dskh","vd","ncc","cai"].forEach(function(k){$("v-"+k).classList.toggle("hidden",k!==v)});
+function show(v){S.view=v;if(v==="cai")setTimeout(verBox,0);soStMove(v);if(v!=="dskh"&&S.gkOn&&typeof gkBar==="function"){S.gkOn=false;S.gkSel={};gkBar()}if(v!=="kho"&&S.spOn){S.spOn=false;S.spDupOn=false;S.spSel={};spBar()}var ym=document.querySelector(".ymrow");if(ym)ym.classList.toggle("hidden",v!=="so");["so","nhap","tim","bc","nk","kho","kh","chat","nv","dskh","vd","ncc","cai"].forEach(function(k){$("v-"+k).classList.toggle("hidden",k!==v)});
   Array.prototype.forEach.call(document.querySelectorAll("nav button"),function(b){b.classList.toggle("on",b.getAttribute("data-v")===(v==="kh"?S.back:v))});var ab=document.querySelector("nav button.on");if(ab&&ab.scrollIntoView)try{ab.scrollIntoView({inline:"nearest",block:"nearest"})}catch(e){}render()}
 function render(){ if(!DB.months.length) return; ({so:renderSo,tim:renderTim,bc:renderBC,kho:renderKho,nk:renderNK,kh:renderKh,nhap:function(){},chat:renderChat,nv:renderNV,dskh:renderDsKh,vd:renderVD,ncc:renderNcc,cai:function(){}})[S.view]() }
 function afterLoad(raw,fromCache){
@@ -1201,13 +1206,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 112)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 113)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 112)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 113)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2238,7 +2243,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "112";
+var APP_VER = "113"; var APP_DATE = "08/12/2026";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
