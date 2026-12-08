@@ -164,6 +164,8 @@ nav button{position:relative}.badge{position:absolute;top:4px;left:50%;margin-le
 #vdList .vdr,.vdr[data-vd],.vdr[data-vc]{border-left:4px solid transparent;padding-left:8px}.vdg{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}.vdg .vn{flex:0 0 210px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vdg .vst{flex:0 0 104px;order:3}.vdg .vn{order:1}.vdg .vdcp{order:2}.vdg>*:nth-child(n+4){order:4}.vdg .vdb{white-space:nowrap}.vdg .vdcp{flex:0 0 auto;min-width:150px;justify-content:space-between;margin-left:0}.vdg>*:nth-child(n+4){flex:0 1 auto;min-width:0}
 .vdx{display:grid;grid-template-columns:minmax(0,1fr) 190px 120px minmax(0,.8fr) 12px;align-items:center;gap:6px 18px;padding:12px 6px 12px 10px}.vdx .vc .vdcp{width:100%;min-width:0;margin:0;justify-content:space-between}.vdx .vs{text-align:center}.vdx .vx{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0}.vdx .nm{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vdx .ad{margin-top:2px}.vtre{color:#e03131;font-weight:700;font-size:12px}
 @media(max-width:600px){.vdx{grid-template-columns:minmax(0,1fr) auto 10px;gap:6px 10px}.vdx .bd{grid-column:1;grid-row:1/3}.vdx .vc{grid-column:2;grid-row:1}.vdx .vs{grid-column:2;grid-row:2;text-align:right}.vdx .vx{grid-column:1/3;grid-row:3}.vdx .vx:empty{display:none}.vdx .vch{grid-column:3;grid-row:1/3}.vdx .vc .vdcp{min-width:132px;font-size:12px}}
+.vdTopR{display:flex;gap:8px;align-items:stretch;flex-wrap:nowrap}.vdTopR #vdInAll{flex:1 1 auto;min-width:0;margin:0}.vdTopR .vmini{flex:0 0 auto;width:auto;margin:0;padding:8px 12px;font-size:13.5px;white-space:nowrap}
+@media(max-width:600px){.vdTopR #vdInAll{font-size:14px;padding:10px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vdTopR .vmini{padding:8px 9px;font-size:12.5px}}
 @media(max-width:600px){.vdg{flex-wrap:wrap;gap:4px 6px}.vdg .vn{flex:0 0 46%}.vdg .vst{flex:0 0 auto}.vdg .vdcp{min-width:140px;font-size:12px;padding:2px 7px}}
 #kqCard,#nccTop,#v-vd>.card:first-child{position:sticky;top:calc(var(--hdH,62px) + 6px);z-index:4;box-shadow:0 6px 18px rgba(15,23,42,.10)}#kList tr.spsel td{background:#eef4ff}#kList .spc{width:18px;height:18px;margin:0}
 #spBar,#gkBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;background:#fff;border:1px solid var(--line);box-shadow:0 8px 28px rgba(15,23,42,.18);border-radius:14px;padding:8px 10px 8px 16px;display:flex;gap:8px;align-items:center;white-space:nowrap}
@@ -1197,13 +1199,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 107)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 108)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 107)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 108)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2021,7 +2023,7 @@ function codTuDong(){var list=[];vdRows().forEach(function(v){if(v.st!==501||!v.
   if(list.length){srv("congNoNhieu",{list:list}).then(function(){toast("✅ "+list.length+" đơn giao thành công, đã tự tick Đã thu (COD Viettel)",5000);if(S.view==="so"&&typeof renderSo==="function")renderSo()},function(){})}}
 async function vdDongBo(im){var b=$("vdSync");if(b){b.disabled=true;b.textContent="Đang đồng bộ…"}
   try{var r=await srv("vtp",{op:"dongBo"});VD=r.vandon||VD;localStorage.setItem("vd_sync",Date.now());codTuDong();vdBaoTre();if(S.view==="vd")renderVD();if(!im)toast(r.capNhat?"Đã cập nhật "+r.capNhat+" vận đơn từ Viettel":"Trạng thái vận đơn đã mới nhất")}
-  catch(e){if(!im)toast("Chưa đồng bộ được: "+(e&&e.message||e))}finally{var b2=$("vdSync");if(b2){b2.disabled=false;b2.textContent="↻ Đồng bộ Viettel"}}}
+  catch(e){if(!im)toast("Chưa đồng bộ được: "+(e&&e.message||e))}finally{var b2=$("vdSync");if(b2){b2.disabled=false;b2.textContent="↻ Đồng bộ"}}}
 function vdNhapDlg(){var dl=$("dlg");dl.innerHTML='<h3><span>⬇ Nhập vận đơn từ Viettel</span></h3><div class="mute" style="font-size:13px">Dán các mã vận đơn tạo trên viettelpost.vn (mỗi mã một dòng hoặc cách nhau bằng dấu cách). App lấy tên, SĐT, địa chỉ, COD, trạng thái từ Viettel. Mã đã có sẽ bỏ qua.</div><textarea id="vnMa" rows="6" style="width:100%;margin-top:8px" placeholder="1592..."></textarea><div id="vnMsg" class="mute" style="font-size:13px;margin-top:6px"></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn p" id="vnGo">Nhập</button><button class="btn g" id="vnClose">Đóng</button></div>';
   $("dlgWrap").classList.remove("hidden");$("vnClose").onclick=closeDlg;
   $("vnGo").onclick=async function(){var ds=($("vnMa").value.match(/\d{8,15}/g)||[]);if(!ds.length){$("vnMsg").textContent="Chưa có mã nào";return}var t=this;t.disabled=true;$("vnMsg").textContent="Đang lấy "+ds.length+" mã từ Viettel…";
@@ -2037,7 +2039,7 @@ function renderVD(){
   chips($("vdChips"),opts,S.vdF,function(v){S.vdF=v;renderVD()});
   var F=L.filter(function(v){return (S.vdF?true:vdLoai(v.st)!=="huy")&&(!S.vdF||(S.vdF==="tre"?vdTre(v):vdLoai(v.st)===S.vdF))&&(!q||boDau(v.ten+" "+v.sdt+" "+v.ma+" "+v.dc).indexOf(q)>=0)});
   var cho=L.filter(function(v){return !v.tay&&vdLoai(v.st)==="cho"}).map(function(v){return v.ma});
-  $("vdTop").innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap">'+(cho.length?'<button class="btn p" id="vdInAll">🖨 In nhãn '+cho.length+' đơn chờ lấy</button>':'')+(isNV()?'':'<button class="btn g" id="vdSync">↻ Đồng bộ Viettel</button><button class="btn g" id="vdNhap">⬇ Nhập vận đơn từ Viettel</button>')+'</div>';
+  $("vdTop").innerHTML='<div class="vdTopR">'+(cho.length?'<button class="btn p" id="vdInAll">🖨 In '+cho.length+' nhãn chờ lấy</button>':'<span style="flex:1"></span>')+(isNV()?'':'<button class="btn g vmini" id="vdSync" title="Đồng bộ trạng thái từ Viettel">↻ Đồng bộ</button><button class="btn g vmini" id="vdNhap" title="Nhập vận đơn từ Viettel">⬇ Nhập mã</button>')+'</div>';
   if($("vdSync"))$("vdSync").onclick=function(){vdDongBo()};if($("vdNhap"))$("vdNhap").onclick=vdNhapDlg;
   if(!isNV()&&!vdDongBo.chay&&Date.now()-(+localStorage.getItem("vd_sync")||0)>6e5){vdDongBo.chay=1;setTimeout(function(){vdDongBo(true).finally(function(){vdDongBo.chay=0})},300)}
   if($("vdInAll"))$("vdInAll").onclick=function(){vdIn(cho,"a6")};
@@ -2234,7 +2236,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "107";
+var APP_VER = "108";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
