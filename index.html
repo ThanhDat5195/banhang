@@ -176,6 +176,7 @@ nav button{position:relative}.badge{position:absolute;top:4px;left:50%;margin-le
 @media(max-width:600px){.soTop,#kqCard,#nccTop,#v-vd>.card,#v-tim>.card,#v-dskh>.card{position:static!important;box-shadow:none!important}.mSearch{position:sticky;top:var(--hdH,48px);z-index:6;background:var(--bg,#f2f4f7);margin:0 -6px 8px;padding:6px 6px 8px;box-shadow:0 8px 12px -10px rgba(15,23,42,.25)}.mSearch input{margin:0!important;background:#fff}#v-so>.ymrow{margin:0 0 10px}}
 @supports(-webkit-touch-callout:none){@media(max-width:600px){input,select,textarea{font-size:16px}}}
 #v-cai .card.acc{padding-top:0;padding-bottom:0}#v-cai .accH{display:flex;align-items:center;gap:8px;cursor:pointer;padding:13px 0;user-select:none;min-height:46px}#v-cai .accH>b{flex:0 1 auto}#v-cai .accT{flex:1;text-align:right;font-size:12.5px;color:#047857;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#v-cai .accC{font-style:normal;font-size:22px;line-height:1;color:#667085;transition:transform .15s;flex:0 0 auto}#v-cai .acc.open .accC{transform:rotate(90deg)}#v-cai .acc>.accB{display:none;padding-bottom:14px}#v-cai .acc.open>.accB{display:block}#v-cai .card{margin-bottom:10px}@media(min-width:900px){#v-cai{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start}#v-cai>#verInfo,#v-cai>h2,#v-cai>h3{grid-column:1/-1}}
+#inFab{display:none}@media(max-width:600px){#inFab{position:fixed;right:14px;bottom:calc(142px + env(safe-area-inset-bottom,0px));z-index:40;width:54px;height:54px;border-radius:50%;background:#0f766e;color:#fff;box-shadow:0 8px 22px rgba(15,118,110,.45);display:grid;place-items:center;font-size:24px;cursor:pointer;margin:0}body.v-chat #inFab,body:has(#dlgWrap:not(.hidden)) #inFab,body:has(#inXem) #inFab,body.mayin #inFab{display:none}}
 @media(max-width:600px){.vdg{flex-wrap:wrap;gap:4px 6px}.vdg .vn{flex:0 0 46%}.vdg .vst{flex:0 0 auto}.vdg .vdcp{min-width:140px;font-size:12px;padding:2px 7px}}
 #kqCard,#nccTop,#v-vd>.card:first-child{position:sticky;top:calc(var(--hdH,62px) + 6px);z-index:4;box-shadow:0 6px 18px rgba(15,23,42,.10)}#kList tr.spsel td{background:#eef4ff}#kList .spc{width:18px;height:18px;margin:0}
 #spBar,#gkBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;background:#fff;border:1px solid var(--line);box-shadow:0 8px 28px rgba(15,23,42,.18);border-radius:14px;padding:8px 10px 8px 16px;display:flex;gap:8px;align-items:center;white-space:nowrap}
@@ -514,7 +515,7 @@ function caiGon(){var v=$("v-cai");if(!v)return;[].forEach.call(v.querySelectorA
   var open=key in ACC?ACC[key]:(/Google Sheet/.test(key)&&!cfg().key);c.classList.toggle("open",open);var tt=c.querySelector(":scope>.accH>.accT");if(tt)tt.innerHTML=(open&&!c.querySelector("#mixKt"))?"":caiTom(c)})}
 /* in 1 ảnh (khổ A6 / nhãn) qua máy in từ xa: nén ảnh đen trắng cho nhẹ */
 async function inAnhXa(f){if(!/^image\//.test(f.type)){toast("Chỉ in được ảnh (JPG, PNG). File PDF: chụp màn hình trang đó rồi in ảnh.");return}
-  mixVe('<div class="msg info">Đang chuẩn bị ảnh…</div>');
+  mixVe('<div class="msg info">Đang chuẩn bị ảnh…</div>');toast("Đang gửi ảnh in…");
   try{var u=URL.createObjectURL(f),im=new Image();await new Promise(function(ok,no){im.onload=ok;im.onerror=function(){no(new Error("không đọc được ảnh"))};im.src=u});
     var w=im.naturalWidth,h=im.naturalHeight,xoay=w>h*1.15,du="",W=900,q=.72;
     for(var k=0;k<7;k++){var sw=xoay?h:w,sh=xoay?w:h,sc=Math.min(1,W/sw),cw=Math.round(sw*sc),ch=Math.round(sh*sc),c=document.createElement("canvas");c.width=cw;c.height=ch;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cw,ch);x.filter="grayscale(1) contrast(1.15)";
@@ -522,8 +523,8 @@ async function inAnhXa(f){if(!/^image\//.test(f.type)){toast("Chỉ in được 
     URL.revokeObjectURL(u);if(du.length>90000)throw new Error("ảnh quá nặng, hãy cắt nhỏ lại");
     var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Ảnh</title><style>'+nhanPageCss()+'html,body{margin:0;padding:0}body{max-width:none}img{display:block;width:100%;height:auto;max-height:100vh;object-fit:contain;margin:0 auto}</style></head><body><img src="'+du+'"></body></html>';
     var c2=await inXaChon();if(!c2)throw new Error("chưa có máy tính nào bật chế độ máy in");
-    await srv("inxa",{op:"gui",may:c2.m,v:{ma:"ANH",html:html}});mixVe('<div class="msg ok">✓ Đã gửi ảnh tới máy '+esc(c2.m)+(c2.on?'':' (máy chưa bật chế độ máy in, bật lên là tự in)')+'.</div>')}
-  catch(e){mixVe('<div class="msg err">Chưa in được ảnh: '+esc(String(e&&e.message||e))+'</div>')}}
+    await srv("inxa",{op:"gui",may:c2.m,v:{ma:"ANH",html:html}});mixVe('<div class="msg ok">✓ Đã gửi ảnh tới máy '+esc(c2.m)+(c2.on?'':' (máy chưa bật chế độ máy in, bật lên là tự in)')+'.</div>');toast("🖨 Đã gửi ảnh tới máy "+c2.m+(c2.on?"":" (máy chưa bật chế độ máy in)"))}
+  catch(e){mixVe('<div class="msg err">Chưa in được ảnh: '+esc(String(e&&e.message||e))+'</div>');toast("Chưa in được ảnh: "+(e&&e.message||e))}}
 var MIX_HTML="",MIX_ST="",MIX_AT=0,MIX_ME="";
 function mixTomVe(){var k=$("mixKt"),c=k&&k.closest(".card"),t=c&&c.querySelector(":scope>.accH>.accT");if(t)t.innerHTML=mixTom(1)}
 function mixTom(chi){if(MIX_ME)return MIX_ME;if(!chi&&Date.now()-MIX_AT>20000&&typeof srv==="function"){MIX_AT=Date.now();srv("inxa",{op:"ds"}).then(function(r){var L=(r&&r.may)||[],co=inMay(),on=co?(L.indexOf(co)>=0||L.length===1):L.length>0;MIX_ST=on?'<span style="color:#047857">🟢 Đang bật</span>':'<span style="color:#667085">⚪ Đang tắt</span>';mixTomVe()}).catch(function(){})}return MIX_ST}
@@ -1258,13 +1259,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 133)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 134)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 133)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 134)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2355,7 +2356,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "133"; var APP_DATE = "09/12/2026";
+var APP_VER = "134"; var APP_DATE = "09/12/2026";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
@@ -2387,7 +2388,9 @@ refresh(!!DB.months.length);
     var v=(e.state&&e.state.v)||"so";if(v===S.view)return;HN.pop=true;try{show(v)}finally{HN.pop=false}});
   /* bấm chữ Ann-Store: tải lại dữ liệu + kiểm tra bản mới */
   var h1=document.querySelector("header h1");if(h1){h1.style.cursor="pointer";h1.title="Bấm để tải lại và cập nhật bản mới";h1.addEventListener("click",function(){toast("Đang tải lại và kiểm tra bản mới…");try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()})}catch(e){}var rl=$("reload");if(rl)rl.click();else if(typeof refresh==="function")refresh()})}
-  if(/[?&]mayin=/.test(location.search)){var mb=document.createElement("div");mb.id="mayInBar";MIB=mb;mb.style.cssText="background:#b45309;color:#fff;padding:8px 12px;border-radius:8px;margin-top:8px;font:600 13.5px/1.4 system-ui";ACC["🖨 Máy in từ xa"]=true;mayInDat();
+  (function(){if($("inFab"))return;var l=document.createElement("label");l.id="inFab";l.title="In ảnh qua máy in từ xa";l.setAttribute("aria-label","In ảnh qua máy in từ xa");l.innerHTML='🖨<input type="file" accept="image/*" hidden>';document.body.appendChild(l);
+    l.querySelector("input").onchange=function(){var f=this.files&&this.files[0];this.value="";if(f)inAnhXa(f)}})();
+  if(/[?&]mayin=/.test(location.search)){document.body.classList.add("mayin");var mb=document.createElement("div");mb.id="mayInBar";MIB=mb;mb.style.cssText="background:#b45309;color:#fff;padding:8px 12px;border-radius:8px;margin-top:8px;font:600 13.5px/1.4 system-ui";ACC["🖨 Máy in từ xa"]=true;mayInDat();
     (function cho(){if(typeof cfg!=="function"||(cfg().key&&cfg().url)){mayInStart();return}mb.textContent="🖨 Cửa sổ máy in: vào ⚙ Cài đặt › Kết nối Google Sheet, nhập link + mã truy cập, chọn máy của ai, bấm Lưu. Máy in sẽ tự bật.";if(S.view!=="cai")try{show("cai")}catch(e){}setTimeout(cho,3000)})()}
   setTimeout(setup,0);setTimeout(setup,800);setTimeout(mSearch,0);setTimeout(mSearch,900);if(mq.addEventListener)mq.addEventListener("change",setup);
 })();
