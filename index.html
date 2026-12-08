@@ -175,6 +175,7 @@ nav button{position:relative}.badge{position:absolute;top:4px;left:50%;margin-le
 @media(max-width:600px){header>*:not(h1):not(.ymrow){display:none!important}header h1{flex:1 1 100%!important;justify-content:center!important;margin:0!important;padding:0!important;border:0!important}header .ttl{font-size:21px!important}header{row-gap:6px!important}#chatBtn.chatFab{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:40;width:54px!important;height:54px!important;border-radius:50%!important;background:#2563eb!important;color:#fff!important;border:0!important;box-shadow:0 8px 22px rgba(37,99,235,.45)!important;display:grid;place-items:center;padding:0}#chatBtn.chatFab svg{width:24px;height:24px}#chatBtn.chatFab .cbadge{top:-2px;right:-2px}body.v-chat #chatBtn.chatFab{display:none}body:has(#dlgWrap:not(.hidden)) #chatBtn.chatFab{display:none}}
 @media(max-width:600px){.soTop,#kqCard,#nccTop,#v-vd>.card,#v-tim>.card,#v-dskh>.card{position:static!important;box-shadow:none!important}.mSearch{position:sticky;top:var(--hdH,48px);z-index:6;background:var(--bg,#f2f4f7);margin:0 -6px 8px;padding:6px 6px 8px;box-shadow:0 8px 12px -10px rgba(15,23,42,.25)}.mSearch input{margin:0!important;background:#fff}#v-so>.ymrow{margin:0 0 10px}}
 @supports(-webkit-touch-callout:none){@media(max-width:600px){input,select,textarea{font-size:16px}}}
+#v-cai .card.acc{padding-top:0;padding-bottom:0}#v-cai .accH{display:flex;align-items:center;gap:8px;cursor:pointer;padding:13px 0;user-select:none;min-height:46px}#v-cai .accH>b{flex:0 1 auto}#v-cai .accT{flex:1;text-align:right;font-size:12.5px;color:#047857;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#v-cai .accC{font-style:normal;font-size:22px;line-height:1;color:#667085;transition:transform .15s;flex:0 0 auto}#v-cai .acc.open .accC{transform:rotate(90deg)}#v-cai .acc>.accB{display:none;padding-bottom:14px}#v-cai .acc.open>.accB{display:block}#v-cai .card{margin-bottom:10px}@media(min-width:900px){#v-cai{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start}#v-cai>#verInfo,#v-cai>h2,#v-cai>h3{grid-column:1/-1}}
 @media(max-width:600px){.vdg{flex-wrap:wrap;gap:4px 6px}.vdg .vn{flex:0 0 46%}.vdg .vst{flex:0 0 auto}.vdg .vdcp{min-width:140px;font-size:12px;padding:2px 7px}}
 #kqCard,#nccTop,#v-vd>.card:first-child{position:sticky;top:calc(var(--hdH,62px) + 6px);z-index:4;box-shadow:0 6px 18px rgba(15,23,42,.10)}#kList tr.spsel td{background:#eef4ff}#kList .spc{width:18px;height:18px;margin:0}
 #spBar,#gkBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;background:#fff;border:1px solid var(--line);box-shadow:0 8px 28px rgba(15,23,42,.18);border-radius:14px;padding:8px 10px 8px 16px;display:flex;gap:8px;align-items:center;white-space:nowrap}
@@ -352,7 +353,7 @@ body.nv nav [data-v=ncc],body.nv #gopKhBtn,body.nv #vtNnBtn,body.nv #bankCard,bo
   <div id="lowAlert" class="alert hidden"></div>
   <section id="v-cai" class="hidden">
     <div class="card">
-      <b>Cài đặt kết nối Google Sheet</b>
+      <b>🔗 Kết nối Google Sheet</b>
       <div class="mute" style="font-size:13px;margin-top:4px">Nhập 1 lần trên mỗi máy. Lấy link /exec và mã truy cập từ Apps Script (xem hướng dẫn).</div>
       <label>Link Apps Script (/exec)</label><input id="cUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
       <label>Mã truy cập (API_KEY)</label><input id="cKey" type="password" autocomplete="off">
@@ -496,7 +497,20 @@ function todayISO(){var d=new Date();return d.getFullYear()+"-"+String(d.getMont
 var VER_DATA="";
 function verBox(){var v=$("v-cai");if(!v)return;var d=$("verInfo");if(!d){d=document.createElement("div");d.id="verInfo";d.className="mute";d.style.cssText="text-align:center;font-size:12.5px;padding:14px 0 6px;line-height:1.6"}
   var win=/Windows/i.test(navigator.userAgent)&&!/Mobi|Android/i.test(navigator.userAgent);
-  d.innerHTML=(win&&$("reload")?'<div class="card" style="text-align:left;margin-bottom:12px"><b>🪟 Ann-Store trên máy tính Windows</b><div class="mute" style="font-size:13px;margin:4px 0 10px">Tạo biểu tượng Ann-Store ở Desktop, menu Start và <b>tự mở khi bật máy</b>. Tải về, giải nén, bấm đúp <b>CaiDat-AnnStore.cmd</b>. Muốn tắt tự mở thì chạy <b>TatKhoiDong-AnnStore.cmd</b>.</div><a class="btn p" style="display:inline-block;width:auto" href="CaiDat-AnnStore.zip" download>⬇ Tải bộ cài Windows</a></div>':'')+($("reload")?'<div class="card" style="text-align:left;margin-bottom:12px"><b>🖨 Máy in từ xa</b><div class="mute" style="font-size:13px;margin:4px 0 10px">Xem máy tính nào đang bật <b>chế độ máy in</b> (sẵn sàng nhận lệnh in từ điện thoại).</div><button type="button" class="btn p" id="mixKt" style="width:auto">Kiểm tra</button><div id="mixKq" style="margin-top:8px">'+(MIX_HTML||'')+'</div></div>':'')+($("reload")?'<button type="button" class="btn g" style="width:auto;margin:0 auto 10px;display:inline-block" onclick="document.getElementById(\'reload\').click()">↻ Tải lại dữ liệu</button><br>':'')+(typeof APP_VER!=="undefined"?"Phiên bản "+APP_VER+(typeof APP_DATE!=="undefined"?" · cập nhật ngày "+APP_DATE:""):"")+(VER_DATA?"<br>"+esc(VER_DATA):"");v.appendChild(d);var kb=$("mixKt");if(kb)kb.onclick=mixKiemTra;var kq=$("mixKq");if(kq)kq.onclick=mixInThu}
+  d.innerHTML=(win&&$("reload")?'<div class="card" style="text-align:left;margin-bottom:12px"><b>🪟 Ann-Store trên máy tính Windows</b><div class="mute" style="font-size:13px;margin:4px 0 10px">Tạo biểu tượng Ann-Store ở Desktop, menu Start và <b>tự mở khi bật máy</b>. Tải về, giải nén, bấm đúp <b>CaiDat-AnnStore.cmd</b>. Muốn tắt tự mở thì chạy <b>TatKhoiDong-AnnStore.cmd</b>.</div><a class="btn p" style="display:inline-block;width:auto" href="CaiDat-AnnStore.zip" download>⬇ Tải bộ cài Windows</a></div>':'')+($("reload")?'<div class="card" style="text-align:left;margin-bottom:12px"><b>🖨 Máy in từ xa</b><div class="mute" style="font-size:13px;margin:4px 0 10px">Xem máy tính nào đang bật <b>chế độ máy in</b> (sẵn sàng nhận lệnh in từ điện thoại).</div><button type="button" class="btn p" id="mixKt" style="width:auto">Kiểm tra</button><div id="mixKq" style="margin-top:8px">'+(MIX_HTML||'')+'</div></div>':'')+($("reload")?'<button type="button" class="btn g" style="width:auto;margin:0 auto 10px;display:inline-block" onclick="document.getElementById(\'reload\').click()">↻ Tải lại dữ liệu</button><br>':'')+(typeof APP_VER!=="undefined"?"Phiên bản "+APP_VER+(typeof APP_DATE!=="undefined"?" · cập nhật ngày "+APP_DATE:""):"")+(VER_DATA?"<br>"+esc(VER_DATA):"");v.appendChild(d);[].forEach.call(v.querySelectorAll(":scope>.vbCard"),function(x){x.remove()});[].forEach.call(d.querySelectorAll(":scope>.card"),function(x){x.classList.add("vbCard");x.style.marginBottom="";v.insertBefore(x,d)});var kb=$("mixKt");if(kb)kb.onclick=mixKiemTra;var kq=$("mixKq");if(kq)kq.onclick=mixInThu;caiGon()}
+var ACC={};
+function caiTom(c){try{var k=cfg();if(!c.id&&/Google Sheet/.test(c.textContent.slice(0,60)))return k.key?'✓ Đã kết nối'+(k.seller?' · máy '+esc(k.seller):''):'<span style="color:#b91c1c">Chưa kết nối</span>';
+  if(c.id==="bankCard"){var b=c.querySelector("select"),n=c.querySelector("input[id*=So],input[id*=so],input[inputmode=numeric]");var t=(b&&b.value?b.options[b.selectedIndex].text:"")+(n&&n.value?" · …"+n.value.slice(-4):"");return t?esc(t):""}
+  if(c.id==="vtpCard")return /Đã có token/.test(c.textContent)?"✓ Đã kết nối":"";
+  if(c.id==="slCard"){var m=c.textContent.match(/Lần sao lưu gần nhất:\s*([0-9\/: ]+)/);return m?"Gần nhất "+esc(m[1].trim()):""}}catch(e){}return ""}
+function caiGon(){var v=$("v-cai");if(!v)return;[].forEach.call(v.querySelectorAll(".card"),function(c){var h=c.firstElementChild;if(!h||h.tagName!=="B")return;
+  var key=h.textContent.trim().slice(0,40),B=c.querySelector(":scope>.accB");
+  if(!B){var H=document.createElement("div");H.className="accH";c.insertBefore(H,h);H.appendChild(h);
+    while(H.nextSibling&&H.nextSibling.tagName==="SPAN")H.appendChild(H.nextSibling);
+    var t=document.createElement("span");t.className="accT";H.appendChild(t);var ch=document.createElement("i");ch.className="accC";ch.textContent="›";H.appendChild(ch);
+    B=document.createElement("div");B.className="accB";while(H.nextSibling)B.appendChild(H.nextSibling);c.appendChild(B);c.classList.add("acc");
+    H.onclick=function(e){if(e.target.closest("button,a,input,select"))return;var o=!c.classList.contains("open");c.classList.toggle("open",o);ACC[key]=o;var tt=H.querySelector(".accT");if(tt)tt.innerHTML=o?"":caiTom(c)}}
+  var open=key in ACC?ACC[key]:(/Google Sheet/.test(key)&&!cfg().key);c.classList.toggle("open",open);var tt=c.querySelector(":scope>.accH>.accT");if(tt)tt.innerHTML=open?"":caiTom(c)})}
 var MIX_HTML="";
 function mixVe(h){MIX_HTML=h;var k=$("mixKq");if(k)k.innerHTML=h}
 async function mixKiemTra(){mixVe('<div class="msg info">Đang kiểm tra…</div>');
@@ -1226,13 +1240,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 125)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 126)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 125)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 126)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2316,7 +2330,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "125"; var APP_DATE = "09/12/2026";
+var APP_VER = "126"; var APP_DATE = "09/12/2026";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
