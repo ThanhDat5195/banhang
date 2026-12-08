@@ -1,6 +1,6 @@
 // Lưu sẵn giao diện app để mở được khi không có mạng.
 // Khi sửa app, tăng số phiên bản này để máy tải bản mới.
-var VER = 'banhang-v123';
+var VER = 'banhang-v124';
 var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
@@ -13,19 +13,18 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return; // dữ liệu Sheet đi thẳng
-  // Lấy bản mới nhất từ mạng; nếu mạng chậm quá 3 giây hoặc mất mạng thì mở bản đã lưu, không bao giờ treo
+  // Mở ngay bản đã lưu trên máy (nhanh), đồng thời tải bản mới ở nền để lần sau dùng.
+  // Bản app mới vẫn tự cập nhật: đổi VER ở trên thì máy cài lại và tự tải lại trang.
   var nav = req.mode === 'navigate';
+  var key = nav ? './index.html' : req;
   var net = fetch(nav ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : req, nav ? undefined : { cache: 'no-cache' })
     .then(function (res) {
-      if (res && res.ok) { var copy = res.clone(); caches.open(VER).then(function (c) { c.put(nav ? './index.html' : req, copy); }); }
+      if (res && res.ok) { var copy = res.clone(); caches.open(VER).then(function (c) { c.put(key, copy); }); }
       return res;
     });
-  var cached = function () { return caches.match(nav ? './index.html' : req, { ignoreSearch: true }).then(function (r) { return r || caches.match('./'); }); };
-  e.respondWith(new Promise(function (ok) {
-    var xong = false;
-    var t = setTimeout(function () { cached().then(function (r) { if (r && !xong) { xong = true; ok(r); } }); }, 3000);
-    net.then(function (res) { if (!xong) { xong = true; clearTimeout(t); ok(res); } })
-      .catch(function () { clearTimeout(t); cached().then(function (r) { if (!xong) { xong = true; ok(r || new Response('Mất mạng', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })); } }); });
+  e.respondWith(caches.match(key, { ignoreSearch: true }).then(function (r) { return r || (nav ? caches.match('./') : null); }).then(function (r) {
+    if (r) { e.waitUntil(net.catch(function () {})); return r; }
+    return net.catch(function () { return new Response('Mất mạng', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }); });
   }));
 });
 // Bấm vào thông báo tin nhắn: mở lại app
