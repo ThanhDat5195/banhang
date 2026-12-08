@@ -12,7 +12,12 @@ try {
   $me = $MyInvocation.MyCommand.Path; $nw = $me + '.new'
   Invoke-WebRequest -Uri 'https://app.tibilliards.com/tray.ps1' -OutFile $nw -UseBasicParsing -TimeoutSec 8
   if ((Test-Path -LiteralPath $nw) -and (Get-Item -LiteralPath $nw).Length -gt 1000 -and ((Get-Content -LiteralPath $nw -Raw) -match 'AnnStoreTray')) {
-    if ((Get-FileHash -LiteralPath $nw).Hash -ne (Get-FileHash -LiteralPath $me).Hash) { Copy-Item -LiteralPath $nw -Destination $me -Force }
+    if ((Get-FileHash -LiteralPath $nw).Hash -ne (Get-FileHash -LiteralPath $me).Hash) {
+      Copy-Item -LiteralPath $nw -Destination $me -Force; Remove-Item -LiteralPath $nw -Force
+      # vừa có bản mới: chạy lại ngay bằng bản mới
+      $vb = Join-Path $dir 'tray.vbs'
+      if (Test-Path -LiteralPath $vb) { try { $m.ReleaseMutex() } catch {}; $m.Dispose(); Start-Process -FilePath (Join-Path $env:WINDIR 'System32\wscript.exe') -ArgumentList ('"' + $vb + '"'); exit }
+    }
   }
   Remove-Item -LiteralPath $nw -Force
 } catch {}
