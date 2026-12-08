@@ -72,7 +72,7 @@ function DsMayIn {
   $ds = @(Get-CimInstance Win32_Printer -ErrorAction SilentlyContinue | Sort-Object Name)
   $md = ''
   foreach ($p in $ds) { if ($p.Default) { $md = [string]$p.Name } }
-  return @{ ds = @($ds | ForEach-Object { [string]$_.Name }); md = $md }
+  return @{ ds = @($ds | ForEach-Object { [string]$_.Name }); md = $md; pc = [string]$env:COMPUTERNAME }
 }
 $tm = New-Object System.Windows.Forms.Timer
 $tm.Interval = 300
