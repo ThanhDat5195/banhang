@@ -1195,13 +1195,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 103)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 104)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 103)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 104)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1764,9 +1764,15 @@ function nccInfoDlg(ten){var x=nccInfoOf(ten),moi=!ten,dl=$("dlg"),coLs=!moi&&nc
   $("dlgWrap").classList.remove("hidden");$("niDong").onclick=closeDlg;if(moi)$("niTen").focus();
   $("niOk").onclick=async function(){var t=this,tn=$("niTen").value.trim();if(!tn){toast("Nhập tên nhà cung cấp");return}
     if(moi&&nccDs().map(nccKey).indexOf(nccKey(tn))>=0){toast("Đã có nhà cung cấp tên này");return}
-    t.disabled=true;try{var r=await srv("tncc",{op:"nccLuu",ten:tn,cu:ten||tn,sdt:$("niSdt").value.trim(),dc:$("niDc").value.trim(),note:$("niNote").value.trim()});if(!r||!r.nccInfo)throw new Error("máy chủ chưa cập nhật bản có danh sách nhà cung cấp. Anh bấm \"Triển khai luôn\" ở thẻ triển khai rồi thử lại.");TNCC=r.tncc||TNCC;NCCI=r.nccInfo;if(!NCCI.some(function(x){return nccKey(x[0])===nccKey(tn)}))NCCI.push([tn,$("niSdt").value.trim(),$("niDc").value.trim(),$("niNote").value.trim()]);S.ncc=tn;closeDlg();toast("Đã lưu "+tn);renderNcc();nccDl()}catch(e){t.disabled=false;var em=$("niErr");if(!em){em=document.createElement("div");em.id="niErr";em.className="msg err";em.style.marginTop="8px";t.parentNode.parentNode.insertBefore(em,t.parentNode.nextSibling)}em.textContent="Chưa lưu được: "+(e&&e.message||e)}};
+    var sd=$("niSdt").value.trim(),dc=$("niDc").value.trim(),nt=$("niNote").value.trim(),cu=ten||tn,kc=nccKey(cu),doiTen=!moi&&kc!==nccKey(tn);
+    var bk={NCCI:NCCI,TNCC:TNCC,ncc:S.ncc,rc:(DB.receipts||[]).map(function(x){return x.ncc})};
+    NCCI=NCCI.filter(function(x){return nccKey(x[0])!==kc&&nccKey(x[0])!==nccKey(tn)}).concat([[tn,sd,dc,nt]]);
+    if(doiTen){TNCC=TNCC.map(function(r){if(nccKey(r[1])!==kc)return r;r=r.slice();r[1]=tn;return r});(DB.receipts||[]).forEach(function(x){if(nccKey(x.ncc)===kc)x.ncc=tn})}
+    S.ncc=tn;closeDlg();toast("✓ Đã lưu "+tn);renderNcc();nccDl();
+    srv("tncc",{op:"nccLuu",ten:tn,cu:cu,sdt:sd,dc:dc,note:nt}).then(function(r){if(!r||!r.nccInfo)throw new Error("máy chủ chưa cập nhật bản có danh sách nhà cung cấp.");TNCC=r.tncc||TNCC;NCCI=r.nccInfo;if(!NCCI.some(function(x){return nccKey(x[0])===nccKey(tn)}))NCCI.push([tn,sd,dc,nt]);if(doiTen)refresh(true);else{renderNcc();nccDl()}}).catch(function(e){NCCI=bk.NCCI;TNCC=bk.TNCC;S.ncc=bk.ncc;(DB.receipts||[]).forEach(function(x,i){x.ncc=bk.rc[i]});renderNcc();nccDl();toast("⚠ Chưa lưu được "+tn+": "+(e&&e.message||e))})};
   if($("niXoa"))$("niXoa").onclick=async function(){var t=this;if(!t.classList.contains("sure")){t.classList.add("sure");t.textContent="Bấm lần nữa để xoá";return}
-    t.disabled=true;try{var r=await srv("tncc",{op:"nccXoa",ten:ten});TNCC=r.tncc||TNCC;NCCI=r.nccInfo||NCCI;S.ncc="";closeDlg();toast("Đã xoá "+ten);renderNcc();nccDl()}catch(e){t.disabled=false;toast("Chưa xoá được: "+(e&&e.message||e))}}}
+    var bk={NCCI:NCCI,ncc:S.ncc},k=nccKey(ten);NCCI=NCCI.filter(function(x){return nccKey(x[0])!==k});S.ncc="";closeDlg();toast("✓ Đã xoá "+ten);renderNcc();nccDl();
+    srv("tncc",{op:"nccXoa",ten:ten}).then(function(r){TNCC=r.tncc||TNCC;NCCI=r.nccInfo||NCCI;renderNcc();nccDl()}).catch(function(e){NCCI=bk.NCCI;S.ncc=bk.ncc;renderNcc();nccDl();toast("⚠ Chưa xoá được "+ten+": "+(e&&e.message||e))})}}
 function nccDl(){var e=$("dlNcc");if(e)e.innerHTML=nccDs().sort(function(a,b){return a.localeCompare(b,"vi")}).map(function(c){return '<option value="'+esc(c)+'">'}).join("")}
 function nccSo(ten){var k=nccKey(ten),L=[];
   (DB.receipts||[]).forEach(function(r){if(nccKey(r.ncc)!==k||!r.total)return;L.push({loai:"nhap",date:r.date,sort:r.sort*1e4+(r.row%1e4),tien:r.total,mo:r.lines.map(function(l){return l.sp+" ×"+l.sl}).join(", ")})});
@@ -2224,7 +2230,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "103";
+var APP_VER = "104";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
