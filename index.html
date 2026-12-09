@@ -646,6 +646,7 @@ async function api(action,data,id){
   catch(e){ throw NetErr("Không có mạng") }
   var j; try{ j=await res.json() }catch(e){ throw NetErr("Máy chủ Google không trả lời đúng ("+res.status+")") }
   if(!j.ok) throw new Error(j.error||"Lỗi không rõ");
+  if(!{load:1,docTin:1,guiTin:1,lichSu:1,inxa:1,dangKyBao:1}[action]){try{rtPing()}catch(e){}}
   return j.data;
 }
 async function loadRaw(){ var r=await api("load"); r.user={ten:cfg().seller||"",email:""}; return r }
@@ -1375,13 +1376,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 149)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 150)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 149)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 150)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1477,14 +1478,24 @@ async function rtStart(list){
 }
 function rtLai(){if(!RT.list.length)return;RT.sig="";rtStart(RT.list)}
 setInterval(function(){if(!document.hidden&&RT.list.length&&Date.now()-RT.last>75000)rtLai()},15000);
-window.addEventListener("online",rtLai);window.addEventListener("pageshow",function(e){if(e.persisted)rtLai()});
+window.addEventListener("online",rtLai);document.addEventListener("visibilitychange",function(){if(!document.hidden&&RT.list.length&&Date.now()-RT.last>25000)rtLai()});window.addEventListener("pageshow",function(e){if(e.persisted)rtLai()});
 async function rtRecv(data,phong,k){try{
   var d=JSON.parse(data);if(d.event!=="message"||!d.message)return;var p=String(d.message).split(".");if(p[0]!=="v1"||RT.sent[d.message])return;
   var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:u8(p[1])},k,u8(p[2]));var m=JSON.parse(new TextDecoder().decode(pt));
+  if(m.sync){if((+m.t||0)>Date.now()-120000&&m.dev!==RT.dev)rtSyncLai(0);return}
   if((m.room||"")!==phong||!m.id)return;
   var x={t:+m.t||Date.now(),from:String(m.from||""),text:String(m.text||""),ref:String(m.ref||""),refKey:String(m.refKey||""),id:String(m.id),room:phong,rt:true};
   var fresh=mergeChat([x]);if(fresh.length){notifyNew(fresh);if(S.view==="chat")renderChat();else drawChatBadge()}
 }catch(e){}}
+/* Báo máy khác "dữ liệu vừa đổi" để tải lại ngay (không chứa nội dung, đã mã hoá). Gói không có id nên bản app cũ bỏ qua. */
+RT.dev=Math.random().toString(36).slice(2,10);var RTP=null,RTS=null;
+function rtPing(){clearTimeout(RTP);RTP=setTimeout(async function(){try{var R=RT.keys[""]||RT.keys[Object.keys(RT.keys)[0]];if(!R)return;
+  var iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},R.k,new TextEncoder().encode(JSON.stringify({sync:1,t:Date.now(),dev:RT.dev})));
+  var msg="v1."+b64(iv)+"."+b64(ct);RT.sent[msg]=1;var x=new XMLHttpRequest();x.open("POST","https://ntfy.sh/"+encodeURIComponent(R.topic));x.timeout=8000;x.send(msg)}catch(e){}},400)}
+function rtSyncLai(n){clearTimeout(RTS);RTS=setTimeout(function(){
+  var dw=document.getElementById("dlgWrap"),ae=document.activeElement,ban=(dw&&!dw.classList.contains("hidden"))||(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))||(typeof formBusy==="function"&&formBusy());
+  if(document.hidden||ban){if(n<20)rtSyncLai(n+1);return}
+  try{refresh(true)}catch(e){}},n?3000:800)}
 async function rtSend(m){if(m.rtSent)return true;try{var R=RT.keys[m.room||""];if(!R)return false;
   var iv=crypto.getRandomValues(new Uint8Array(12)),body=JSON.stringify({t:m.t,from:m.from,text:m.text,ref:m.ref,refKey:m.refKey,id:m.id,room:m.room||""});
   var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},R.k,new TextEncoder().encode(body));var msg="v1."+b64(iv)+"."+b64(ct);if(msg.length>3800)return;
@@ -2475,7 +2486,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "149"; var APP_DATE = "09/12/2026";
+var APP_VER = "150"; var APP_DATE = "10/12/2026";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
