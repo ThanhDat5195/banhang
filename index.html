@@ -1112,7 +1112,7 @@ function openOrder(o){
     (function(){var x=laiDon(o);if(!x.dt&&!x.thieu)return '';return '<div class="lai mute" style="font-size:13px;margin-top:6px">💹 Lãi ước tính: <b style="color:'+(x.lai>=0?'var(--ok,#16a34a)':'#e03131')+'">'+money(x.lai)+'</b>'+(x.dt?' ('+Math.round(x.lai/x.dt*100)+'%)':'')+(x.thieu?' · <span style="color:var(--warn)">'+x.thieu+' món chưa có giá vốn, chưa tính</span>':'')+'</div>'})()+
     '<div id="dDebt" style="margin-top:10px"></div>'+
     '<div class="acts">'+(o.pending?'':'<button class="btn g" id="dEdit">✏️ Sửa</button><button class="btn d" id="dDel">🗑 Xoá</button><button class="btn g" id="dNo">💰 Công nợ</button>')+
-    '<button class="btn g'+(o.pending||isNV()?' hidden':'')+'" id="dLs">🕘 Lịch sử sửa</button><button class="btn g'+(isNV()?'':' hidden')+'" id="dChat">💬 '+esc(chatTo())+'</button><button class="btn g" id="dVtp">🚚 Viettel</button><button class="btn g" id="dVtpR">🏷 Viettel nhãn riêng</button><button class="btn g" id="dVcK">📦 Hãng khác</button><button class="btn g" id="dQr">💳 QR chuyển khoản</button><button class="btn g" id="dShare">🧾 Bill gửi khách</button><button class="btn g" id="dPrint">🖨 In phiếu</button><button class="btn g" id="dClose">Đóng</button></div><div id="dMsg" style="margin-top:10px"></div>';
+    '<button class="btn g'+(o.pending||isNV()?' hidden':'')+'" id="dLs">🕘 Lịch sử sửa</button><button class="btn g'+(isNV()?'':' hidden')+'" id="dChat">💬 '+esc(chatTo())+'</button><button class="btn g" id="dShip">🚚 Gửi hàng ▾</button><div id="dShipW" class="hidden" style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;padding:8px;border:1px dashed #cbd5e1;border-radius:12px"><button class="btn g" id="dVtp" style="flex:1">🚚 Viettel</button><button class="btn g" id="dVtpR" style="flex:1">🏷 Viettel nhãn riêng</button><button class="btn g" id="dVcK" style="flex:1">📦 Hãng khác</button></div><button class="btn g" id="dQr">💳 QR chuyển khoản</button><button class="btn g" id="dShare">🧾 Bill gửi khách</button><button class="btn g" id="dPrint">🖨 In phiếu</button><button class="btn g" id="dClose">Đóng</button></div><div id="dMsg" style="margin-top:10px"></div>';
   function msg(t,k){var m=$("dMsg");m.className="msg "+(k||"info");m.textContent=t}
   function drawDebt(){var x=o.debt;$("dDebt").innerHTML=x?(x.con>0?'<div class="msg err" style="margin:0">Còn nợ <b>'+money(x.con)+'</b> (đã trả '+money(x.paid)+')'+(x.note?' · '+esc(x.note):'')+'</div>':'<div class="msg ok" style="margin:0">Đã thu đủ '+money(x.total)+'</div>'):''}
   drawDebt();
@@ -1303,6 +1303,7 @@ function spXoaDlg(){var ds=Object.keys(S.spSel||{});if(!ds.length)return;var dl=
     Promise.all(ds.map(function(n){return srv("xoaSanPham",{ten:n}).then(function(){return null},function(e){return n+": "+(e&&e.message||e)})})).then(function(kq){var loi=kq.filter(Boolean);
       if(loi.length){var bo=loi.map(function(x){return x.split(": ")[0]});cu.forEach(function(p){if(bo.indexOf(p.ten)>=0&&DB.products.indexOf(p)<0)DB.products.push(p)});renderKho();toast("⚠ Chưa xoá được "+loi.join(" · "),9000)}})}}
 document.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest("[data-kkx]");if(x)kkXoa(x.getAttribute("data-kkx"))});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#dShip");if(!b)return;var w=$("dShipW");if(!w)return;w.classList.toggle("hidden");b.classList.toggle("p",!w.classList.contains("hidden"))});
 document.addEventListener("change",function(e){if(e.target.matches&&e.target.matches("input.kk"))saveKk(e.target);if(e.target.matches&&e.target.matches("input.ng"))saveNg(e.target);if(e.target.matches&&e.target.matches("input.gv"))saveGv(e.target)});
 async function saveGv(inp){var sp=inp.getAttribute("data-gv"),raw=inp.value.trim(),v=raw===""?0:num(raw);
   if(raw!==""&&!(v>0)){inp.classList.add("bad");return}
@@ -1498,14 +1499,14 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   var kf=fromCache?null:giuFocus();render();if(kf)kf();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 170)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 171)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="",RF_BUSY=0,RF_LAI=0;
 async function refresh(silent){if(RF_BUSY){RF_LAI=1;return}RF_BUSY=1;try{await refresh0(silent)}finally{RF_BUSY=0;if(RF_LAI){RF_LAI=0;refresh(true)}}}
 async function refresh0(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 170)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 171)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2615,7 +2616,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "170"; var APP_DATE = "11/12/2026";
+var APP_VER = "171"; var APP_DATE = "11/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
