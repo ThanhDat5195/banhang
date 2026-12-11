@@ -144,7 +144,7 @@ td.dsl{white-space:nowrap;color:#111}.dsn{display:inline-block;min-width:2.6em;t
 .soQW{position:relative;flex:1;min-width:220px;display:flex}.soQW #soQ{flex:1;width:100%}.soQW #flagChips{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin:0;flex-wrap:nowrap;gap:4px;overflow:visible}.soQW #flagChips .chip{padding:4px 10px;font-size:12px;white-space:nowrap}
 #sellerChips{background:#eef2f7;border-radius:12px;padding:4px;gap:4px}#sellerChips .chip{font-size:15px;font-weight:700;padding:8px 16px;border-radius:9px;border:0;background:transparent;color:#475569;transition:background .15s,color .15s}
 #sellerChips .chip:hover{background:#fff}#sellerChips .chip.on{background:#2563eb;color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.35)}#sellerChips .chip.on[data-v="Ann"]{background:#ea580c;box-shadow:0 2px 8px rgba(234,88,12,.35)}#sellerChips .chip.on[data-v="Him"]{background:#0d9488;box-shadow:0 2px 8px rgba(13,148,136,.35)}
-.stat{padding:9px 14px!important}.stat .st-h{gap:6px}.stat .st-h em{margin-left:4px!important}.stat .st-t{margin-left:auto;font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}.stat .pb{margin-top:7px;height:5px}.stat .st-f{margin-top:5px}
+.stat{padding:13px 16px!important}.stat .st-h{gap:6px}.stat .st-h em{margin-left:4px!important}.stat .st-t{margin-left:auto;font-size:21px;font-weight:700;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}.stat .pb{margin-top:11px;height:6px}.stat .st-f{margin-top:8px}
 @media(max-width:560px){.stat .st-h{flex-wrap:wrap}.stat .st-t{font-size:16px}.stat.all .st-t{font-size:20px}}
 #v-nhap label:not(.chk):not([style*="inline"]){font-size:14px;font-weight:600;color:#111827}
 #vdBtn{display:none!important}
@@ -1593,14 +1593,14 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   var kf=fromCache?null:giuFocus();render();if(kf)kf();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 186)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 187)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="",RF_BUSY=0,RF_LAI=0;
 async function refresh(silent){if(RF_BUSY){RF_LAI=1;return}RF_BUSY=1;try{await refresh0(silent)}finally{RF_BUSY=0;if(RF_LAI){RF_LAI=0;refresh(true)}}}
 async function refresh0(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 186)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 187)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2712,7 +2712,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "186"; var APP_DATE = "11/12/2026";
+var APP_VER = "187"; var APP_DATE = "11/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
