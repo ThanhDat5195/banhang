@@ -646,7 +646,7 @@ async function api(action,data,id){
   catch(e){ throw NetErr("Không có mạng") }
   var j; try{ j=await res.json() }catch(e){ throw NetErr("Máy chủ Google không trả lời đúng ("+res.status+")") }
   if(!j.ok) throw new Error(j.error||"Lỗi không rõ");
-  if(!{load:1,ver:1,docTin:1,guiTin:1,lichSu:1,inxa:1,dangKyBao:1}[action]){try{rtPing()}catch(e){}}
+  if(!{load:1,ver:1,docTin:1,guiTin:1,lichSu:1,inxa:1,dangKyBao:1}[action]){try{rtPing(action,data,id)}catch(e){}}
   return j.data;
 }
 async function loadRaw(){ var r=await api("load"); r.user={ten:cfg().seller||"",email:""}; return r }
@@ -779,20 +779,20 @@ function parse(raw){
     DB.orders.forEach(function(o){if(o.key!==k)return;o.debt=q.want?paidObj(o):(q.old&&q.old.con>0?q.old:null);if(o.debt)DB.debts[k]=o.debt;else delete DB.debts[k]})});
 }
 
-function addPending(){
-  outbox().forEach(function(it){
-    var o=it.data;
+function addPending(){outbox().forEach(apOp);DB.months.sort(function(a,b){return a.key<b.key?-1:1})}
+function apOp(it){
+    var o=it.data,pend=!it.rt;
     if(it.action==="luuDon"){
       var p=o.date.split("-"),key=p[0]+"-"+p[1];
       var lines=o.lines.map(function(l){return{sp:l.sp,dvt:(findProd(l.sp)||{}).dvt||"",sl:l.sl,gia:+l.gia||0,tt:l.sl*(+l.gia||0),note:l.note||"",km:!!l.km}});
-      DB.orders.unshift({id:it.id,month:key,seller:o.seller,date:p[2]+"/"+p[1]+"/"+p[0],sort:+p.join(""),customer:o.customer,note:String(o.note||"").trim(),lines:lines,total:lines.reduce(function(s,l){return s+l.tt},0),pending:true});
+      DB.orders.unshift({id:it.id,month:key,seller:o.seller,date:p[2]+"/"+p[1]+"/"+p[0],sort:+p.join(""),customer:o.customer,note:String(o.note||"").trim(),lines:lines,total:lines.reduce(function(s,l){return s+l.tt},0),pending:pend});
       if(!DB.months.some(function(m){return m.key===key}))DB.months.push({name:"Tháng "+(+p[1])+"/"+p[0],key:key,label:"T"+(+p[1])+"/"+p[0].slice(2)});
     }else if(it.action==="xoaDon"){
       var kx=o.tab+"|"+o.seller+"|"+o.row;DB.orders=DB.orders.filter(function(x){return x.key!==kx});delete DB.debts[kx];
     }else if(it.action==="suaDon"){
       var ks=o.ref.tab+"|"+o.ref.seller+"|"+o.ref.row,j=DB.orders.findIndex(function(x){return x.key===ks});
       if(j>=0){var cu=DB.orders[j],dp=o.o.date.split("-"),ln=o.o.lines.map(function(l){return{sp:l.sp,dvt:l.dvt||(findProd(l.sp)||{}).dvt||"",sl:l.sl,gia:+l.gia||0,tt:l.km?0:l.sl*(+l.gia||0),note:l.note||"",km:!!l.km}});
-        DB.orders[j]=Object.assign({},cu,{date:dp[2]+"/"+dp[1]+"/"+dp[0],sort:+dp.join(""),seller:o.o.seller,customer:o.o.customer,note:String(o.o.note||"").trim(),lines:ln,total:ln.reduce(function(s,l){return s+l.tt},0),pending:true})}
+        DB.orders[j]=Object.assign({},cu,{date:dp[2]+"/"+dp[1]+"/"+dp[0],sort:+dp.join(""),seller:o.o.seller,customer:o.o.customer,note:String(o.o.note||"").trim(),lines:ln,total:ln.reduce(function(s,l){return s+l.tt},0),pending:pend})}
     }else if(it.action==="congNo"||it.action==="congNoNhieu"){
       (it.action==="congNo"?[o]:o.list||[]).forEach(function(d){var od=DB.orders.filter(function(x){return x.key===d.key})[0];
         if(d.xoa){delete DB.debts[d.key];if(od)od.debt=null;return}
@@ -801,11 +801,9 @@ function addPending(){
       if(o.sp==="(Mặc định)")DB.ngDef=+o.n;else if(o.n==="")delete DB.ng[norm(o.sp)];else DB.ng[norm(o.sp)]=+o.n;
     }else if(it.action==="luuKho"){
       var q=o.date.split("-");
-      DB.receipts.unshift({date:q[2]+"/"+q[1]+"/"+q[0],ncc:o.ncc,lines:o.lines.map(function(l){return{sp:l.sp,mo:"",sl:l.sl,gia:+l.gia||0}}),ship:+o.ship||0,total:o.lines.reduce(function(s,l){return s+l.sl*(+l.gia||0)},0)+(+o.ship||0),note:o.note,pending:true});
+      DB.receipts.unshift({date:q[2]+"/"+q[1]+"/"+q[0],ncc:o.ncc,lines:o.lines.map(function(l){return{sp:l.sp,mo:"",sl:l.sl,gia:+l.gia||0}}),ship:+o.ship||0,total:o.lines.reduce(function(s,l){return s+l.sl*(+l.gia||0)},0)+(+o.ship||0),note:o.note,pending:pend});
       o.lines.forEach(function(l){var pr=findProd(l.sp);if(pr&&pr.ton!==null){pr.ton+=l.sl;pr.daNhap+=l.sl}});
     }
-  });
-  DB.months.sort(function(a,b){return a.key<b.key?-1:1});
 }
 
 /* ---------- state ---------- */
@@ -1469,14 +1467,14 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   var kf=fromCache?null:giuFocus();render();if(kf)kf();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 167)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 168)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="",RF_BUSY=0,RF_LAI=0;
 async function refresh(silent){if(RF_BUSY){RF_LAI=1;return}RF_BUSY=1;try{await refresh0(silent)}finally{RF_BUSY=0;if(RF_LAI){RF_LAI=0;refresh(true)}}}
 async function refresh0(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 167)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 168)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -1576,16 +1574,22 @@ window.addEventListener("online",rtLai);document.addEventListener("visibilitycha
 async function rtRecv(data,phong,k){try{
   var d=JSON.parse(data);if(d.event!=="message"||!d.message)return;var p=String(d.message).split(".");if(p[0]!=="v1"||RT.sent[d.message])return;
   var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:u8(p[1])},k,u8(p[2]));var m=JSON.parse(new TextDecoder().decode(pt));
-  if(m.sync){if((+m.t||0)>Date.now()-120000&&m.dev!==RT.dev)rtSyncLai(0);return}
+  if(m.sync){if((+m.t||0)>Date.now()-120000&&m.dev!==RT.dev){rtApOps(m.ops);rtSyncLai(0)}return}
   if((m.room||"")!==phong||!m.id)return;
   var x={t:+m.t||Date.now(),from:String(m.from||""),text:String(m.text||""),ref:String(m.ref||""),refKey:String(m.refKey||""),id:String(m.id),room:phong,rt:true};
   var fresh=mergeChat([x]);if(fresh.length){notifyNew(fresh);if(S.view==="chat")renderChat();else drawChatBadge()}
 }catch(e){}}
 /* Báo máy khác "dữ liệu vừa đổi" để tải lại ngay (không chứa nội dung, đã mã hoá). Gói không có id nên bản app cũ bỏ qua. */
 RT.dev=Math.random().toString(36).slice(2,10);var RTP=null,RTS=null;
-function rtPing(){clearTimeout(RTP);RTP=setTimeout(async function(){try{var R=RT.keys[""]||RT.keys[Object.keys(RT.keys)[0]];if(!R)return;
-  var iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},R.k,new TextEncoder().encode(JSON.stringify({sync:1,t:Date.now(),dev:RT.dev})));
-  var msg="v1."+b64(iv)+"."+b64(ct);RT.sent[msg]=1;var x=new XMLHttpRequest();x.open("POST","https://ntfy.sh/"+encodeURIComponent(R.topic));x.timeout=8000;x.send(msg)}catch(e){}},400)}
+/* Gửi kèm luôn thay đổi (đã mã hoá) để máy kia hiện ngay, không phải chờ tải lại cả Sheet */
+var RT_OPS=[],RT_APDUNG={luuDon:1,suaDon:1,xoaDon:1,congNo:1,congNoNhieu:1,nguong:1,luuKho:1};
+function rtPing(a,d,id){if(a&&RT_APDUNG[a])RT_OPS.push({action:a,data:d,id:id||("rt"+Date.now().toString(36)+Math.random().toString(36).slice(2,6))});clearTimeout(RTP);RTP=setTimeout(async function(){try{var R=RT.keys[""]||RT.keys[Object.keys(RT.keys)[0]];if(!R)return;
+  var ops=RT_OPS;RT_OPS=[];var goi={sync:1,t:Date.now(),dev:RT.dev,ops:ops};if(JSON.stringify(goi).length>2700)delete goi.ops;
+  var iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},R.k,new TextEncoder().encode(JSON.stringify(goi)));
+  var msg="v1."+b64(iv)+"."+b64(ct);RT.sent[msg]=1;var x=new XMLHttpRequest();x.open("POST","https://ntfy.sh/"+encodeURIComponent(R.topic));x.timeout=8000;x.send(msg)}catch(e){}},150)}
+function rtApOps(ops){if(!ops||!ops.length||typeof apOp!=="function"||!DB||!DB.orders)return;
+  try{ops.forEach(function(op){op.rt=1;try{apOp(op)}catch(e){}});DB.months.sort(function(a,b){return a.key<b.key?-1:1});
+    fillLists();renderLowAlert();var kf=giuFocus();render();if(kf)kf();toast("🔄 Máy kia vừa cập nhật",1500)}catch(e){}}
 function rtSyncLai(n){clearTimeout(RTS);RTS=setTimeout(function(){
   var dw=document.getElementById("dlgWrap"),ae=document.activeElement,ban=(dw&&!dw.classList.contains("hidden"))||(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))||(typeof formBusy==="function"&&formBusy());
   if(document.hidden){if(n<200)rtSyncLai(n+1);return}
@@ -2580,7 +2584,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "167"; var APP_DATE = "11/12/2026";
+var APP_VER = "168"; var APP_DATE = "11/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
@@ -2631,7 +2635,7 @@ refresh(!!DB.months.length);
   setTimeout(setup,0);setTimeout(setup,800);setTimeout(mSearch,0);setTimeout(mSearch,900);if(mq.addEventListener)mq.addEventListener("change",setup);
 })();
 (function(){var y=document.querySelector(".ymrow"),h=document.querySelector("header h1");if(y&&h){h.insertAdjacentElement("afterend",y);var t=document.createElement("small");t.id="stTiny";y.insertAdjacentElement("afterend",t)}})();
-window.__BH={parse:parse,DB:function(){return DB},outbox:outbox,flush:flush};
+window.__BH={parse:parse,DB:function(){return DB},outbox:outbox,flush:flush,rtApOps:rtApOps};
 })();
 </script>
 </body>
