@@ -438,7 +438,7 @@ body.nv nav [data-v=ncc],body.nv #gopKhBtn,body.nv #vtNnBtn,body.nv #bankCard,bo
   <section id="v-bc" class="hidden">
     <div class="chips" id="rYears"></div>
     <div id="rKpi" class="rkpi"></div>
-    <div class="card" id="rChartCard"><div class="rch-h"><b>📊 Doanh thu theo tháng</b><div class="rlg"><span><i style="background:#e8590c"></i>Ann</span><span><i style="background:#0a8fa8"></i>Him</span></div></div><div id="rChart" style="position:relative;margin-top:6px"></div><div id="rSplit" style="margin-top:12px"></div></div>
+    <div class="card" id="rChartCard"><div class="rch-h" id="rChH" role="button" tabindex="0" style="cursor:pointer;user-select:none"><b>📊 Doanh thu theo tháng <span id="rChV" style="font-size:12px;color:#667085;font-weight:600;margin-left:4px"></span></b><div class="rlg" id="rChLg"><span><i style="background:#e8590c"></i>Ann</span><span><i style="background:#0a8fa8"></i>Him</span></div></div><div id="rChart" style="position:relative;margin-top:6px"></div><div id="rSplit" style="margin-top:12px"></div></div>
     <div class="card"><b>Doanh thu năm <span id="rYearName"></span></b><div id="rTable" style="margin-top:8px"></div></div>
     <div class="card" id="rLaiCard"><b>💹 Lãi năm <span id="rLaiYear"></span></b><div id="rLai" style="margin-top:8px"></div></div>
     <div class="card" id="rDebtCard"><b>💰 Khách còn nợ</b><div id="rDebt" style="margin-top:6px"></div></div>
@@ -1155,7 +1155,11 @@ function bcTongQuan(yms,by,keys,ta,th,T,tongNo,nNo){
   $("rSplit").innerHTML=tot?'<div class="rsp-l"><span><b>Ann</b> '+money(ta)+' · '+pa+'%</span><span>'+(100-pa)+'% · '+money(th)+' <b>Him</b></span></div><div class="rsp"><i style="width:'+pa+'%;background:'+BC_A+'"></i><i style="flex:1;background:'+BC_H+'"></i></div>':'';
   bcVe(yms,by);
 }
-function bcVe(yms,by){var el=$("rChart");if(!el)return;if(!yms.length){el.innerHTML='<div class="mute">Năm này chưa có đơn.</div>';return}
+var BC_VE=null;function bcChMo(){try{return localStorage.getItem("bcChartMo")==="1"}catch(e){return false}}
+function bcChAp(){var mo=bcChMo(),c=$("rChart"),lg=$("rChLg"),v=$("rChV");if(c)c.style.display=mo?"":"none";if(lg)lg.style.display=mo?"":"none";if(v)v.textContent=mo?"▾ Thu gọn":"▸ Xem biểu đồ";if(mo&&BC_VE)bcVe(BC_VE[0],BC_VE[1],1)}
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#rChH")){try{localStorage.setItem("bcChartMo",bcChMo()?"0":"1")}catch(x){}bcChAp()}});
+document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.id==="rChH"){e.preventDefault();e.target.click()}});
+function bcVe(yms,by,tu){BC_VE=[yms,by];if(!tu){bcChAp();return}var el=$("rChart");if(!el)return;if(!yms.length){el.innerHTML='<div class="mute">Năm này chưa có đơn.</div>';return}
   var W=Math.max(300,el.clientWidth||700),H=W<520?220:260,L=44,R=8,Tp=22,B=26,pw=W-L-R,ph=H-Tp-B,n=yms.length,slot=pw/n,bw=Math.min(24,slot*0.6);
   var mx=0;yms.forEach(function(m){mx=Math.max(mx,by[m.key].a+by[m.key].h)});
   var st=[1,2,5,10,20,25,50,100,200,250,500,1000].map(function(x){return x*1e6}),step=st.filter(function(x){return mx/x<=5})[0]||Math.ceil(mx/5e6)*1e6,top=Math.ceil(mx/step)*step||step;
@@ -1704,14 +1708,14 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   var kf=fromCache?null:giuFocus();render();if(kf)kf();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 191)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 192)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="",RF_BUSY=0,RF_LAI=0;
 async function refresh(silent){if(RF_BUSY){RF_LAI=1;return}RF_BUSY=1;try{await refresh0(silent)}finally{RF_BUSY=0;if(RF_LAI){RF_LAI=0;refresh(true)}}}
 async function refresh0(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 191)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 192)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2823,7 +2827,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "191"; var APP_DATE = "11/12/2026";
+var APP_VER = "192"; var APP_DATE = "11/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
