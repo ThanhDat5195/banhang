@@ -77,7 +77,7 @@ label{font-size:12px;color:var(--mute);display:block;margin:8px 0 3px}
 .line .x{border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer}
 .line.k{grid-template-columns:1fr 64px 96px 30px}
 .rc{border-top:1px solid var(--line);padding:9px 0}.rc:first-child{border-top:0}
-.line small{grid-column:1/-1;color:var(--mute);margin-top:-3px}.line .boc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.line .boc:empty{display:none}.boc b{font-weight:600;color:var(--mute)}.boc button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;font-weight:600;font:inherit;cursor:pointer}.boc button.on{background:var(--pri);border-color:var(--pri);color:#fff}.bo-sub{color:#7048e8;font-size:12px;cursor:pointer}.bo-r{display:grid;grid-template-columns:1fr 70px 30px;gap:6px;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.bo-r .bo-op{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
+.line small{grid-column:1/-1;color:var(--mute);margin-top:-3px}.line .boc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.line .boc:empty{display:none}.line .boc small{margin-top:0;text-align:right}.boc b{font-weight:600;color:var(--mute)}.boc button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;font-weight:600;font:inherit;cursor:pointer}.boc button.on{background:var(--pri);border-color:var(--pri);color:#fff}.bo-sub{color:#7048e8;font-size:12px;cursor:pointer}.bo-r{display:grid;grid-template-columns:1fr 70px 30px;gap:6px;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.bo-r .bo-op{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
 .line.s{grid-template-columns:1fr 64px 104px 84px 150px 50px 30px}.line .dv{font-size:14px;padding:8px 9px}
 .line.s small{grid-column:1/-1}
 .line .ln{font-size:14px;padding:8px 9px}
@@ -1314,9 +1314,9 @@ function drawLines(){
     function kmVe(){d.classList.toggle("kmon",!!l.km);kmb.classList.toggle("on",!!l.km);ins[2].disabled=!!l.km;ins[2].placeholder=l.km?"0đ":"Đơn giá";if(l.km)ins[2].value=""}kmVe();
     function nVe(){d.classList.toggle("lnon",!!(l.note||l.mo));nb.classList.toggle("on",!!l.note)}nVe();
     ln.oninput=function(){l.note=ln.value;nb.classList.toggle("on",!!l.note);boVe(false)};
-    function boVe(tu){var b=boCua(l.sp),ps=b?b.phan.filter(function(ph){return ph.chon.length>1}):[];if(!ps.length){boc.innerHTML="";return}
+    function boVe(tu){var b=boCua(l.sp),ps=b?b.phan.filter(function(ph){return ph.chon.length>1}):[];if(!ps.length){if(info.parentNode===boc){d.insertBefore(info,boc);info.style.marginLeft=""}boc.innerHTML="";return}
       /* không tự chọn sẵn: anh chị tự bấm; chưa bấm thì lúc lưu tính lựa chọn đầu */
-      var thieu=ps.some(function(ph){return !boTim(ph,l.note)});boc.innerHTML=(thieu?'<b style="color:#c2410c">Chọn:</b>':'')+ps.map(function(ph,i){var c=boTim(ph,l.note);return ph.chon.map(function(cc,j){return '<button type="button" data-p="'+i+'" data-c="'+j+'"'+(cc===c?' class="on"':'')+'>'+esc(boGhi(ph,cc))+'</button>'}).join("")}).join('');
+      var thieu=ps.some(function(ph){return !boTim(ph,l.note)});boc.innerHTML=(thieu?'<b style="color:#c2410c">Chọn:</b>':'')+ps.map(function(ph,i){var c=boTim(ph,l.note);return ph.chon.map(function(cc,j){return '<button type="button" data-p="'+i+'" data-c="'+j+'"'+(cc===c?' class="on"':'')+'>'+esc(boGhi(ph,cc))+'</button>'}).join("")}).join('');boc.appendChild(info);info.style.marginLeft="auto";
       [].forEach.call(boc.querySelectorAll("button"),function(bt){bt.onclick=function(){var ph=ps[+bt.getAttribute("data-p")],cc=ph.chon[+bt.getAttribute("data-c")];
         var parts=String(l.note||"").split(/\s*,\s*/).filter(function(x){return x&&!ph.chon.some(function(o){return norm(x)===norm(boGhi(ph,o))})});parts.push(boGhi(ph,cc));l.note=parts.join(", ");ln.value=l.note;nVe();boVe(false);if(l.gia===""||l.auto){autoPrice(l);if(!l.km)ins[2].value=fmtG(l.gia)}upd()}})}
     boVe(false);
@@ -1451,13 +1451,13 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   render();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 161)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 162)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="";
 async function refresh(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 161)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 162)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2561,7 +2561,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "161"; var APP_DATE = "11/12/2026";
+var APP_VER = "162"; var APP_DATE = "11/12/2026";
 setInterval(function(){if(document.hidden||!navigator.onLine||!cfg().key)return;var dw=document.getElementById("dlgWrap");if(dw&&!dw.classList.contains("hidden"))return;if(formBusy())return;var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;refresh(true)},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key&&!formBusy())refresh(true)});
 function formBusy(){var v=document.getElementById("v-nhap");return !!(v&&[].some.call(v.querySelectorAll("input"),function(i){return i.type!=="date"&&i.type!=="checkbox"&&i.value}))}
