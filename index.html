@@ -403,7 +403,7 @@ html.dark header button{background-color:#22304a!important;color:#cfe0ff!importa
 html.dark label,html.dark #v-nhap label{color:var(--ink)!important}
 /* Kính mờ (liquid glass) */
 html.glass body{background:radial-gradient(1200px 700px at 8% -10%,#c7dcff 0,transparent 60%),radial-gradient(900px 600px at 105% 10%,#ffd6e7 0,transparent 55%),radial-gradient(1000px 700px at 50% 115%,#c9f2e6 0,transparent 60%),#eef2f8;background-attachment:fixed}
-html.glass.dark body{background:radial-gradient(1200px 700px at 8% -10%,#1d3a72 0,transparent 60%),radial-gradient(900px 600px at 105% 10%,#4a1d3e 0,transparent 55%),radial-gradient(1000px 700px at 50% 115%,#0f4a3f 0,transparent 60%),#0b0f16;background-attachment:fixed}
+html.glass.dark body{background:radial-gradient(900px 620px at 12% 8%,rgba(56,94,140,.55) 0,transparent 60%),radial-gradient(700px 520px at 88% 4%,rgba(30,64,96,.6) 0,transparent 60%),radial-gradient(800px 600px at 60% 70%,rgba(20,40,60,.7) 0,transparent 65%),radial-gradient(600px 500px at 5% 95%,rgba(40,52,80,.6) 0,transparent 60%),linear-gradient(160deg,#152031 0%,#0c1420 55%,#0a0f18 100%);background-attachment:fixed}
 html.glass .card,html.glass .stat,html.glass .rk,html.glass #dlg,html.glass #anhW .anhB,html.glass #acBox,html.glass #dShipW,html.glass #spBar,html.glass #gkBar{background-color:rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(22px) saturate(180%)!important;backdrop-filter:blur(22px) saturate(180%)!important;border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 8px 32px rgba(31,41,90,.10),inset 0 1px 0 rgba(255,255,255,.85)!important}
 html.glass .card,html.glass .stat,html.glass .rk{border-radius:20px!important}
 html.glass.dark .card,html.glass.dark .stat,html.glass.dark .rk,html.glass.dark #dlg,html.glass.dark #anhW .anhB,html.glass.dark #acBox,html.glass.dark #dShipW,html.glass.dark #spBar,html.glass.dark #gkBar{background-color:rgba(23,30,41,.55)!important;border-color:rgba(255,255,255,.10)!important;box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)!important}
@@ -415,13 +415,35 @@ html.glass .btn,html.glass .chip,html.glass .gdSeg button{border-radius:14px}
 html.glass .btn.g{background:rgba(255,255,255,.6)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.8)}html.glass.dark .btn.g{background:rgba(40,52,74,.6)!important;border-color:rgba(255,255,255,.08)}
 html.glass nav button,html.glass .navgap{background:transparent!important}html.glass nav button.on{background:rgba(238,0,51,.08)!important}
 html.glass table th,html.glass table td{background:transparent!important}
+
+html.glass.dark{--ink:#f1f5f9;--mute:#94a3b8;--line:rgba(148,163,184,.18)}
+html.glass.dark .card,html.glass.dark .stat,html.glass.dark .rk,html.glass.dark #dlg,html.glass.dark #anhW .anhB,html.glass.dark #acBox,html.glass.dark #dShipW,html.glass.dark #spBar,html.glass.dark #gkBar{background-color:rgba(24,34,50,.42)!important;border:1px solid rgba(148,163,184,.24)!important;box-shadow:0 12px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07)!important;-webkit-backdrop-filter:blur(26px) saturate(150%)!important;backdrop-filter:blur(26px) saturate(150%)!important}
+html.glass.dark .card,html.glass.dark .stat,html.glass.dark .rk{border-radius:22px!important}
+html.glass.dark input,html.glass.dark select,html.glass.dark textarea,html.glass.dark .ysel{background-color:rgba(10,16,28,.45)!important;border:1px solid rgba(148,163,184,.26)!important;border-radius:12px!important;color:#f1f5f9!important}
+html.glass.dark .btn.g,html.glass.dark .chip,html.glass.dark .gdSeg button,html.glass.dark .seg button:not(.on),html.glass.dark .rcb{background:rgba(30,41,59,.5)!important;border:1px solid rgba(148,163,184,.32)!important;color:#e2e8f0!important}
+html.glass.dark .btn.p{box-shadow:0 6px 20px rgba(14,165,233,.25)}
+html.glass.dark header,html.glass.dark header h1,html.glass.dark nav{background-color:rgba(12,18,28,.72)!important;border-color:rgba(148,163,184,.16)!important}
+html.glass.dark b,html.glass.dark h3{color:#f8fafc}
+html.glass.dark table th{color:#94a3b8!important}
+html.dark .order.paid{background:rgba(34,197,94,.10)!important}html.dark .order.paid:hover,html.dark .order[data-id]:hover,html.dark .dkr:hover{background:rgba(255,255,255,.05)!important}
+html.dark .stat.all{background:var(--card)!important}html.dark .stat .st-h em,html.dark .pb,html.dark .chat-day,html.dark .nvrow code,html.dark .pill.off{background:rgba(148,163,184,.16)!important;color:var(--mute)}
+html.dark #sellerChips,html.dark .ymrow>#monthChips{background:rgba(148,163,184,.14)!important}html.dark #sellerChips .chip:not(.on),html.dark #monthChips .chip:not(.on){background:transparent!important;border-color:transparent!important;color:var(--mute)!important}html.dark #monthChips .chip.on,html.dark #sellerChips .chip.on[data-v=""],html.dark #sellerChips .chip.on:not([data-v="Ann"]):not([data-v="Him"]){background:#2b3a52!important;color:#fff!important}
+html.dark .dh,html.dark .lnp,html.dark .chat-list,html.dark .kAnh,html.dark #kList tr.spsel td,html.dark .line.kmon input.gia{background:rgba(148,163,184,.08)!important;border-color:var(--line)!important}
+html.dark .msg.ok,html.dark .ng.ok,html.dark .gv.ok,html.dark .debt.ok,html.dark .vdcp.ok,html.dark .vg.N{background:rgba(34,197,94,.14)!important;color:#4ade80!important}
+html.dark .msg.err,html.dark .alert,html.dark .cdup,html.dark .nccH .z,html.dark .vg.T,html.dark .editbar{background:rgba(245,159,0,.12)!important;color:#fbbf24!important;border-color:rgba(245,159,0,.3)!important}
+html.dark .msg.info,html.dark .vg.B,html.dark .pill.own,html.dark .chat-ref,html.dark .lc.co{background:rgba(59,130,246,.16)!important;color:#93c5fd!important;border-color:rgba(59,130,246,.3)!important}
+html.dark .debt,html.dark .chip.flag{background:rgba(239,68,68,.12)!important;color:#fca5a5!important;border-color:rgba(239,68,68,.35)!important}
+html.dark .sl.Ann{background:rgba(234,88,12,.18)!important;color:#fdba74!important}html.dark .sl.Him{background:rgba(13,148,136,.2)!important;color:#5eead4!important}
+html.dark .line .lt button.on{background:rgba(236,72,153,.15)!important;color:#f9a8d4!important}
+html.dark .soTop{background:transparent!important;box-shadow:none!important}html.dark .stat .st-h,html.dark .stat .st-h b,html.dark .stat .st-h span:not(.dot){color:var(--ink)!important}
+html.dark .order,html.dark .order *{border-color:var(--line)}
 html.fs-s body{zoom:.92}html.fs-l body{zoom:1.1}html.fs-xl body{zoom:1.2}
 .gdRow{margin-top:12px}.gdRow>label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px}
 .gdSeg{display:flex;gap:6px;flex-wrap:wrap}.gdSeg button{flex:1 1 0;min-width:70px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 8px;font:inherit;font-size:14px;cursor:pointer}.gdSeg button.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset;font-weight:700}
 .gdMau{display:flex;gap:10px;flex-wrap:wrap}.gdMau button{width:38px;height:38px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer}.gdMau button.on{box-shadow:0 0 0 2px var(--ink)}
 </style>
 <script>
-var GD_MAU={blue:["#2563eb","#eaf1ff"],green:["#16a34a","#e7f7ed"],teal:["#0d9488","#e2f6f4"],purple:["#7c3aed","#f1eafe"],pink:["#db2777","#fde8f2"],orange:["#ea580c","#fff0e6"],slate:["#334155","#eef1f5"]};
+var GD_MAU={blue:["#2563eb","#eaf1ff"],green:["#16a34a","#e7f7ed"],teal:["#0d9488","#e2f6f4"],purple:["#7c3aed","#f1eafe"],pink:["#db2777","#fde8f2"],orange:["#ea580c","#fff0e6"],slate:["#334155","#eef1f5"],sky:["#0ea5e9","#e0f4fd"]};
 function gdLay(){try{return JSON.parse(localStorage.getItem("giaoDien"))||{}}catch(e){return {}}}
 function gdApDung(){var g=gdLay(),r=document.documentElement,mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");
   var toi=g.che==="toi"||(g.che==="may"&&mq&&mq.matches);r.classList.toggle("dark",!!toi);r.classList.toggle("glass",g.kieu==="kinh");
@@ -1857,14 +1879,14 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   var kf=fromCache?null:giuFocus();render();if(kf)kf();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 196)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 197)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="",RF_BUSY=0,RF_LAI=0;
 async function refresh(silent){if(RF_BUSY){RF_LAI=1;return}RF_BUSY=1;try{await refresh0(silent)}finally{RF_BUSY=0;if(RF_LAI){RF_LAI=0;refresh(true)}}}
 async function refresh0(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 196)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 197)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2140,10 +2162,10 @@ async function nvDo(data,okText){var m=$("nvMsg");m.className="msg info";m.textC
     '<section id="v-nv" class="hidden"><div class="card"><div class="kh2"><h3>Người dùng & nhân viên</h3><button class="btn g" id="nvBack">‹ Quay lại</button></div>'+
     '<div class="mute" style="font-size:13px">Mỗi người có một mã đăng nhập riêng. Chọn vai trò “Chủ” cho anh/chị (xem và làm được hết, app chào đúng tên), “Nhân viên” cho người làm. Người dùng mở app, bấm ⚙ và dán mã vào ô “Mã truy cập”. Nhân viên chỉ nhập đơn, xem đơn của mình, xem tồn kho và nhắn tin với chủ. Không thấy báo cáo, công nợ, không sửa hay xoá đơn. Khi nghỉ việc, bấm “Khoá”.</div>'+
     '<div class="khrow" style="margin-top:12px"><input id="nvName" placeholder="Tên (vd: Đạt, Yến, Lan)" autocomplete="off"><select id="nvRole" style="width:auto"><option value="Nhân viên">Nhân viên</option><option value="Chủ">Chủ</option></select><button class="btn p" id="nvAdd" style="width:auto">+ Thêm</button></div><div id="nvMsg" style="margin-top:10px"></div><div id="nvList"></div></div></section>');
-  var cai0=$("v-cai");if(cai0)cai0.insertAdjacentHTML("beforeend",'<div class="card" id="gdCard"><b>🎨 Giao diện</b><div class="mute" style="font-size:13px;margin-top:4px">Chọn riêng cho máy này.</div><div class="gdRow"><label>Chế độ</label><div class="gdSeg" data-gd="che"><button data-v="sang">☀️ Sáng</button><button data-v="toi">🌙 Tối</button><button data-v="may">📱 Theo máy</button></div></div><div class="gdRow"><label>Phong cách</label><div class="gdSeg" data-gd="kieu"><button data-v="thuong">▭ Thường</button><button data-v="kinh">💧 Kính mờ (Liquid Glass)</button></div></div><div class="gdRow"><label>Màu chủ đạo</label><div class="gdMau" data-gd="mau">'+Object.keys(GD_MAU).map(function(k){return '<button data-v="'+k+'" title="'+k+'" style="background:'+GD_MAU[k][0]+'"></button>'}).join("")+'</div></div><div class="gdRow"><label>Cỡ chữ</label><div class="gdSeg" data-gd="co"><button data-v="s">Nhỏ</button><button data-v="m">Vừa</button><button data-v="l">Lớn</button><button data-v="xl">Rất lớn</button></div></div><div class="gdRow"><button class="btn g" id="gdReset" style="width:auto">↺ Về mặc định</button></div></div>');
+  var cai0=$("v-cai");if(cai0)cai0.insertAdjacentHTML("beforeend",'<div class="card" id="gdCard"><b>🎨 Giao diện</b><div class="mute" style="font-size:13px;margin-top:4px">Chọn riêng cho máy này.</div><div class="gdRow"><button class="btn p" id="gdKinhToi" style="width:auto">✨ Mẫu nhanh: Kính tối</button></div><div class="gdRow"><label>Chế độ</label><div class="gdSeg" data-gd="che"><button data-v="sang">☀️ Sáng</button><button data-v="toi">🌙 Tối</button><button data-v="may">📱 Theo máy</button></div></div><div class="gdRow"><label>Phong cách</label><div class="gdSeg" data-gd="kieu"><button data-v="thuong">▭ Thường</button><button data-v="kinh">💧 Kính mờ (Liquid Glass)</button></div></div><div class="gdRow"><label>Màu chủ đạo</label><div class="gdMau" data-gd="mau">'+Object.keys(GD_MAU).map(function(k){return '<button data-v="'+k+'" title="'+k+'" style="background:'+GD_MAU[k][0]+'"></button>'}).join("")+'</div></div><div class="gdRow"><label>Cỡ chữ</label><div class="gdSeg" data-gd="co"><button data-v="s">Nhỏ</button><button data-v="m">Vừa</button><button data-v="l">Lớn</button><button data-v="xl">Rất lớn</button></div></div><div class="gdRow"><button class="btn g" id="gdReset" style="width:auto">↺ Về mặc định</button></div></div>');
   function gdVe(){var g=gdLay(),d={che:"sang",mau:"blue",co:"m",kieu:"thuong"};[].forEach.call(document.querySelectorAll("#gdCard [data-gd]"),function(w){var k=w.getAttribute("data-gd"),v=g[k]||d[k];[].forEach.call(w.querySelectorAll("button"),function(b){b.classList.toggle("on",b.getAttribute("data-v")===v)})})}
   window.gdVe=gdVe;gdVe();document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#gdCard [data-gd] button");if(b){var k=b.closest("[data-gd]").getAttribute("data-gd"),g=gdLay();g[k]=b.getAttribute("data-v");try{localStorage.setItem("giaoDien",JSON.stringify(g))}catch(x){}gdApDung();gdVe();if(S&&S.view==="bc")try{renderBC()}catch(x){}return}
-    if(e.target.closest&&e.target.closest("#gdReset")){try{localStorage.removeItem("giaoDien")}catch(x){}gdApDung();gdVe()}});
+    if(e.target.closest&&e.target.closest("#gdKinhToi")){try{localStorage.setItem("giaoDien",JSON.stringify({che:"toi",kieu:"kinh",mau:"sky",co:(gdLay().co||"m")}))}catch(x){}gdApDung();gdVe();return}if(e.target.closest&&e.target.closest("#gdReset")){try{localStorage.removeItem("giaoDien")}catch(x){}gdApDung();gdVe()}});
   var cai=$("v-cai");if(cai)cai.insertAdjacentHTML("beforeend",'<div class="card" id="nvCard"><b>👥 Người dùng & nhân viên</b><div class="mute" style="font-size:13px;margin:4px 0 10px">Mỗi người (Đạt, Yến, nhân viên) một mã đăng nhập riêng. Khoá mã khi nghỉ việc.</div><button class="btn g" id="nvOpen">👥 Quản lí người dùng</button></div>');
   if($("nvOpen"))$("nvOpen").onclick=function(){show("nv")};
   $("nvBack").onclick=function(){show($("v-cai")?"cai":"so")};
@@ -2980,7 +3002,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "196"; var APP_DATE = "16/12/2026";
+var APP_VER = "197"; var APP_DATE = "16/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
