@@ -729,7 +729,7 @@ async function mixSwKt(){mixSwVe();if(!/Windows/i.test(navigator.userAgent)||/Mo
 function mixSwApDung(){if(/[?&]mayin=/.test(location.search))return;if(MSW&&MSW.bat&&!mayInStart.on&&cfg().key)mayInStart();else if(MSW&&!MSW.bat&&mayInStart.on)mayInStop()}
 /* sao lưu / khôi phục toàn bộ cài đặt + dữ liệu lưu trên máy */
 function slXuat(){try{var o={app:"Ann-Store",ban:typeof APP_VER!=="undefined"?APP_VER:"",luc:new Date().toISOString(),ls:{}};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);o.ls[k]=localStorage.getItem(k)}
-  var d=new Date(),ten="AnnStore-saoluu-"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+".json",b=new Blob([JSON.stringify(o)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=ten;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},5000);toast("Đã xuất "+ten+" ("+Object.keys(o.ls).length+" mục)")}catch(e){toast("Chưa xuất được: "+(e&&e.message||e))}}
+  var d=new Date(),ten="AnnStore-saoluu-"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+".json",b=new Blob([JSON.stringify(o)],{type:"application/json"}),n=Object.keys(o.ls).length;luuFile(ten,b,"Sao lưu Ann-Store").then(function(t){if(t)toast("✓ Đã xuất "+t+" ("+n+" mục)",3000)},function(e){toast("Chưa xuất được: "+(e&&e.message||e))})}catch(e){toast("Chưa xuất được: "+(e&&e.message||e))}}
 async function slNhap(f){try{var o=JSON.parse(await f.text());if(!o||o.app!=="Ann-Store"||!o.ls)throw new Error("không phải file sao lưu Ann-Store");
   var n=Object.keys(o.ls).length;if(!confirm("Khôi phục "+n+" mục cài đặt từ file sao lưu ngày "+String(o.luc||"").slice(0,10)+"?\nCài đặt hiện tại trên máy này sẽ được thay bằng bản trong file."))return;
   var giu=localStorage.getItem(OUT_KEY);Object.keys(o.ls).forEach(function(k){try{localStorage.setItem(k,o.ls[k])}catch(e){}});
@@ -1587,6 +1587,14 @@ function refillPrices(){var ch=false;F.lines.forEach(function(l){if(l.sp&&(l.gia
 var DVT_MAC=["Cái","Bộ","Tấm","Thanh","Chiếc","Đôi","Hộp","Cuộn","Mét","Kg"];
 
 
+
+/* Lưu file: máy tính (Chrome/Edge) mở hộp "Lưu thành" để tự chọn thư mục và tên file; máy khác thì hỏi tên rồi tải về */
+function luuFile(ten,lay,mo){var ext=(ten.match(/\.[a-z0-9]+$/i)||[".bin"])[0].toLowerCase(),mime={".json":"application/json",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg"}[ext]||"application/octet-stream";
+  function thanhBlob(){return Promise.resolve(typeof lay==="function"?lay():lay).then(function(x){if(x instanceof Blob)return x;if(typeof x==="string"&&/^(data:|blob:)/.test(x))return fetch(x).then(function(r){return r.blob()});return new Blob([x],{type:mime})})}
+  if(window.showSaveFilePicker&&window.isSecureContext){var o={suggestedName:ten,id:"annstore-"+ext.slice(1),types:[{description:mo||"File",accept:{}}]};o.types[0].accept[mime]=[ext];
+    return window.showSaveFilePicker(o).then(function(fh){return thanhBlob().then(function(b){return fh.createWritable().then(function(w){return w.write(b).then(function(){return w.close()})})}).then(function(){toast("✓ Đã lưu "+fh.name,2500);return fh.name})},function(e){if(e&&e.name==="AbortError")return null;throw e})}
+  var t=prompt("Đặt tên file:",ten);if(t===null)return Promise.resolve(null);t=String(t).trim()||ten;if(!/\.[a-z0-9]+$/i.test(t))t+=ext;
+  return thanhBlob().then(function(b){var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=t;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},5000);toast("✓ Đã tải "+t+" (thư mục Tải về)",3000);return t})}
 /* ===== Ảnh sản phẩm: ảnh nhỏ hiện trong Tồn kho, ảnh lớn để xem và chia sẻ. Lưu trong Sheet (tab "Ảnh SP"), nhớ đệm trong máy bằng IndexedDB ===== */
 var ANH={n:{},l:{},dang:{}},ANH_DB=null;
 function anhIdb(){if(ANH_DB)return ANH_DB;ANH_DB=new Promise(function(ok){try{var r=indexedDB.open("anhsp",1);r.onupgradeneeded=function(){r.result.createObjectStore("a")};r.onsuccess=function(){ok(r.result)};r.onerror=function(){ok(null)}}catch(e){ok(null)}});return ANH_DB}
@@ -1632,7 +1640,7 @@ function anhXem(t){anhDong();var w=document.createElement("div");w.id="anhW";var
   w.onclick=function(e){if(e.target===w){anhDong();return}var b=e.target.closest("[data-a]");if(!b)return;var a=b.getAttribute("data-a");
     if(a==="dong")anhDong();else if(a==="doi")anhChon(t);
     else if(a==="xoa"){if(!xoaLan){xoaLan=1;b.textContent="Bấm lần nữa để xoá";setTimeout(function(){xoaLan=0;if(b.isConnected)b.textContent="🗑 Xoá ảnh"},3000)}else anhXoa(t)}
-    else if(a==="tai"&&D){var l=document.createElement("a");l.href=D;l.download=anhFile(t,D).name;document.body.appendChild(l);l.click();l.remove()}
+    else if(a==="tai"&&D){luuFile(anhFile(t,D).name,anhFile(t,D),"Ảnh sản phẩm").catch(function(er){toast("⚠ "+(er&&er.message||er),5000)})}
     else if(a==="chia"&&D){var f=anhFile(t,D);
       if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:t}).catch(function(er){if(er&&er.name!=="AbortError")toast("⚠ Không chia sẻ được: "+er.message,5000)})}
       else if(navigator.clipboard&&window.ClipboardItem){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);
@@ -1880,14 +1888,14 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   var kf=fromCache?null:giuFocus();render();if(kf)kf();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 198)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 199)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="",RF_BUSY=0,RF_LAI=0;
 async function refresh(silent){if(RF_BUSY){RF_LAI=1;return}RF_BUSY=1;try{await refresh0(silent)}finally{RF_BUSY=0;if(RF_LAI){RF_LAI=0;refresh(true)}}}
 async function refresh0(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 198)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 199)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -2363,7 +2371,7 @@ function billDlg(o){var dl=$("dlg"),cv=billCanvas(o),url=cv.toDataURL("image/png
     '';
   $("bBack").onclick=function(){openOrder(o)};
   $("bText").onclick=function(){shareOrder(o,this)};
-  function luu(){var a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();toast("Đã lưu ảnh bill. Gửi ảnh này cho khách trên Zalo")}
+  function luu(){luuFile(fname,url,"Ảnh bill").then(function(t){if(t)toast("Đã lưu ảnh bill. Gửi ảnh này cho khách trên Zalo")},function(e){toast("⚠ "+(e&&e.message||e))})}
   $("bSave").onclick=luu;
   if($("bChia"))$("bChia").onclick=function(){if(!blob){toast("Đang tạo ảnh, bấm lại sau 1 giây");return}var f=new File([blob],fname,{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(e){if(e&&e.name!=="AbortError")toast("Máy chưa chia sẻ được, dùng nút Chép ảnh bill")});else toast("Máy chưa hỗ trợ chia sẻ ảnh, dùng nút Chép ảnh bill")};
@@ -2389,7 +2397,7 @@ function qrDlgCore(o){var dl=$("dlg"),BK=BANK;
   $("qBack").onclick=function(){openOrder(o)};
   $("qCopy").onclick=function(){var t=bankTen(BK.bank)+" "+BK.stk+" "+(BK.ten||"")+"\nSố tiền: "+money(tien)+"\nNội dung: "+nd;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast("Đã chép, dán vào Zalo")},function(){toast(t)})};
   var fname="QR-"+nd+".png";
-  function luuAnh(){var a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();toast("Đã lưu ảnh QR. Gửi ảnh này cho khách trên Zalo")}
+  function luuAnh(){luuFile(fname,url,"Ảnh QR").then(function(t){if(t)toast("Đã lưu ảnh QR. Gửi ảnh này cho khách trên Zalo")},function(e){toast("⚠ "+(e&&e.message||e))})}
   $("qSave").onclick=luuAnh;
   if($("qChia"))$("qChia").onclick=function(){if(!blob){toast("Đang tạo ảnh, bấm lại sau 1 giây");return}var f=new File([blob],fname,{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:txt}).catch(function(e){if(e&&e.name!=="AbortError")toast("Máy chưa chia sẻ được, dùng nút Chép ảnh QR")});else toast("Máy chưa hỗ trợ chia sẻ ảnh, dùng nút Chép ảnh QR")};
@@ -2447,7 +2455,7 @@ function qrNhanhDlg(chon){var dl=$("dlg"),L=qrDanhSach();
     st.fname="QR-"+boDau(sel.ten).trim().replace(/ /g,"-")+".png";xongAnh()}
   var t;function sau(){clearTimeout(t);t=setTimeout(ve,250)}
   $("qTien").addEventListener("input",function(){var n=num(this.value);this.value=n?n.toLocaleString("vi-VN"):"";sau()});$("qNd").addEventListener("input",sau);
-  function luu(){var a=document.createElement("a");a.href=st.url;a.download=st.fname;document.body.appendChild(a);a.click();a.remove();toast("Đã lưu ảnh QR vào máy")}
+  function luu(){luuFile(st.fname,st.url,"Ảnh QR").catch(function(e){toast("⚠ "+(e&&e.message||e))})}
   $("qSave").onclick=luu;
   $("qCopyImg").onclick=function(){if(!st.blob){toast("Đang tạo ảnh, bấm lại sau 1 giây");return}
     if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){navigator.clipboard.write([new ClipboardItem({"image/png":st.blob})]).then(function(){toast("✅ Đã copy mã QR. Mở Zalo, nhấn giữ ô chat (hoặc Ctrl+V) để dán")},function(){toast("Máy này chưa cho copy ảnh. Dùng nút “Gửi qua Zalo” nhé")});return}
@@ -3003,7 +3011,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "198"; var APP_DATE = "16/12/2026";
+var APP_VER = "199"; var APP_DATE = "16/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
