@@ -144,7 +144,7 @@ nav button{position:relative}.badge{position:absolute;top:4px;left:50%;margin-le
 @media(max-width:600px){.dcp{flex-wrap:nowrap!important;gap:4px!important}.dcp a{white-space:nowrap;font-size:13px}.dcp .btn{white-space:nowrap;padding:4px 7px!important;font-size:12px!important;width:auto;flex:0 0 auto}}
 td.dsl{white-space:nowrap;color:#111}.dsn{display:inline-block;min-width:2.6em;text-align:right}.dsd{display:inline-block;min-width:3.2em;text-align:left;padding-left:.3em}
 #dShipW{position:fixed;z-index:1000;display:flex;flex-direction:column;gap:6px;padding:8px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.22)}#dShipW .btn{width:100%;text-align:left}
-.soQW{position:relative;flex:1;min-width:220px;display:flex}.soQW #soQ{flex:1;width:100%}.soQW #flagChips{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin:0;flex-wrap:nowrap;gap:4px;overflow:visible}.soQW #flagChips .chip{padding:4px 10px;font-size:12px;white-space:nowrap}.soQW:not(:has(#soQ)){flex:1 1 auto;min-width:0;justify-content:flex-end}.soQW:not(:has(#soQ)) #flagChips{position:static;transform:none;flex-wrap:wrap;justify-content:flex-end}.soQW:not(:has(#soQ)) #flagChips .chip{font-size:12.5px!important;padding:5px 9px!important}
+.soQW{position:relative;flex:1;min-width:220px;display:flex}.soQW #soQ{flex:1;width:100%}.soQW #flagChips{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin:0;flex-wrap:nowrap;gap:4px;overflow:visible}.soQW #flagChips .chip{padding:4px 10px;font-size:12px;white-space:nowrap}.soQW:not(:has(#soQ)){flex:1 1 auto;min-width:0;justify-content:flex-end}.soQW:not(:has(#soQ)) #flagChips{position:static;transform:none;flex-wrap:nowrap;justify-content:flex-end}@media(max-width:600px){.fbar:has(.soQW:not(:has(#soQ))){flex-wrap:nowrap!important}.fbar #sellerChips{flex:0 0 auto}.soQW .flL{display:none}.soQW #flagChips:has(.chip:nth-child(2)) .flS{display:none}}.flS{display:none}@media(max-width:600px){.soQW .flS{display:inline}.soQW #flagChips:has(.chip:nth-child(2)) .flS{display:none}}.soQW:not(:has(#soQ)) #flagChips .chip{font-size:12.5px!important;padding:5px 9px!important}
 #sellerChips{background:#eef2f7;border-radius:12px;padding:4px;gap:4px}#sellerChips .chip{font-size:15px;font-weight:700;padding:8px 16px;border-radius:9px;border:0;background:transparent;color:#475569;transition:background .15s,color .15s}
 #sellerChips .chip:hover{background:#fff}#sellerChips .chip.on{background:#2563eb;color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.35)}#sellerChips .chip.on[data-v="Ann"]{background:#ea580c;box-shadow:0 2px 8px rgba(234,88,12,.35)}#sellerChips .chip.on[data-v="Him"]{background:#0d9488;box-shadow:0 2px 8px rgba(13,148,136,.35)}
 .stat{padding:13px 16px!important}.stat .st-h{gap:6px}.stat .st-h em{margin-left:4px!important}.stat .st-t{margin-left:auto;font-size:21px;font-weight:700;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}.stat .pb{margin-top:11px;height:6px}.stat .st-f{margin-top:8px}
@@ -1165,7 +1165,7 @@ function renderSo(){
   var nG=DB.orders.filter(hasNoPrice).length, nN=DB.orders.filter(function(o){return o.debt&&o.debt.con>0}).length;
   var fl=[];if(nG)fl.push({v:"gia",t:"⚠ Chưa có giá · "+nG});if(nN)fl.push({v:"no",t:"💰 Còn nợ · "+nN});
   chips($("flagChips"),fl,S.flag,function(v){S.flag=S.flag===v?"":v;renderSo()});
-  Array.prototype.forEach.call($("flagChips").children,function(b){b.classList.add("flag")});
+  Array.prototype.forEach.call($("flagChips").children,function(b){b.classList.add("flag");b.title=b.textContent;b.innerHTML=b.innerHTML.replace(/^(⚠|💰) (.+?) · /,function(m,i,t){return i+'<span class="flL"> '+t+' ·</span><span class="flS"> '+(i==="⚠"?"Chưa giá":"Nợ")+'</span> '})});
   $("flagChips").classList.toggle("hidden",!fl.length);requestAnimationFrame(function(){var f=$("flagChips");var q=$("soQ");q.style.paddingRight=(fl.length&&q.parentNode===f.parentNode?f.offsetWidth+14:12)+"px"});
   chips($("sellerChips"),[{v:"",t:"Cả hai"},{v:"Ann",t:"Ann"},{v:"Him",t:"Him"}],S.seller,function(v){S.seller=v;renderSo()});
   var all=DB.orders.filter(function(o){return o.month===S.month});
@@ -3137,7 +3137,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "219"; var APP_DATE = "16/12/2026";
+var APP_VER = "220"; var APP_DATE = "16/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
