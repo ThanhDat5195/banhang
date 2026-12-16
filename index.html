@@ -1648,7 +1648,7 @@ function ctXem(ten){var k=norm(ten),p=findProd(ten)||{},B={Ann:[],Him:[]};
     var mx=a.reduce(function(x,y){return y.g>x.g?y:x}),mn=a.reduce(function(x,y){return y.g<x.g?y:x}),sl=a.reduce(function(t,x){return t+x.sl},0),tt=a.reduce(function(t,x){return t+x.g*x.sl},0),tb=sl?Math.round(tt/sl):0;
     function o(t,x,c){return '<div class="ctR"><span>'+t+'</span><b style="color:'+c+'">'+money(x.g)+'</b><small class="mute">'+esc(x.kh||"")+' · '+esc(ctNgay(x.d))+'</small></div>'}
     return '<div class="ctK" style="border-top-color:'+mau+'"><div class="ctH"><b style="color:'+mau+'">'+s+'</b><span class="mute">'+a.length+' lần · '+slHien(sl)+' '+esc(p.dvt||"")+'</span></div>'+o("⬆ Cao nhất",mx,"#16a34a")+o("⬇ Thấp nhất",mn,"#dc2626")+
-      '<div class="ctR"><span>≈ Trung bình</span><b>'+money(tb)+'</b><small class="mute">'+(gv?'lãi ~'+money(tb-gv)+'/'+esc(p.dvt||"cái"):'')+'</small></div><div class="ctR"><span>Doanh thu</span><b>'+money(tt)+'</b><small></small></div></div>'}
+      '</div>'}
   var gan=[].concat(B.Ann||[],B.Him||[]).sort(function(x,y){return ctKey(y.d)-ctKey(x.d)}).slice(0,10);
   var dl=$("dlg");dl.innerHTML='<h3><span>📋 '+esc(ten)+'</span></h3><div class="mute" style="font-size:13px;margin-bottom:8px">Giá bán hiện tại '+(p.gia1?money(p.gia1):'chưa có')+(gv?' · giá vốn '+money(gv):'')+' · không tính hàng khuyến mãi</div><div class="ctW">'+khoi("Ann")+khoi("Him")+'</div>'+
     (gan.length?'<details class="ctLs"><summary>▸ 10 lần bán gần nhất</summary><table class="ctT">'+gan.map(function(x){var s=x.o.seller;return '<tr><td>'+esc(ctNgay(x.d))+'</td><td><span class="sl '+esc(s)+'">'+esc(s)+'</span> '+esc(x.kh||"")+'</td><td class="r">'+slHien(x.sl)+' × '+money(x.g)+'</td></tr>'}).join("")+'</table></details>':'')+
@@ -3094,7 +3094,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "210"; var APP_DATE = "16/12/2026";
+var APP_VER = "211"; var APP_DATE = "16/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
