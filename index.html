@@ -99,7 +99,9 @@ th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
 th:first-child,td:first-child{text-align:left}
 th{color:var(--mute);font-weight:500;font-size:12px}
 tr.sum td{font-weight:700}
-@media(max-width:600px){.rtb{font-size:12px!important;table-layout:fixed}.rtb th,.rtb td{padding:6px 2px!important;font-size:12px!important;word-break:break-word}.rtb th:first-child,.rtb td:first-child{width:15%}.rtb b{font-size:12.5px}.rtb .rlg{display:none}}
+@media(max-width:600px){#soList .od,.order .od{width:36px!important}.order .od b{font-size:13px!important}.order .od span{font-size:10.5px}.order{gap:8px!important}.ob .oi{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-size:12.5px!important;line-height:1.4!important;max-height:2.8em}.ob .pd{font-size:12px!important;padding:3px 8px!important}.ob .cn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:600px){#v-bc table{font-size:12.5px!important}#v-bc th,#v-bc td{padding:6px 3px!important;font-size:12.5px!important;overflow-wrap:anywhere}#v-bc .card{overflow-x:auto}.rtb td:first-child div{white-space:nowrap;font-size:10.5px!important}}
+@media(max-width:600px){.rtb{font-size:12px!important;table-layout:fixed}.rtb th,.rtb td{padding:6px 2px!important;font-size:12px!important;word-break:break-word}.rtb th:first-child,.rtb td:first-child{width:21%}.rtb b{font-size:12.5px}.rtb .rlg{display:none}}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:flex;margin-top:3px}
 .bar i{display:block;height:100%}
 .msg{padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:14px}
@@ -1223,9 +1225,9 @@ function renderBC(){
   $("rLaiYear").textContent=S.rYear;
   var LM={},tz=0;DB.orders.forEach(function(o){if(o.month.slice(0,4)!==S.rYear)return;var x=laiDon(o),b=LM[o.month]||(LM[o.month]={dt:0,von:0,lai:0,thieu:0});b.dt+=x.dt;b.von+=x.von;b.lai+=x.lai;b.thieu+=x.thieu;tz+=x.thieu});
   var lk=yms.map(function(m){return m.key}).filter(function(k){return LM[k]}),T={dt:0,von:0,lai:0};
-  $("rLai").innerHTML=lk.length?'<table><tr><th>Tháng</th><th>Doanh thu</th><th>Giá vốn</th><th>Lãi</th></tr>'+lk.map(function(k){var b=LM[k];T.dt+=b.dt;T.von+=b.von;T.lai+=b.lai;var m=DB.months.filter(function(x){return x.key===k})[0];
-      return '<tr><td>'+esc(monthLabel(m))+(b.thieu?'<div class="mute" style="font-size:11px;color:var(--warn)">'+b.thieu+' món chưa có giá vốn</div>':'')+'</td><td>'+money(b.dt)+'</td><td class="mute">'+money(b.von)+'</td><td><b>'+money(b.lai)+'</b>'+(b.dt?'<div class="mute" style="font-size:11px">'+Math.round(b.lai/b.dt*100)+'%</div>':'')+'</td></tr>'}).join("")+
-    '<tr class="sum"><td>Cả năm</td><td>'+money(T.dt)+'</td><td>'+money(T.von)+'</td><td>'+money(T.lai)+'</td></tr></table>'+
+  $("rLai").innerHTML=lk.length?'<table class="rtb"><tr><th>Tháng</th><th>Doanh thu</th><th>Giá vốn</th><th>Lãi</th></tr>'+lk.map(function(k){var b=LM[k];T.dt+=b.dt;T.von+=b.von;T.lai+=b.lai;var m=DB.months.filter(function(x){return x.key===k})[0];
+      return '<tr><td>'+esc(monthLabel(m))+(b.thieu?'<div class="mute" style="font-size:11px;color:var(--warn)">'+'⚠ '+b.thieu+'<span class="rlg"> món</span> chưa vốn</div>':'')+'</td><td>'+moneyR(b.dt)+'</td><td class="mute">'+moneyR(b.von)+'</td><td><b>'+moneyR(b.lai)+'</b>'+(b.dt?'<div class="mute" style="font-size:11px">'+Math.round(b.lai/b.dt*100)+'%</div>':'')+'</td></tr>'}).join("")+
+    '<tr class="sum"><td>Cả năm</td><td>'+moneyR(T.dt)+'</td><td>'+moneyR(T.von)+'</td><td>'+moneyR(T.lai)+'</td></tr></table>'+
     (tz?'<div class="msg info" style="margin-top:10px">Có '+tz+' món chưa có giá vốn nên chưa tính vào lãi. <button class="btn g" id="rGoGv" style="margin-left:6px">Nhập giá vốn</button></div>':'')
     :'<div class="mute">Năm này chưa có đơn.</div>';
   if($("rGoGv"))$("rGoGv").onclick=function(){S.kGv=true;show("kho")};
@@ -3135,7 +3137,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "218"; var APP_DATE = "16/12/2026";
+var APP_VER = "219"; var APP_DATE = "16/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
