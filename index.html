@@ -76,7 +76,7 @@ label{font-size:12px;color:var(--mute);display:block;margin:8px 0 3px}
 .line{display:grid;grid-template-columns:1fr 64px 96px 30px;gap:6px;align-items:center;margin-top:8px}
 .line .x{border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer}
 .line.k{grid-template-columns:1fr 64px 96px 30px}
-.rc{border-top:1px solid var(--line);padding:9px 0}.rc:first-child{border-top:0}
+.rc{border-top:1px solid var(--line);padding:9px 0}.rcH{cursor:pointer;user-select:none}.rcV{display:inline-block;width:1em;color:var(--pri);transition:transform .15s}.rc.mo .rcV{transform:rotate(90deg)}.rcN{font-weight:400;font-size:13px;color:var(--mute,#868e96)}.rc .rcL{display:none;margin-top:4px}.rc.mo .rcL{display:block}.rcL .ol{cursor:pointer;border-radius:6px;margin:0 -6px;padding-left:6px;padding-right:6px}.rcL .ol:hover{background:rgba(47,111,237,.07)}.rcL .ol.chon{background:#ffe8a3;color:#000}.rc:first-child{border-top:0}
 .line small{grid-column:1/-1;color:var(--mute);margin-top:-3px}.line .boc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.line .boc:empty{display:none}.line .boc small{margin-top:0;text-align:right}.boc b{font-weight:600;color:var(--mute)}.boc button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;font-weight:600;font:inherit;cursor:pointer}.boc button.on{background:var(--pri);border-color:var(--pri);color:#fff}.bo-sub{color:#7048e8;font-size:12px;cursor:pointer}.bo-r{display:grid;grid-template-columns:1fr 70px 30px;gap:6px;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.bo-r .bo-op{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
 .line.s{grid-template-columns:1fr 64px 104px 84px 150px 50px 30px}.line .dv{font-size:14px;padding:8px 9px}
 .line.s small{grid-column:1/-1}
@@ -1929,12 +1929,15 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
   var cu=DB.receipts.slice();DB.receipts=DB.receipts.filter(function(x){return x!==r});renderNK();toast("✓ Đã xoá phiếu "+r.date+" · đang lưu…",2500);
   srv("xoaPhieuNhap",rcRef(r)).then(function(){toast("✓ Đã xoá phiếu trên Sheet, tồn kho đã trừ lại",3000);refresh(true)},function(err){DB.receipts=cu;renderNK();toast("⚠ Chưa xoá được: "+(err&&err.message||err),8000)})});
 function nReset(keepDate){if(!keepDate)$("nDate").value=todayISO();$("nNcc").value="";$("nShip").value="";$("nNote").value="";N.lines=[];nNewLine();nNewLine();nNewLine()}
+var RC_MO={};
+document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest("[data-rct]");if(!h||e.target.closest("button"))return;var k=h.getAttribute("data-rct"),rc=h.parentNode;RC_MO[k]=!RC_MO[k];rc.classList.toggle("mo",!!RC_MO[k])});
+document.addEventListener("click",function(e){var o=e.target.closest&&e.target.closest(".rcL .ol");if(o)o.classList.toggle("chon")});
 function renderNK(){
   var list=(DB.receipts||[]).slice(0,30);
   $("nList").innerHTML=list.length?list.map(function(r){
-    return '<div class="rc" data-rc="'+r.row+'"><div class="oh"><span>'+esc(r.date)+(r.ncc?' · '+esc(r.ncc):'')+(r.pending?' <span class="pend">⏳ chờ gửi</span>':'')+'</span><span style="display:flex;align-items:center;gap:6px">'+money(r.total)+(isNV()?'':' <button type="button" class="btn g rcb" data-rcs="'+r.row+'">✏ Sửa</button><button type="button" class="btn d rcb" data-rcx="'+r.row+'">🗑 Xoá</button>')+'</span></div>'+
+    return '<div class="rc'+(RC_MO[r.row]?' mo':'')+'" data-rc="'+r.row+'"><div class="oh rcH" data-rct="'+r.row+'" title="Bấm để sổ xuống / thu gọn"><span><span class="rcV">▸</span> '+esc(r.date)+(r.ncc?' · '+esc(r.ncc):'')+' <span class="rcN">· '+r.lines.length+' sản phẩm</span>'+(r.pending?' <span class="pend">⏳ chờ gửi</span>':'')+'</span><span style="display:flex;align-items:center;gap:6px">'+money(r.total)+(isNV()?'':' <button type="button" class="btn g rcb" data-rcs="'+r.row+'">✏ Sửa</button><button type="button" class="btn d rcb" data-rcx="'+r.row+'">🗑 Xoá</button>')+'</span></div><div class="rcL">'+
       r.lines.map(function(l){var p=findProd(l.sp);return '<div class="ol"><span>'+esc(l.sp)+' × '+slHien(l.sl)+' '+esc(p?p.dvt:'')+(l.mo?' · '+esc(l.mo):'')+'</span><span>'+(l.gia?money(l.sl*l.gia):'<span class="z">chưa có giá</span>')+'</span></div>'}).join("")+
-      (r.ship?'<div class="ol"><span>Phí ship, phí khác</span><span>'+money(r.ship)+'</span></div>':'')+(r.note?'<div class="ol"><span>'+esc(r.note)+'</span></div>':'')+'</div>'}).join(""):'<div class="mute">Chưa có phiếu nhập nào.</div>';
+      (r.ship?'<div class="ol"><span>Phí ship, phí khác</span><span>'+money(r.ship)+'</span></div>':'')+(r.note?'<div class="ol"><span>'+esc(r.note)+'</span></div>':'')+'</div></div>'}).join(""):'<div class="mute">Chưa có phiếu nhập nào.</div>';
 }
 async function nSave(){
   var msg=$("nkMsg");
@@ -1944,7 +1947,7 @@ async function nSave(){
   o.lines.forEach(function(l,i){if(!(l.sl>0))err.push("dòng "+(i+1)+" thiếu số lượng")});
   if(err.length){msg.className="msg err";msg.textContent="Chưa lưu: "+err.join(", ")+".";return}
   var total=o.lines.reduce(function(s,l){return s+l.sl*(+l.gia||0)},0)+(+o.ship||0);
-  if(N.ref){$("nSave").disabled=true;$("nSave").textContent="Đang lưu…";try{await srv("suaPhieuNhap",{ref:N.ref,o:o});N.ref=null;msg.className="msg ok";msg.textContent="✓ Đã sửa phiếu nhập ("+money(total)+"). Tồn kho đã cập nhật.";nReset(true);refresh(true)}catch(e){msg.className="msg err";msg.textContent="Chưa sửa được: "+(e.message||e)}finally{$("nSave").disabled=false;$("nSave").textContent=N.ref?"Lưu thay đổi phiếu":"Lưu phiếu nhập"}return}
+  if(N.ref){$("nSave").disabled=true;$("nSave").textContent="Đang lưu…";try{await srv("suaPhieuNhap",{ref:N.ref,o:o});N.ref=null;RC_MO={};msg.className="msg ok";msg.textContent="✓ Đã sửa phiếu nhập ("+money(total)+"). Tồn kho đã cập nhật.";nReset(true);refresh(true)}catch(e){msg.className="msg err";msg.textContent="Chưa sửa được: "+(e.message||e)}finally{$("nSave").disabled=false;$("nSave").textContent=N.ref?"Lưu thay đổi phiếu":"Lưu phiếu nhập"}return}
   enqueue("luuKho",o);
   msg.className="msg ok";msg.textContent="Đã lưu phiếu nhập "+o.lines.length+" dòng ("+money(total)+") trên máy"+(navigator.onLine?", đang gửi lên Sheet…":". Đang offline, có mạng sẽ tự gửi.");
   nReset(true);rerenderLocal();flush();
@@ -3091,7 +3094,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "207"; var APP_DATE = "16/12/2026";
+var APP_VER = "208"; var APP_DATE = "16/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
