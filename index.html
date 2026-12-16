@@ -161,6 +161,7 @@ td.dsl{white-space:nowrap;color:#111}.dsn{display:inline-block;min-width:2.6em;t
 .kAnh{float:right;width:52px;height:52px;margin:0 0 4px 10px;border-radius:10px;overflow:hidden;background:#f2f4f7;border:1px solid #e4e7ec;display:flex;align-items:center;justify-content:center;cursor:pointer}.kAnh img{width:100%;height:100%;object-fit:cover;display:block}.kAnh i{font-style:normal;font-size:10px;line-height:1.2;color:#98a2b3;text-align:center}.kAnh.moi{border:1px dashed #cbd5e1;background:#fff}.kAnh.moi:hover{border-color:#2563eb}.kAnh.moi:hover i{color:#2563eb}
 #anhW{position:fixed;inset:0;z-index:1300;background:rgba(16,24,40,.6);display:flex;align-items:center;justify-content:center;padding:14px}#anhW .anhB{background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:94vh;display:flex;flex-direction:column;overflow:hidden}#anhW .anhH{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #eaecf0}#anhW .anhX{border:0;background:#f2f4f7;border-radius:8px;width:34px;height:34px;font-size:16px;cursor:pointer}#anhW .anhI{flex:1;min-height:160px;display:flex;align-items:center;justify-content:center;background:#f9fafb;overflow:auto;position:relative}#anhW .anhI img{max-width:100%;max-height:62vh;display:block}#anhW .anhL{position:absolute;bottom:8px;font-size:12px;color:#667085;background:#fff;padding:2px 8px;border-radius:6px}#anhW .anhA{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}#anhW .anhA .btn{flex:1 1 40%;width:auto}
 .kt th.kc,.kt td[data-l="Giá vốn"],.kt td[data-l="Đã nhập"],.kt td[data-l="Tồn"],.kt td[data-l="Báo khi ≤"],.kt td[data-l="Tồn thực tế"]{text-align:center}.kt td[data-l="Giá vốn"] input,.kt td[data-l="Báo khi ≤"] input{text-align:center;margin-left:auto;margin-right:auto}.kt th.kc .kkL{vertical-align:middle}
+@media(min-width:1000px){header #who{margin-left:auto!important}header .ymrow{min-width:0}}
 .lcg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.lch{text-align:center;font-size:12px;font-weight:700;color:#64748b;padding:2px 0}
 .lc{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:48px;padding:6px 2px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer;font:inherit;line-height:1.15}
 .lc b{font-size:16px}.lc i{font-style:normal;font-size:11px;color:#64748b}.lc i.lr{color:#dc2626;font-weight:700}.lc u{text-decoration:none;font-size:10px;color:#2563eb;font-weight:700;margin-top:2px}.lc s{text-decoration:none;font-size:10px;color:#16a34a}
@@ -1879,14 +1880,14 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   var kf=fromCache?null:giuFocus();render();if(kf)kf();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 197)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 198)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="",RF_BUSY=0,RF_LAI=0;
 async function refresh(silent){if(RF_BUSY){RF_LAI=1;return}RF_BUSY=1;try{await refresh0(silent)}finally{RF_BUSY=0;if(RF_LAI){RF_LAI=0;refresh(true)}}}
 async function refresh0(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 197)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 198)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -3002,7 +3003,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "197"; var APP_DATE = "16/12/2026";
+var APP_VER = "198"; var APP_DATE = "16/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
