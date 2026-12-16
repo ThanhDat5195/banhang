@@ -1098,8 +1098,12 @@ function lichLuu(op,d){d.op=op;var L=DB.lich=DB.lich||[],i=L.findIndex(function(
 function lichAp(d){var L=DB.lich=DB.lich||[],i=L.findIndex(function(x){return x.id===d.id});
   if(d.op==="xoa"){if(i>=0)L.splice(i,1);return}if(d.op==="xong"){if(i>=0)L[i].xong=!!d.xong;return}
   var x={id:d.id,ngay:d.ngay,gio:d.gio||"",text:d.text,loai:d.loai,ai:d.ai||myName(),t:d.t||Date.now(),xong:false};if(i>=0){x.t=L[i].t;x.xong=L[i].xong;L[i]=x}else L.push(x)}
+/* Nhắc trước 1 ngày: app chép sẵn các ghi chú/hẹn sắp tới vào bộ nhớ của máy, để thông báo đẩy lúc 19h hôm trước ghi được nội dung (nội dung không đi qua mạng) */
+var LSW_SIG="";function lichSW(){try{if(!window.caches||!DB||!DB.lich)return;var c=cfg(),n=new Date(),lim=new Date(n.getFullYear(),n.getMonth(),n.getDate()+8),key=function(s){var p=String(s).split("/");return new Date(+p[2],+p[1]-1,+p[0])};
+  var ds=DB.lich.filter(function(x){if(x.xong)return false;var d=key(x.ngay);return d>=new Date(n.getFullYear(),n.getMonth(),n.getDate())&&d<lim}).map(function(x){return{ngay:x.ngay,gio:x.gio,text:String(x.text).slice(0,120),loai:x.loai}});
+  var s=JSON.stringify({u:c.url||"",ds:ds});if(s===LSW_SIG)return;LSW_SIG=s;caches.open("bh-bao").then(function(k){return k.put("./__lich",new Response(s,{headers:{"Content-Type":"application/json"}}))}).catch(function(){})}catch(e){}}
 /* Nhắc hẹn: đến giờ thì kêu + hiện thông báo trên máy (mỗi hẹn một lần) */
-function lichNhac(){try{if(!DB||!DB.lich)return;var n=new Date(),ds=String(n.getDate()).padStart(2,"0")+"/"+String(n.getMonth()+1).padStart(2,"0")+"/"+n.getFullYear(),hm=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+function lichNhac(){try{if(!DB||!DB.lich)return;lichSW();var n=new Date(),ds=String(n.getDate()).padStart(2,"0")+"/"+String(n.getMonth()+1).padStart(2,"0")+"/"+n.getFullYear(),hm=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
   var da={};try{da=JSON.parse(localStorage.getItem("bh_lich_nhac"))||{}}catch(e){}
   DB.lich.forEach(function(x){if(x.loai!=="hẹn"||x.xong||x.ngay!==ds||!x.gio||x.gio>hm||da[x.id])return;da[x.id]=1;
     try{baoChuong(1)}catch(e){}toast("⏰ Hẹn "+x.gio+": "+x.text.slice(0,80),10000);
@@ -1125,7 +1129,7 @@ function lichMo(key){var y=+key.slice(0,4),m=+key.slice(5,7);var dl=$("dlg"),cho
   function panel(){var dp=chon.split("/"),aa=AL.am(+dp[0],+dp[1],+dp[2]),L=lichNgay(chon),nd=DB.orders.filter(function(o){return o.date===chon&&(!S.seller||o.seller===S.seller)}).length,e=sua?L.filter(function(x){return x.id===sua})[0]:null;
     return '<div class="lnp"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>Ngày '+esc(chon)+' · âm '+aa.d+'/'+aa.m+(aa.nhuan?' nhuận':'')+'</b>'+(nd?'<button class="btn p" id="lnDon" style="width:auto;padding:6px 12px">📋 Xem '+nd+' đơn ngày này</button>':'<span class="mute" style="font-size:12px">Không có đơn</span>')+'</div>'+
       (L.length?'<div style="margin-top:8px">'+L.map(function(x){var h=x.loai==="hẹn";return '<div class="lni'+(x.xong?' xong':'')+'"><span>'+(h?'⏰ <b>'+esc(x.gio||"")+'</b> ':'📝 ')+esc(x.text)+'<small class="mute"> · '+esc(x.ai)+'</small></span><span style="white-space:nowrap">'+(h?'<button class="lnB" data-lx="'+esc(x.id)+'" title="'+(x.xong?'Bỏ đánh dấu xong':'Đánh dấu xong')+'">'+(x.xong?'↺':'✔')+'</button>':'')+'<button class="lnB" data-le="'+esc(x.id)+'" title="Sửa">✏️</button><button class="lnB" data-ldel="'+esc(x.id)+'" title="Xoá">🗑</button></span></div>'}).join("")+'</div>':'')+
-      (isNV()?'':'<div class="lnf"><div style="display:flex;gap:6px;margin-bottom:6px"><button type="button" class="chip'+(!e||e.loai!=="hẹn"?' on':'')+'" data-lt="ghi chú">📝 Ghi chú</button><button type="button" class="chip'+(e&&e.loai==="hẹn"?' on':'')+'" data-lt="hẹn">⏰ Hẹn</button><input id="lnGio" type="time" value="'+esc(e&&e.gio||"")+'" style="width:auto;'+(e&&e.loai==="hẹn"?'':'display:none')+'"></div><textarea id="lnText" rows="2" placeholder="Nội dung ghi chú / hẹn…">'+esc(e?e.text:"")+'</textarea><div style="display:flex;gap:6px;margin-top:6px"><button class="btn p" id="lnLuu" style="width:auto">'+(e?'Lưu sửa':'Thêm')+'</button>'+(e?'<button class="btn g" id="lnHuy" style="width:auto">Huỷ sửa</button>':'')+'</div></div>')+'</div>'}
+      (isNV()?'':'<div class="lnf"><div style="display:flex;gap:6px;margin-bottom:6px"><button type="button" class="chip'+(!e||e.loai!=="hẹn"?' on':'')+'" data-lt="ghi chú">📝 Ghi chú</button><button type="button" class="chip'+(e&&e.loai==="hẹn"?' on':'')+'" data-lt="hẹn">⏰ Hẹn</button><input id="lnGio" type="time" value="'+esc(e&&e.gio||"")+'" style="width:auto;'+(e&&e.loai==="hẹn"?'':'display:none')+'"></div><textarea id="lnText" rows="2" placeholder="Nội dung ghi chú / hẹn…">'+esc(e?e.text:"")+'</textarea><div style="display:flex;gap:6px;margin-top:6px"><button class="btn p" id="lnLuu" style="width:auto">'+(e?'Lưu sửa':'Thêm')+'</button>'+(e?'<button class="btn g" id="lnHuy" style="width:auto">Huỷ sửa</button>':'')+'<span class="mute" style="font-size:12px;align-self:center">🔔 Điện thoại sẽ nhắc lúc 19h hôm trước</span></div></div>')+'</div>'}
   function gan(){var loai=(sua&&(lichNgay(chon).filter(function(x){return x.id===sua})[0]||{}).loai)==="hẹn"?"hẹn":"ghi chú";
     [].forEach.call(dl.querySelectorAll("[data-lt]"),function(b){b.onclick=function(){loai=b.getAttribute("data-lt");[].forEach.call(dl.querySelectorAll("[data-lt]"),function(c){c.classList.toggle("on",c===b)});$("lnGio").style.display=loai==="hẹn"?"":"none";if(loai==="hẹn"&&!$("lnGio").value)$("lnGio").focus()}});
     if($("lnDon"))$("lnDon").onclick=function(){S.day=chon;S.flag="";S.month=chon.slice(6)+"-"+chon.slice(3,5);S.year=chon.slice(6);closeDlg();if(S.view!=="so")show("so");else renderSo()};
@@ -1959,14 +1963,14 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   var kf=fromCache?null:giuFocus();render();if(kf)kf();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 205)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 206)",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="",RF_BUSY=0,RF_LAI=0;
 async function refresh(silent){if(RF_BUSY){RF_LAI=1;return}RF_BUSY=1;try{await refresh0(silent)}finally{RF_BUSY=0;if(RF_LAI){RF_LAI=0;refresh(true)}}}
 async function refresh0(silent){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 205)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 206)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
     status("Không tải được dữ liệu: "+(e&&(e.message||e.code)||e)+(cfg().key?". Bấm ↻ để thử lại.":""),"err");
@@ -3082,7 +3086,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "205"; var APP_DATE = "16/12/2026";
+var APP_VER = "206"; var APP_DATE = "16/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();

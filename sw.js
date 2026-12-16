@@ -1,6 +1,6 @@
 // Lưu sẵn giao diện app để mở được khi không có mạng.
 // Khi sửa app, tăng số phiên bản này để máy tải bản mới.
-var VER = 'banhang-v205';
+var VER = 'banhang-v206';
 var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
@@ -48,9 +48,33 @@ function baoGhi(n) {
   try { if (self.navigator.setAppBadge) { if (n) self.navigator.setAppBadge(n); else self.navigator.clearAppBadge(); } } catch (e) {}
   return caches.open('bh-bao').then(function (c) { return c.put('./__bao_n', new Response(String(n))); }).catch(function () {});
 }
+// Nhắc lịch trước 1 ngày: máy chủ chỉ báo "có nhắc" (không kèm nội dung); nội dung lấy từ bộ nhớ trên máy
+function nhacDoc(k, p) { return caches.open('bh-bao').then(function (c) { return c.match(k); }).then(function (r) { return r ? r.json() : null; }).catch(function () { return null; }); }
+function nhacThu() {
+  return nhacDoc('./__lich').then(function (L) {
+    if (!L || !L.u) return false;
+    var hoi = fetch(L.u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'nhacLuc' }), redirect: 'follow' }).then(function (r) { return r.json(); });
+    var het = new Promise(function (ok) { setTimeout(function () { ok(null); }, 6000); });
+    return Promise.race([hoi, het]).catch(function () { return null; }).then(function (r) {
+      r = r && (r.data || r);
+      if (!r || !r.luc || Date.now() - r.luc > 15 * 60000) return false;
+      return nhacDoc('./__nhac_da').then(function (da) {
+        if (da && da.luc === r.luc) return false;
+        return caches.open('bh-bao').then(function (c) { return c.put('./__nhac_da', new Response(JSON.stringify({ luc: r.luc }))); }).then(function () {
+          var ds = (L.ds || []).filter(function (x) { return x.ngay === r.ngay; });
+          var body = ds.length ? ds.map(function (x) { return (x.loai === 'hẹn' ? '⏰ ' + (x.gio ? x.gio + ' ' : '') : '📝 ') + x.text; }).join('\n')
+            : 'Ngày mai có ' + (r.n || 1) + ' ghi chú / hẹn. Bấm để xem.';
+          return self.registration.showNotification('📅 Ngày mai ' + String(r.ngay || '').slice(0, 5), {
+            body: body, tag: 'bh-nhac-' + r.luc, icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [200, 100, 200], requireInteraction: true
+          }).then(function () { return true; });
+        });
+      });
+    });
+  });
+}
 self.addEventListener('push', function (e) {
   var apple = /iPhone|iPad|iPod|Macintosh/.test(self.navigator.userAgent || '');
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+  e.waitUntil(nhacThu().catch(function () { return false; }).then(function (laNhac) { if (laNhac) return; return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
     var dangXem = cs.some(function (c) { return c.visibilityState === 'visible'; });
     cs.forEach(function (c) { try { c.postMessage({ bao: 'moi' }); } catch (x) {} });
     if (dangXem && !apple) return;
@@ -63,7 +87,7 @@ self.addEventListener('push', function (e) {
         });
       });
     });
-  }));
+  }); }));
 });
 self.addEventListener('message', function (e) {
   var d = e.data || {};
