@@ -1534,7 +1534,7 @@ function renderKho(){
   if($("spBat"))$("spBat").onclick=function(){S.spOn=!S.spOn;S.spSel={};renderKho();spBar()};
   if($("spDupB"))$("spDupB").onclick=function(){S.spDupOn=!S.spDupOn;if(S.spDupOn&&!S.spOn){S.spOn=true;S.spSel={}}renderKho();spBar()};
   var nguon=(q||S.spDupOn)&&!isNV()?DB.products.concat(spMoCoi()):DB.products;
-  var list=nguon.filter(function(p){return (!q||norm(p.ten).indexOf(q)>=0||norm(p.nhom).indexOf(q)>=0)&&(!S.kGv||!p.giaNhap)&&(!S.spDupOn||dupK[spKey(p.ten)])});
+  var list=nguon.filter(function(p){return (!q||norm(p.ten).indexOf(q)>=0)&&(!S.kGv||!p.giaNhap)&&(!S.spDupOn||dupK[spKey(p.ten)])});
   if(S.spDupOn)list.sort(function(a,b){return spKey(a.ten).localeCompare(spKey(b.ten))||a.ten.localeCompare(b.ten,"vi")});
   var spOn=!!S.spOn,sel=S.spSel||{};
   $("kList").innerHTML=list.length?'<table class="kt"><tr>'+(spOn?'<th style="width:30px"></th>':'')+'<th style="text-align:left">Sản phẩm</th><th class="kc">Giá bán</th><th class="kkc kc">Tồn thực tế '+(isNV()?'':'<button class="kkL" id="kkKhoa" title="'+(DB.kkKhoa?'Đang khoá, bấm để mở':'Bấm để khoá')+'">'+(DB.kkKhoa?'🔒':'🔓')+'</button>')+'</th><th class="gvc kc">Giá vốn</th><th class="kc">Đã nhập</th><th class="kc">Tồn</th><th class="kc">Báo khi ≤</th><th class="kc">Chi tiết</th></tr>'+list.map(function(p){
@@ -3105,7 +3105,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "213"; var APP_DATE = "16/12/2026";
+var APP_VER = "214"; var APP_DATE = "16/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
