@@ -2670,7 +2670,7 @@ function renderNcc(){var ds=nccDs();
       else if(x.loai==="nhap"){var nm=String(x.mo||"").split(", ").filter(Boolean).length;ten="📦 Nhập kho";ct='<span class="nkT">'+nm+' món ▸ bấm để xem</span><span class="nkF">'+esc(x.mo||"")+'</span>'}
       else{var h=hg(x);ten=esc(h.ten)+(x.tien?"":' <span class="z">hàng bù, 0đ</span>');ct=esc(h.ct)}
       return '<div class="nccH'+(nd?' nd':'')+(tra?' nccTr':'')+(x.loai==="nhap"?' nccNk':'')+'"'+(x.row?' data-tn="'+x.row+'"':'')+(tra&&x.vat?' title="Công ty'+(x.hd?' · '+esc(x.hd):'')+' · VAT '+money(x.vat)+'"':'')+'><div class="nccD">'+(nd?'<b>'+dp.d+'</b><span>/'+dp.m+'</span>':'')+'</div><div class="bd"><div>'+ten+'</div>'+(ct?'<div class="ad">'+ct+'</div>':'')+'</div>'+
-        '<div class="am" style="color:'+(tra?'#047857':'inherit')+'">'+money(x.tien)+'</div></div>'}).join("")||'<div class="mute" style="padding:10px 2px">Chưa có.</div>'}
+        '<div class="am" style="color:'+(tra?'#047857':'inherit')+'">'+money(x.tien)+'</div></div>'}).join("")||''}
   var m2=+mk.slice(5);
   $("nccList").innerHTML='<div class="chips" id="nccMs" style="margin-bottom:10px"></div>'+
     '<div class="nccRow" style="margin:0 0 8px"><div><div class="mute" style="font-size:12px">Hàng tháng '+m2+' · '+LH.length+' dòng</div><b>'+money(hM)+'</b></div><div><div class="mute" style="font-size:12px">Đã trả cho hàng tháng '+m2+'</div><b style="color:#047857">'+money(tM)+'</b></div><div><div class="mute" style="font-size:12px">Còn nợ (tính đến hết tháng '+m2+')</div><b style="color:'+(cuoi>0?'#c2410c':'#047857')+'">'+money(cuoi)+'</b></div></div>'+
@@ -3149,7 +3149,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "233"; var APP_DATE = "16/12/2026";
+var APP_VER = "234"; var APP_DATE = "16/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
