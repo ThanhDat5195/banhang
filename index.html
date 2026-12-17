@@ -100,6 +100,7 @@ th:first-child,td:first-child{text-align:left}
 th{color:var(--mute);font-weight:500;font-size:12px}
 tr.sum td{font-weight:700}
 @media(max-width:600px){#soList .od,.order .od{width:36px!important}.order .od b{font-size:13px!important}.order .od span{font-size:10.5px}.order{gap:8px!important}.ob .oi{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-size:12.5px!important;line-height:1.4!important;max-height:2.8em}.ob .pd{font-size:12px!important;padding:3px 8px!important}.ob .cn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(min-width:601px){#kList .kt td{padding-top:2px!important;padding-bottom:2px!important}#kList .kt td input{height:28px!important;padding-top:2px!important;padding-bottom:2px!important}#kList .kt .kAnh{width:30px!important;height:30px!important;border-radius:7px!important}#kList .kt .ctB{padding:2px 8px!important;font-size:13px}#kList .kt td.kn{line-height:1.2}}
 @media(max-width:600px){#v-bc table{font-size:12.5px!important}#v-bc th,#v-bc td{padding:6px 3px!important;font-size:12.5px!important;overflow-wrap:anywhere}#v-bc .card{overflow-x:auto}.rtb td:first-child div{white-space:nowrap;font-size:10.5px!important}}
 @media(max-width:600px){.rtb{font-size:12px!important;table-layout:fixed}.rtb th,.rtb td{padding:6px 2px!important;font-size:12px!important;word-break:break-word}.rtb th:first-child,.rtb td:first-child{width:21%}.rtb b{font-size:12.5px}.rtb .rlg{display:none}}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:flex;margin-top:3px}
@@ -1702,7 +1703,7 @@ function anhDs(t){var o=[];if(!DB.anhVer)return o;for(var i=0;i<ANH_MAX;i++){var
 function anhTrong(t){for(var i=0;i<ANH_MAX;i++){var k=anhK(t,i);if(!DB.anhVer[k])return k}return ""}
 function anhO(p){if(p.mo||!DB.anhVer)return '';var ds=anhDs(p.ten),k=ds[0]||p.ten,c=DB.anhVer[k],src=c&&ANH.n[k]&&ANH.n[k].luc===c?ANH.n[k].d:"";
   if(!c&&isNV())return '';
-  return '<span class="kAnh'+(c?'':' moi')+'" data-anh="'+esc(p.ten)+'" data-ak="'+esc(k)+'" title="'+(c?'Xem / chia sẻ ảnh':'Thêm ảnh')+'">'+(src?'<img src="'+src+'" alt="">':c?'<i>…</i>':'<i>📷<br>Thêm ảnh</i>')+(ds.length>1?'<em class="kAnhN">'+ds.length+'</em>':'')+'</span>'}
+  return '<span class="kAnh'+(c?'':' moi')+'" data-anh="'+esc(p.ten)+'" data-ak="'+esc(k)+'" title="'+(c?'Xem / chia sẻ ảnh':'Thêm ảnh')+'">'+(src?'<img src="'+src+'" alt="">':c?'<i>…</i>':'<i style="font-size:13px">📷</i>')+(ds.length>1?'<em class="kAnhN">'+ds.length+'</em>':'')+'</span>'}
 function anhDat(k){[].forEach.call(document.querySelectorAll('.kAnh[data-ak]'),function(e){if(e.getAttribute("data-ak")===k&&ANH.n[k]){var n=e.querySelector(".kAnhN");e.innerHTML='<img src="'+ANH.n[k].d+'" alt="">';if(n)e.appendChild(n)}})}
 function anhNap(){if(!DB.anhVer)return;var can=[];[].forEach.call(document.querySelectorAll('.kAnh[data-ak]'),function(e){var t=e.getAttribute("data-ak"),c=DB.anhVer[t];if(!c||e.querySelector("img")||ANH.dang[t])return;if(ANH.n[t]&&ANH.n[t].luc===c){anhDat(t);return}can.push(t)});
   if(!can.length)return;can.forEach(function(t){ANH.dang[t]=1});
@@ -3137,7 +3138,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "221"; var APP_DATE = "16/12/2026";
+var APP_VER = "222"; var APP_DATE = "16/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
