@@ -559,7 +559,7 @@ gdApDung();if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").a
       <div class="total"><span>Tổng phiếu</span><span id="nTotal">0đ</span></div>
       <button class="btn p" id="nSave">Lưu phiếu nhập</button>
     </div>
-    <div class="card"><b>Phiếu nhập gần đây</b><div id="nList" style="margin-top:6px"></div></div>
+    <div class="card"><b id="nListT">Phiếu nhập gần đây</b><div class="chips" id="nkMs" style="margin:8px 0 0"></div><div id="nList" style="margin-top:6px"></div></div>
   </section>
 
   <section id="v-th" class="hidden">
@@ -1982,7 +1982,13 @@ var RC_MO={};
 document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest("[data-rct]");if(!h||e.target.closest("button"))return;var k=h.getAttribute("data-rct"),rc=h.parentNode;RC_MO[k]=!RC_MO[k];rc.classList.toggle("mo",!!RC_MO[k])});
 document.addEventListener("click",function(e){var o=e.target.closest&&e.target.closest(".rcL .ol");if(o)o.classList.toggle("chon")});
 function renderNK(){
-  var list=(DB.receipts||[]).slice(0,30);
+  var mkOf=function(r){var p=String(r.date||"").split("/");return p[2]&&p[1]?p[2]+"-"+String(+p[1]).padStart(2,"0"):""};
+  var MS={};(DB.receipts||[]).forEach(function(r){var k=mkOf(r);if(k)MS[k]=1});var mks=Object.keys(MS).sort();
+  if(!S.nkM||(S.nkM!=="*"&&!MS[S.nkM]))S.nkM=mks[mks.length-1]||"*";
+  var cy=String(new Date().getFullYear());
+  if($("nkMs")){chips($("nkMs"),mks.map(function(k){return{v:k,t:"T"+(+k.slice(5))+(k.slice(0,4)!==cy?"/"+k.slice(2,4):"")}}).concat([{v:"*",t:"Tất cả"}]),S.nkM,function(v){S.nkM=v;RC_MO={};renderNK()});$("nkMs").classList.toggle("hidden",!mks.length)}
+  if($("nListT"))$("nListT").textContent=S.nkM==="*"?"Phiếu nhập gần đây":"Phiếu nhập tháng "+(+S.nkM.slice(5))+"/"+S.nkM.slice(0,4);
+  var list=(DB.receipts||[]).filter(function(r){return S.nkM==="*"||mkOf(r)===S.nkM});if(S.nkM==="*")list=list.slice(0,30);
   $("nList").innerHTML=list.length?list.map(function(r){
     return '<div class="rc'+(RC_MO[r.row]?' mo':'')+'" data-rc="'+r.row+'"><div class="oh rcH" data-rct="'+r.row+'" title="Bấm để sổ xuống / thu gọn"><span><span class="rcV">▸</span> '+esc(r.date)+(r.ncc?' · '+esc(r.ncc):'')+' <span class="rcN">· '+r.lines.length+' sản phẩm</span>'+(r.pending?' <span class="pend">⏳ chờ gửi</span>':'')+'</span><span style="display:flex;align-items:center;gap:6px">'+money(r.total)+(isNV()?'':' <button type="button" class="btn g rcb" data-rcs="'+r.row+'">✏ Sửa</button><button type="button" class="btn d rcb" data-rcx="'+r.row+'">🗑 Xoá</button>')+'</span></div><div class="rcL"><div class="ol olN olH"><span class="olT">Sản phẩm</span><span class="olQ">Số lượng</span><span class="olG">Thành tiền</span></div>'+
       r.lines.map(function(l){var p=findProd(l.sp);return '<div class="ol olN"><span class="olT">'+esc(l.sp)+(l.mo?' · '+esc(l.mo):'')+'</span><span class="olQ">'+slHien(l.sl)+' '+esc(p?p.dvt:'')+'</span><span class="olG">'+(l.gia?money(l.sl*l.gia):'<span class="z">chưa có giá</span>')+'</span></div>'}).join("")+
@@ -3141,7 +3147,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "228"; var APP_DATE = "16/12/2026";
+var APP_VER = "229"; var APP_DATE = "16/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
