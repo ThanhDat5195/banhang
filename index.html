@@ -102,6 +102,7 @@ tr.sum td{font-weight:700}
 @media(max-width:600px){#soList .od,.order .od{width:36px!important}.order .od b{font-size:13px!important}.order .od span{font-size:10.5px}.order{gap:8px!important}.ob .oi{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-size:12.5px!important;line-height:1.4!important;max-height:2.8em}.ob .pd{font-size:12px!important;padding:3px 8px!important}.ob .cn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(min-width:601px){#kList .kt td{padding-top:2px!important;padding-bottom:2px!important}#kList .kt td input{height:28px!important;padding-top:2px!important;padding-bottom:2px!important}#kList .kt .kAnh{width:30px!important;height:30px!important;border-radius:7px!important}#kList .kt .ctB{padding:2px 8px!important;font-size:13px}#kList .kt td.kn{line-height:1.2}}
 .ol.olN{display:flex;align-items:baseline;gap:12px}.olN>span{overflow:visible!important;max-width:none!important;text-overflow:clip!important}.olN .olT{flex:0 1 380px;min-width:0}.olN .olG{margin-left:auto}.rcL .olH{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:2px;cursor:default!important;background:none!important}.olN .olQ{flex:0 0 110px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}.olN .olG{flex:0 0 130px;text-align:right;white-space:nowrap}@media(max-width:600px){.ol.olN{gap:8px}.olN .olT{flex:1 1 auto}.olN .olQ{flex-basis:72px}.olN .olG{flex-basis:88px}.rcL .olH{font-size:10.5px}}
+.nccH.nccTr{padding-top:4px!important;padding-bottom:4px!important;min-height:0!important}.nccH.nccTr .bd{min-height:0}.nccH.nccTr .nccD b,.nccH.nccTr .nccD span{display:inline!important;font-size:14px!important;line-height:1.2}.nccH.nccTr .nccD{white-space:nowrap}
 @media(max-width:600px){#v-bc table{font-size:12.5px!important}#v-bc th,#v-bc td{padding:6px 3px!important;font-size:12.5px!important;overflow-wrap:anywhere}#v-bc .card{overflow-x:auto}.rtb td:first-child div{white-space:nowrap;font-size:10.5px!important}}
 @media(max-width:600px){.rtb{font-size:12px!important;table-layout:fixed}.rtb th,.rtb td{padding:6px 2px!important;font-size:12px!important;word-break:break-word}.rtb th:first-child,.rtb td:first-child{width:21%}.rtb b{font-size:12.5px}.rtb .rlg{display:none}}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:flex;margin-top:3px}
@@ -2657,19 +2658,17 @@ function renderNcc(){var ds=nccDs();
   function lbl(k){return "T"+(+k.slice(5))+(k.slice(0,4)!==String(new Date().getFullYear())?"/"+k.slice(2,4):"")}
   function hg(x){var m=String(x.mo||"").match(/^(.*) · ([\d.,]+) (\S+) × ([\d.]+)đ$/);return m?{ten:m[1],ct:m[2]+" "+m[3]+" × "+m[4]+"đ"}:{ten:x.mo||"Hàng",ct:""}}
   function dong(L,tra){var prev="";return L.map(function(x){var nd=x.date!==prev,dp=x.d||{d:"",m:""};prev=x.date;var ten,ct;
-      if(tra){ten=x.vat?"Công ty":"Cá nhân";ct=x.vat?(x.hd?esc(x.hd)+" · ":"")+"VAT "+money(x.vat):(x.mo&&!/^Trả tiền hàng tháng/.test(x.mo)?esc(x.mo):"")}
+      if(tra){ten="";ct=""}
       else if(x.loai==="nhap"){ten="📦 Nhập kho";ct=esc(x.mo||"")}
       else{var h=hg(x);ten=esc(h.ten)+(x.tien?"":' <span class="z">hàng bù, 0đ</span>');ct=esc(h.ct)}
-      return '<div class="nccH'+(nd?' nd':'')+'"'+(x.row?' data-tn="'+x.row+'"':'')+'><div class="nccD">'+(nd?'<b>'+dp.d+'</b><span>/'+dp.m+'</span>':'')+'</div><div class="bd"><div>'+ten+'</div>'+(ct?'<div class="ad">'+ct+'</div>':'')+'</div>'+
+      return '<div class="nccH'+(nd?' nd':'')+(tra?' nccTr':'')+'"'+(x.row?' data-tn="'+x.row+'"':'')+(tra&&x.vat?' title="Công ty'+(x.hd?' · '+esc(x.hd):'')+' · VAT '+money(x.vat)+'"':'')+'><div class="nccD">'+(nd?'<b>'+dp.d+'</b><span>/'+dp.m+'</span>':'')+'</div><div class="bd"><div>'+ten+'</div>'+(ct?'<div class="ad">'+ct+'</div>':'')+'</div>'+
         '<div class="am" style="color:'+(tra?'#047857':'inherit')+'">'+money(x.tien)+'</div></div>'}).join("")||'<div class="mute" style="padding:10px 2px">Chưa có.</div>'}
   var m2=+mk.slice(5);
   $("nccList").innerHTML='<div class="chips" id="nccMs" style="margin-bottom:10px"></div>'+
     '<div class="nccRow" style="margin:0 0 8px"><div><div class="mute" style="font-size:12px">Hàng tháng '+m2+' · '+LH.length+' dòng</div><b>'+money(hM)+'</b></div><div><div class="mute" style="font-size:12px">Đã trả cho hàng tháng '+m2+'</div><b style="color:#047857">'+money(tM)+'</b></div><div><div class="mute" style="font-size:12px">Còn nợ (tính đến hết tháng '+m2+')</div><b style="color:'+(cuoi>0?'#c2410c':'#047857')+'">'+money(cuoi)+'</b></div></div>'+
     '<div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="btn g" id="nccMCopy" style="font-size:13px;padding:6px 10px">📋 Chép tháng này</button></div>'+
-    '<div class="ncc2"><div class="nccC"><div class="nccCH">📦 Hàng nhập <span>'+LH.length+' dòng</span></div>'+dong(LH,false)+'<div class="nccCT"><span>Tổng hàng</span><b>'+money(hM)+'</b></div></div>'+
-    '<div class="nccC"><div class="nccCH" style="color:#047857">💵 Thanh toán <span>'+LT.length+' lần</span></div>'+dong(LT,true)+'<div class="nccCT"><span>Tổng đã trả'+(vM?' (gồm VAT '+money(vM)+')':'')+'</span><b style="color:#047857">'+money(tM)+'</b></div>'+
-      (vM?'<div class="nccCT" style="border-top:0;padding-top:0"><span>Trừ nợ (bỏ VAT)</span><b style="color:#047857">'+money(tM-vM)+'</b></div>':'')+
-      '<div class="nccCT" style="border-top:0;padding-top:0"><span>'+(hM-(tM-vM)>0?'Hàng tháng này còn thiếu':'Đã trả đủ hàng tháng này')+'</span><b style="color:'+(hM-(tM-vM)>0?'#c2410c':'#047857')+'">'+money(Math.max(0,hM-(tM-vM)))+'</b></div></div></div>';
+    '<div class="ncc2"><div class="nccC"><div class="nccCH">📦 Hàng nhập <span>'+LH.length+' dòng</span></div>'+dong(LH,false)+'</div>'+
+    '<div class="nccC"><div class="nccCH" style="color:#047857">💵 Thanh toán <span>'+LT.length+' lần</span></div>'+dong(LT,true)+'</div></div>';
   chips($("nccMs"),mks.map(function(k){return{v:k,t:lbl(k)}}),mk,function(v){S.nccM=v;renderNcc()});
   $("nccMCopy").onclick=function(){var t="Đối chiếu công nợ "+S.ncc+" tháng "+m2+"/"+mk.slice(0,4)+"\n\nHÀNG NHẬP:\n"+
       LH.map(function(x){if(x.loai==="nhap")return x.date+" · "+(x.mo||"")+" = "+money(x.tien);var h=hg(x);return x.date+" · "+h.ten+(h.ct?" · "+h.ct:"")+" = "+money(x.tien)}).join("\n")+"\nTổng hàng: "+money(hM)+
@@ -3142,7 +3141,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "227"; var APP_DATE = "16/12/2026";
+var APP_VER = "228"; var APP_DATE = "16/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
