@@ -1311,7 +1311,7 @@ function renderKh(){
   $("khTop").innerHTML='<table>'+Object.keys(P).sort(function(a,b){return P[b].tt-P[a].tt}).slice(0,8).map(function(k){var p=P[k];return '<tr><td>'+esc(k)+' <span class="mute" style="font-size:12px">'+p.n+' lần</span></td><td><span class="mute">'+p.sl.toLocaleString("vi-VN")+' '+esc(p.dvt)+'</span> · '+money(p.tt)+'</td></tr>'}).join("")+'</table>';
   $("khOrders").innerHTML='<div class="mute" style="font-size:12px;margin-bottom:6px">Các đơn</div>'+ordersHTML(list);
   var rows=[],lim=S.khAll?1e9:60,dem=0;list.forEach(function(o){if(dem>=lim){dem+=o.lines.length;return}
-    var h='<div class="khh" data-kho="'+esc(o.id)+'" style="cursor:pointer;border-top:1px solid var(--line);padding:8px 0"><div style="display:flex;justify-content:space-between;font-size:13px" class="mute"><span>📅 '+esc(String(o.date).slice(0,10))+' · '+esc(o.seller||"")+'</span><span>Đơn '+money(o.total)+'</span></div>';
+    var h='<div class="khh" data-kho="'+esc(o.id)+'" style="cursor:pointer;border-top:1px solid var(--line);padding:8px 0"><div style="display:flex;justify-content:space-between;font-size:13px" class="mute"><span>📅 '+esc(String(o.date).slice(0,10))+' · '+esc(o.seller||"")+'</span><span style="color:#d00;font-weight:700">Đơn '+money(o.total)+'</span></div>';
     o.lines.forEach(function(l){dem++;h+='<div style="margin-top:5px"><div style="text-align:left">'+esc(l.sp)+(l.note?' <span class="mute" style="font-size:12px">('+esc(l.note)+')</span>':'')+'</div><div style="display:flex;justify-content:space-between;font-size:13px"><span class="mute">'+slHien(l.sl)+' '+esc(l.dvt||"")+(l.km?' · <span class="kmt">🎁 Quà tặng</span>':l.gia?' × '+money(l.gia):' · <span style="color:var(--warn)">chưa có giá</span>')+'</span><b style="font-weight:600'+(l.km?';color:#c2255c':'')+'">'+(l.km?'0đ':l.tt?money(l.tt):'')+'</b></div></div>'});
     rows.push(h+'</div>')});
   $("khHist").innerHTML='<b>🛒 Lịch sử mua</b><div class="mute" style="font-size:12px;margin:2px 0 4px">Mới nhất ở trên. Bấm vào để mở đơn.</div>'+(rows.length?rows.join("")+(dem>lim?'<button class="btn g" id="khAll" style="margin-top:8px">Xem tất cả ('+list.length+' đơn)</button>':''):'<div class="mute">Chưa mua gì.</div>');
@@ -3151,7 +3151,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "237"; var APP_DATE = "16/12/2026";
+var APP_VER = "238"; var APP_DATE = "21/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
