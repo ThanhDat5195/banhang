@@ -218,3 +218,20 @@ html .site-header .nav a{font-size:17px!important}
 @media(max-width:720px){html .site-header .nav a{font-size:min(15.2px,3.6vw)!important}}
 /* Trang giỏ hàng: máy tính đã có nút chat nổi bên phải nên bỏ hàng nút dưới lời mời hỏi thêm; điện thoại không có nút nổi ở trang này nên giữ */
 @media(min-width:1061px),(min-width:721px) and (min-height:501px){html .trang-gio .moi>div{display:none!important}}
+/* Ô chờ khi danh sách sản phẩm đang tải, giữ sẵn chỗ để trang không nhảy */
+.ti-cho{display:block;aspect-ratio:1/1.72;border-radius:8px;background:linear-gradient(100deg,var(--the) 35%,#212126 50%,var(--the) 65%) 0 0/300% 100%}
+@media(prefers-reduced-motion:no-preference){.ti-cho{animation:ti-cho 1.4s linear infinite}}
+@keyframes ti-cho{from{background-position:100% 0}to{background-position:0 0}}
+/* Rê chuột vào sản phẩm: viền vàng đồng mảnh, ảnh sáng lên */
+@media(hover:hover) and (pointer:fine){#products .product-card>img{transition:filter .2s}
+html body #products .product-card{transition:box-shadow .2s}
+html body #products .product-card:hover{box-shadow:0 0 0 1px rgba(217,182,106,.6),0 10px 26px rgba(0,0,0,.5)!important}
+#products .product-card:hover>img{filter:brightness(1.14)}
+#products .product-card:hover h3{color:var(--nhan-sang)!important}}
+#products .product-card:focus-visible{outline:2px solid var(--nhan-sang);outline-offset:2px}
+/* Điện thoại xoay ngang: ảnh bìa thấp lại, bốn cam kết một dòng để thấy sản phẩm sớm hơn */
+@media(max-width:1060px) and (max-height:500px) and (orientation:landscape){
+html .bn1-banner{height:42vh!important;min-height:0!important;aspect-ratio:auto!important}
+.service-strip{padding:0 52px 0 8px!important}.service-item{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:5px!important;height:40px!important;min-height:0!important}
+.service-item .service-icon{width:26px!important;height:26px!important}.service-item span{font-size:min(.74rem,1.5vw)!important;line-height:1.1!important;white-space:nowrap}
+.product-tabs{height:44px!important;min-height:44px!important}.product-tabs a{font-size:1.4rem!important}}
