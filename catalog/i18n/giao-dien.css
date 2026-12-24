@@ -160,7 +160,7 @@ html body :is(.contact-page-shell,.contact-page-head,.contact-page-grid,.about-s
 .about-inner>p{max-width:1100px}}
 .contact-page h1,.news-section h1,.news-section>h2{font-size:clamp(1.5rem,2.4vw,1.9rem)!important;line-height:1.25!important}
 .contact-page,.about-section,.news-section{background:var(--nen)!important;padding-top:24px!important;padding-bottom:36px!important}
-.contact-page-shell{padding-top:0!important}:is(.contact-info-card,.contact-location-panel){border-color:var(--vien)!important;background:var(--the)!important}.about-page .about-inner :is(p:last-of-type,p:last-of-type *,p strong,[class*=closing],[class*=slogan]){color:var(--gia)!important}
+.contact-page-shell{padding-top:0!important}:is(.contact-info-card,.contact-location-panel){border-color:var(--vien)!important;background:var(--the)!important}.about-page .about-signature,.about-page .about-signature *{color:var(--gia)!important}
 .site-header .nav a:is(.active,[aria-current=page]){color:var(--chu-do)!important}
 /* Tên sản phẩm đủ hai dòng, dễ đọc */
 @media(min-width:721px){#products .product-card h3{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:2.6em!important;white-space:normal!important;font-size:.875rem!important}#products .gia-lh .catalog-contact{font-size:.85rem!important}}
