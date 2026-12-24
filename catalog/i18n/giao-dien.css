@@ -203,3 +203,7 @@ body:has(.trang-gio,.contact-page) .floating-contact{display:none!important}
 @media(min-width:641px) and (max-width:720px){#products .product-card h3{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal!important}}
 .welcome-ticker .ticker-brand{font-style:italic!important}
 @media(min-width:721px){.header-search input{padding-right:0!important;margin-right:-8px}}
+
+/* Chủ shop bỏ ô đăng ký nhận tin và 4 nút mạng xã hội ở cuối trang (24/12/2026) */
+.footer-newsletter{display:none!important}
+@media(min-width:721px){.site-footer .site-footer-inner{grid-template-columns:2fr 1fr 1fr!important}}
