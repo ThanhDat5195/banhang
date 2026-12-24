@@ -140,11 +140,13 @@
     .top-bar>.ti-ngu{height:27px;margin-left:auto;margin-right:18px;padding:0 9px;border-radius:7px;font-size:13px}.top-bar>.ti-ngu svg:first-child{width:16px;height:16px}
     .top-bar>.top-address{flex:0 1 auto;width:auto;min-width:0;margin-left:0}.top-bar>.top-address>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     @media(max-width:720px){.site-header>.ti-ngu{position:absolute;top:12px;right:12px;height:44px;z-index:2}}
-    html:not(.nuoc-ngoai) .nn{display:none!important}html.nuoc-ngoai .vn{display:none!important}
+    html:not(.nuoc-ngoai) .contact-info-card.nn{display:none!important}html.nuoc-ngoai .vn{display:none!important}
     
     /* Điện thoại, khách nước ngoài: gộp các nút chat thành một nút mở bảng chọn để không che sản phẩm */
     @media(min-width:721px){.floating-contact .nn-chat{display:none!important}}
-    @media(max-width:720px){html.nuoc-ngoai .floating-contact :is(.nn-wa,.nn-tg,.nn-wc,.messenger){display:none!important}}
+    @media(min-width:721px){.floating-contact{gap:10px!important}}
+    .floating-contact button.zalo.nn-wa{background:#25d366}.floating-contact button.zalo.nn-tg{background:#2aabee}.floating-contact button.zalo.nn-wc{background:#07c160}
+    @media(max-width:720px){.floating-contact :is(.nn-wa,.nn-tg,.nn-wc,.messenger){display:none!important}}
     .floating-contact .nn svg{width:56%;height:56%;fill:#fff!important;stroke:none!important}
     .ti-hop{border:1px solid #4a4a52;border-radius:14px;padding:18px;margin:auto;width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:#121213;color:#f6f4ef;text-align:center;font:16px/1.45 "Saira",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     .ti-hop::backdrop{background:rgba(0,0,0,.75)}
@@ -305,7 +307,7 @@
       dat();
     } else if (!trongKhung) (document.querySelector("[data-ngon-ngu]") || document.querySelector("body > .nav"))?.append(chon);
 
-    /* Nút nổi: khách nước ngoài thấy WhatsApp, Telegram, WeChat thay cho Zalo */
+    /* Nút nổi: WhatsApp, Telegram, WeChat ở mọi ngôn ngữ, Zalo chỉ ở tiếng Việt; trên điện thoại gộp vào một nút chat */
     const zalo = document.querySelector(".floating-contact .zalo");
     if (zalo) {
       [["WeChat", "nn-wc", IC_WC, () => hop("WeChat")], ["Telegram", "nn-tg", IC_TG, () => telegram()], ["WhatsApp", "nn-wa", IC_WA, () => whatsapp()]].forEach(([t, lop, ic, mo]) => {

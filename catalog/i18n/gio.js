@@ -20,7 +20,7 @@
   const kieu = document.createElement("style");
   kieu.textContent = `
     #products .gia-lh{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px;width:100%}
-    #products .gia-lh .catalog-price{margin:0;text-align:center;font-size:clamp(.72rem,7.6cqi,1.05rem);font-style:normal;white-space:nowrap}#products .gia-lh .catalog-price strong{color:#f2c14e}
+    #products .gia-lh .catalog-price{width:100%;margin:0;text-align:center;font-size:clamp(.72rem,calc(84cqi/var(--dai,11)),1.05rem);font-style:normal;white-space:nowrap}#products .gia-lh .catalog-price strong{color:#f2c14e}
     #products .gia-lh .catalog-contact{grid-column:2;width:auto;min-width:0;max-width:none;min-height:36px;margin:0;padding:4px 10px;box-sizing:border-box;border:1px solid #5a5a62;background:transparent;color:#f2c14e;font-size:.92rem;font-weight:600;white-space:nowrap}
     #products .gia-lh .catalog-contact:hover{background:#2a2a2f}
     #products .gia-lh .catalog-contact svg{width:17px;height:17px;stroke:currentColor}
@@ -36,7 +36,6 @@
     @container (max-width:290px){.ti-them .dai{display:none}.ti-them .ngan{display:inline}}
     @container (max-width:234px){#products .gia-lh .catalog-contact{padding-inline:4px;font-size:.88rem}#products .gia-lh .catalog-contact svg{display:none}}
     @container (max-width:164px){.ti-them{gap:3px;padding:0 3px;font-size:.86rem}.ti-them svg{width:17px;height:17px}#products .gia-lh .catalog-contact{padding-inline:2px;font-size:.8rem}}
-    html.nuoc-ngoai #products .gia-lh .catalog-price{font-size:clamp(.8rem,9cqi,1.05rem)}
     @container (max-width:234px){html:lang(ja) #products .gia-lh .catalog-contact{font-size:clamp(.7rem,7.2cqi,.88rem)}}
     .product-detail-actions .ti-hang{width:min(340px,100%);margin:0}.product-detail-actions .ti-them span{color:inherit;font:inherit}.product-detail-actions .ti-sl,.product-detail-actions .ti-them{height:46px;border-radius:8px}.product-detail-actions .ti-sl button,.product-detail-actions .ti-sl input{height:44px}.product-detail-actions .ti-them{font-size:1rem}
     @media(pointer:coarse){#products .ti-sl,#products .ti-them,#products .gia-lh .catalog-contact{height:40px;min-height:40px}.ti-sl button,.ti-sl input{height:38px}.ti-sl input{font-size:16px}}
@@ -103,7 +102,9 @@
   const gan = () => luoi?.querySelectorAll(".product-card").forEach((t) => {
     let h = t.querySelector(".ti-hang");
     if (!h) t.append(h = taoHang());
-    const ten = tenThe(t), het = t.hasAttribute("data-het");
+    const ten = tenThe(t), het = t.hasAttribute("data-het"), oGia = t.querySelector(".catalog-price");
+    /* Giá càng dài chữ càng nhỏ để vừa ô */
+    if (oGia) oGia.style.setProperty("--dai", Math.max(8, oGia.textContent.trim().length));
     h.hidden = het;
     let nhanHet = t.querySelector(".ti-het");
     if (het && !nhanHet) { nhanHet = document.createElement("p"); nhanHet.className = "ti-het"; nhanHet.dataset.khongDich = ""; h.after(nhanHet); }
