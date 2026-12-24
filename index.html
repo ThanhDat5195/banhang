@@ -139,7 +139,7 @@ header{flex-wrap:wrap;row-gap:6px}header .ymrow{margin:0;flex:1;min-width:0}head
 .alert{background:#fff4e6;border:1px solid #ffd8a8;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px;color:#a33c00}
 .alert b{display:block;margin-bottom:2px}.alert button{margin-top:6px}
 nav button{position:relative}.badge{position:absolute;top:4px;left:50%;margin-left:8px;background:#e03131;color:#fff;border-radius:999px;font-size:10px;font-weight:700;padding:0 5px;line-height:16px}
-.line small.warn{color:var(--warn);font-weight:600}
+.line small:empty{display:none}.line small.warn{color:var(--warn);font-weight:600}
 .order[data-id]{cursor:pointer}.order[data-id]:hover{background:#f8f9fb}
 .debt{font-size:11px;font-weight:700;color:#c92a2a;background:#fff5f5;border-radius:4px;padding:0 5px;margin-left:5px}
 .debt.ok{color:var(--ok);background:#ebfbee}
@@ -2058,12 +2058,9 @@ function drawLines(){
     nb.onclick=function(){l.mo=!d.classList.contains("lnon")||!!l.note;nVe();if(d.classList.contains("lnon"))ln.focus()};
     kmb.onclick=function(){l.km=!l.km;if(!l.km){ins[2].value=fmtG(l.gia)}kmVe();upd()};
     function upd(){var p=findProd(l.sp);var t=l.km?0:(+l.sl||0)*(+l.gia||0);var tracked=p&&p.ton!==null&&p.daNhap>0;
-      var w=tracked&&(+l.sl||0)>p.ton?' · ⚠ bán '+slHien(l.sl)+' nhưng chỉ còn '+slHien(p.ton):(tracked&&isLow(p)?' · ⚠ sắp hết':'');
-      info.className=w?"warn":"";
-      var pg=l.auto&&l.sp?(l.src?(l.srcChung?' · giá bán gần nhất của tổ hợp này ('+l.src.slice(0,5)+')':' · đơn giá lấy theo lần khách này mua trước ('+l.src.slice(0,5)+')'):($("fCust").value.trim()?' · khách chưa mua món này, tự nhập giá':'')):'';
-      var dv=(l.dvt||p&&p.dvt||"cái").toLowerCase(),gia=+l.gia||0,slv=+l.sl||0;
-      var tien=l.km?'🎁 khuyến mãi, không tính tiền':(gia?'Đơn giá: '+money(gia)+' / 1 '+dv+(slv?' · Thành tiền '+slHien(slv)+' × '+money(gia)+' = '+money(t):''):'');
-      info.textContent=[tien,tracked?'tồn '+slHien(p.ton)+' '+dv:'',(l.km?'':pg.replace(/^ · /,''))].filter(Boolean).join(' · ')+w;calcTotal()}
+      /* gọn: chỉ giá × số lượng, thêm cảnh báo khi bán quá tồn */
+      var w=tracked&&(+l.sl||0)>p.ton?'⚠ chỉ còn '+slHien(p.ton):'',gia=+l.gia||0,slv=+l.sl||0;info.className=w?"warn":"";
+      info.textContent=[!l.km&&gia&&slv?gia.toLocaleString("vi-VN")+' × '+slHien(slv)+' = '+money(t):'',w].filter(Boolean).join(' · ');calcTotal()}
     ins[0].onchange=function(){l.sp=ins[0].value.trim();var cb=l.sp.split(" · ");if(cb.length>1&&boCua(cb[0])){l.sp=cb[0];ins[0].value=cb[0];var b0=boCua(cb[0]),giu=String(l.note||"").split(/\s*,\s*/).filter(function(x){return x&&!b0.phan.some(function(ph){return ph.chon.some(function(o){return norm(x)===norm(boGhi(ph,o))})})});l.note=giu.concat(cb.slice(1)).join(", ");ln.value=l.note;nVe()}boVe(true);dvAuto();if(l.gia===""||l.auto){autoPrice(l);if(!l.km)ins[2].value=fmtG(l.gia)}upd()};
     ins[0].oninput=function(){l.sp=ins[0].value.trim();upd()};
     ins[1].oninput=function(){l.sl=slNum(ins[1].value);upd()};
@@ -3426,7 +3423,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "258"; var APP_DATE = "24/12/2026";
+var APP_VER = "260"; var APP_DATE = "24/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
