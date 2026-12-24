@@ -207,3 +207,6 @@ body:has(.trang-gio,.contact-page) .floating-contact{display:none!important}
 /* Chủ shop bỏ ô đăng ký nhận tin và 4 nút mạng xã hội ở cuối trang (24/12/2026) */
 .footer-newsletter{display:none!important}
 @media(min-width:721px){.site-footer .site-footer-inner{grid-template-columns:2fr 1fr 1fr!important}}
+/* Hình trong khung chi tiết tự phóng nhẹ, lướt qua lại; nhấn giữ thì dừng. Đang xem thử: chỉ chạy khi có ?xem=chuyendong */
+@keyframes ti-luot{0%,8%{transform:none}28%{transform:perspective(900px) rotateY(9deg) scale(1.28) translate(9%,7%)}50%{transform:perspective(900px) rotateY(-9deg) scale(1.28) translate(-9%,5%)}72%{transform:perspective(900px) rotateX(-5deg) scale(1.2) translate(0,-8%)}92%,100%{transform:none}}
+.xem-chuyen-dong .product-detail-modal.is-open [data-product-modal-image]{animation:ti-luot 14s ease-in-out .6s infinite;will-change:transform}.xem-chuyen-dong .product-detail-media:active [data-product-modal-image]{animation-play-state:paused}
