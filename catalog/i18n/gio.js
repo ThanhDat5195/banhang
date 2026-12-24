@@ -14,7 +14,7 @@
   };
   doc();
   const so = (s) => { const m = String(s || "").trim().match(/^(\d[\d.,]*)\s*(?:đ|₫|vnđ|vnd)?$/i); return m ? +m[1].replace(/\D/g, "") : 0; };
-  const tong = () => gio.reduce((a, m) => a + m.gia * m.n, 0), dem = () => gio.reduce((a, m) => a + m.n, 0);
+  const tong = () => gio.reduce((a, m) => a + (m.het ? 0 : m.gia * m.n), 0), dem = () => gio.reduce((a, m) => a + m.n, 0);
   const tenMon = (m) => N.dich(m.ten) + (m.loai ? " - " + m.loai.split(", ").map(T).join(", ") : "");
 
   const kieu = document.createElement("style");
@@ -25,6 +25,7 @@
     #products .gia-lh .catalog-price+.catalog-contact{flex:0 1 auto}#products .gia-lh .catalog-contact:hover{background:#2a2a2f}
     #products .gia-lh .catalog-contact svg{width:17px;height:17px;stroke:currentColor}
     .ti-them svg,.ti-nut-gio svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .ti-hang[hidden],.ti-het[hidden]{display:none!important}.ti-het{display:grid;place-items:center;width:100%;min-height:36px;margin:6px 0 0;border:1px dashed #6a6a72;border-radius:5px;box-sizing:border-box;color:#c9c9cf;font-size:.92rem;font-weight:600}.product-detail-actions .ti-het{width:min(340px,100%);min-height:46px;margin:0;border-radius:8px}
     .ti-hang{display:flex;gap:6px;width:100%;margin:6px 0 0;container-type:inline-size}
     .ti-sl{flex:none;display:flex;align-items:center;height:36px;box-sizing:border-box;border:1px solid #55555a;border-radius:5px;background:#111113}
     .ti-sl button{width:27px;height:34px;padding:0;border:0;background:none;color:#f6f4ef;font:600 18px/1 system-ui,sans-serif;cursor:pointer}.ti-sl button:hover{color:#ff6b7c}
@@ -100,16 +101,33 @@
   const gan = () => luoi?.querySelectorAll(".product-card").forEach((t) => {
     let h = t.querySelector(".ti-hang");
     if (!h) t.append(h = taoHang());
-    const ten = tenThe(t);
+    const ten = tenThe(t), het = t.hasAttribute("data-het");
+    h.hidden = het;
+    let nhanHet = t.querySelector(".ti-het");
+    if (het && !nhanHet) { nhanHet = document.createElement("p"); nhanHet.className = "ti-het"; nhanHet.dataset.khongDich = ""; h.after(nhanHet); }
+    if (nhanHet) { nhanHet.hidden = !het; nhanHet.textContent = T("Hết hàng"); }
     veHang(h, gio.reduce((a, m) => a + (m.ten === ten ? m.n : 0), 0));
   });
   const oChiTiet = document.querySelector(".product-detail-actions");
   let hangChiTiet = null;
   if (oChiTiet) { hangChiTiet = taoHang(); oChiTiet.querySelector(".product-detail-call")?.after(hangChiTiet); }
+  /* Khung chi tiết: món hết hàng thì thay nút thêm bằng nhãn */
+  const oTen = document.querySelector("[data-product-modal-name]"), hetChiTiet = document.createElement("p");
+  hetChiTiet.className = "ti-het";
+  hetChiTiet.dataset.khongDich = "";
+  const veHet = () => {
+    if (!hangChiTiet || !oTen || !luoi) return;
+    const ten = N.chuGoc(oTen).trim(), het = !!ten && [...luoi.querySelectorAll(".product-card[data-het]")].some((t) => tenThe(t) === ten);
+    hangChiTiet.hidden = het;
+    hetChiTiet.hidden = !het;
+    hetChiTiet.textContent = T("Hết hàng");
+  };
+  if (hangChiTiet && oTen) { hangChiTiet.after(hetChiTiet); new MutationObserver(veHet).observe(oTen, { childList: true, characterData: true, subtree: true }); }
 
   const ve = () => {
     gan();
     if (hangChiTiet) veHang(hangChiTiet, 0);
+    veHet();
     veTrang();
     nutDau.setAttribute("aria-label", `${T("Giỏ hàng")} (${dem()})`);
     nutDau.querySelector("span").textContent = T("Giỏ hàng");
@@ -169,7 +187,7 @@
   /* Khách nước ngoài: kèm tên tiếng Việt và tổng tiền VND để shop đọc được */
   const don = () => {
     const vnd = (v) => v.toLocaleString("vi-VN") + "đ", ngoai = N.ngu !== "vi";
-    const dong = gio.map((m, i) => {
+    const dong = gio.filter((m) => !m.het).map((m, i) => {
       const goc = m.ten + (m.loai ? " - " + m.loai : ""), t = tenMon(m);
       return `${i + 1}. ${t}${ngoai && t !== goc ? ` (${goc})` : ""} x ${m.n}${m.gia ? " = " + N.gia(m.gia * m.n) : ""}`;
     });
@@ -197,7 +215,7 @@
       oTrang.innerHTML = `<div class="trong"><h1>${esc(T("Giỏ hàng"))}</h1><p>${esc(T("Giỏ hàng đang trống. Bấm Thêm vào giỏ ở sản phẩm bạn muốn mua."))}</p><a href="${nha}">${esc(T("Xem sản phẩm"))}</a></div>`;
       return;
     }
-    const mon = gio.map((m, i) => `<li><img alt="" src="${esc(m.anh)}"><div><b>${esc(tenMon(m))}</b>${m.gia ? `<small>${esc(N.gia(m.gia))}</small>` : ""}<button type="button" class="bo" data-bo="${i}">${esc(T("Xóa"))}</button></div><span class="ti-sl"><button type="button" data-i="${i}" data-c="-1" aria-label="${esc(T("Bớt một"))}">−</button><input inputmode="numeric" maxlength="3" value="${m.n}" data-i="${i}" aria-label="${esc(T("Số lượng"))}"><button type="button" data-i="${i}" data-c="1" aria-label="${esc(T("Thêm một"))}">+</button></span><em>${esc(m.gia ? N.gia(m.gia * m.n) : T("Giá liên hệ"))}</em></li>`).join("");
+    const mon = gio.map((m, i) => `<li><img alt="" src="${esc(m.anh)}"><div><b>${esc(tenMon(m))}</b>${m.gia ? `<small>${esc(N.gia(m.gia))}</small>` : ""}<button type="button" class="bo" data-bo="${i}">${esc(T("Xóa"))}</button></div><span class="ti-sl"><button type="button" data-i="${i}" data-c="-1" aria-label="${esc(T("Bớt một"))}">−</button><input inputmode="numeric" maxlength="3" value="${m.n}" data-i="${i}" aria-label="${esc(T("Số lượng"))}"><button type="button" data-i="${i}" data-c="1" aria-label="${esc(T("Thêm một"))}">+</button></span><em>${esc(m.het ? T("Hết hàng") : m.gia ? N.gia(m.gia * m.n) : T("Giá liên hệ"))}</em></li>`).join("");
     const o = (ten, nhan, them) => `<label>${esc(T(nhan))}${them}</label>`.replace("NAME", ten);
     if (!oTrang.querySelector("form")) oTrang.innerHTML = `<div class="dau"></div><div class="cot"><ul></ul><form></form></div>`;
     oTrang.querySelector(".dau").innerHTML = `<h1>${esc(T("Giỏ hàng"))} (${dem()})</h1><a href="${nha}">${esc(T("Tiếp tục mua hàng"))}</a>`;
@@ -218,9 +236,20 @@
       oLienHe();
     }
     f.querySelector(".tong").innerHTML = `<span>${esc(T("Tổng tiền"))}</span><strong>${esc(tong() ? N.gia(tong()) : T("Giá liên hệ"))}</strong>`;
-    f.querySelector(".phu").textContent = tong() && (nn || gio.some((m) => !m.gia)) ? "(" + T(nn ? "chưa gồm món chưa có giá và phí giao hàng" : "chưa gồm món chưa có giá") + ")" : "";
+    f.querySelector(".dat").disabled = gio.every((m) => m.het);
+    f.querySelector(".phu").textContent = tong() && (nn || gio.some((m) => !m.gia && !m.het)) ? "(" + T(nn ? "chưa gồm món chưa có giá và phí giao hàng" : "chưa gồm món chưa có giá") + ")" : "";
   };
   if (oTrang) {
+    /* Lấy giá và tình trạng hàng mới nhất cho các món đã chọn */
+    fetch("/api/catalog.php", { cache: "no-store" }).then((r) => r.json()).then((d) => {
+      gio.forEach((m) => {
+        const p = (d.products || []).find((x) => String(x.name || "").trim() === m.ten);
+        if (!p) return;
+        m.het = !!p.soldOut;
+        if (!m.loai) m.gia = +String(p.price || "").replace(/\D/g, "") || 0;
+      });
+      luu();
+    }).catch(() => {});
     oTrang.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;

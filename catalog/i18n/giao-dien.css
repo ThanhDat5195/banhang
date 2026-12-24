@@ -78,6 +78,7 @@ h1,h2,h3,.site-header .nav,.site-header .nav a,.product-tabs a,.service-item spa
 .trang-gio .moi button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;border:1px solid #55555d;border-radius:9px;background:#1d1d21;color:#fff;font:500 .95rem/1 var(--chu-thuong);cursor:pointer}.trang-gio .moi button:hover{border-color:#fff}.trang-gio .moi svg{width:19px;height:19px;fill:#fff}
 .trang-gio .tong{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:16px 0 0;padding-top:16px;border-top:1px solid var(--vien);font-size:1.15rem;font-weight:600}.trang-gio .tong strong{color:var(--gia);font-size:1.5rem}
 .trang-gio .dat,.trang-gio .trong a{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:16px;border:0;border-radius:10px;background:var(--do);color:#fff;font:700 1.1rem/1.2 var(--chu-dep);text-decoration:none;cursor:pointer}.trang-gio .dat:hover,.trang-gio .trong a:hover{background:var(--do-sang)}
+.trang-gio .dat:disabled{background:#3a3a40;color:#a9a9af;cursor:not-allowed}
 .trang-gio form>.dat+small{margin-top:10px;text-align:center}
 .trang-gio .trong{max-width:420px;margin:50px auto;text-align:center;color:#d6d6db;font-size:1.05rem}
 .trang-gio :focus-visible{outline:2px solid #fff;outline-offset:2px}
