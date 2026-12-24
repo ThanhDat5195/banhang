@@ -414,6 +414,14 @@ body.nv nav [data-v=ncc],body.nv #gopKhBtn,body.nv #vtNnBtn,body.nv #bankCard,bo
 #wbVe{margin-top:8px}#wbVe svg{display:block;width:100%}#wbVe .c{fill:#3b82f6}#wbVe g.on .c{fill:#1d4ed8}html.dark #wbVe g.on .c{fill:#93c5fd}#wbVe text{fill:var(--mute);font-size:11px}#wbVe line{stroke:var(--line)}#wbTip{font-size:13px;color:var(--mute);margin-top:4px;min-height:18px}
 @media(max-width:700px){.wbG{grid-template-columns:minmax(0,1fr)}.wbLn{margin-left:0;width:100%}.wbLn .btn{flex:1;text-align:center}}
 body.nv nav [data-v=web],body.nv #tiGroup [data-v=web]{display:none!important}
+/* Mục Sản phẩm web: thêm, sửa, ẩn sản phẩm trên tibilliards.com. Nhân viên chỉ thấy khi chủ bật quyền */
+body.nv:not(.wsp) #tiGroup [data-v=wsp],body.nv #wspQ{display:none!important}
+.wspHd{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.wspHd h3{margin:0}.wspHd div{margin-left:auto;display:flex;gap:8px}.wspHd .btn{width:auto;padding:8px 13px;font-size:14px;text-decoration:none}
+.wspR{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.wspG+.wspR{border-top:0}
+.wspR img,.wspA{width:54px;height:54px;border-radius:10px;object-fit:cover;background:rgba(148,163,184,.2);flex:none}.wspR .t{flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere}.wspR .btn{width:auto;flex:none;padding:7px 11px;font-size:13.5px}
+.wspR.an img,.wspR.an .t b{opacity:.5}.wspG{font-weight:700;margin:14px 0 4px;color:var(--pri)}.wspG:first-child{margin-top:0}html.dark .wspG{color:#93c5fd}.nvrow [data-nvweb]{width:auto;font-weight:600;box-shadow:none}
+.wspF label{display:block;margin:12px 0 4px}.wspF .wspA{width:96px;height:96px}
+@media(max-width:700px){.wspHd div{margin-left:0;width:100%}.wspHd .btn{flex:1;text-align:center}.wspR{flex-wrap:wrap;gap:8px 12px}.wspR .t{flex:1 1 calc(100% - 70px)}.wspR .btn{flex:1;min-height:40px}}
 </style>
 <style id="gdCss">
 html.dark{color-scheme:dark;--bg:#0f141b;--card:#171e29;--ink:#e7eaf0;--mute:#9aa4b3;--line:#2a3342;--pri-soft:#1c2a45;--sh:0 1px 2px rgba(0,0,0,.4)}
@@ -564,6 +572,12 @@ gdApDung();if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").a
     <div class="card"><div class="wbHd"><h3>🌐 tibilliards.com</h3><span id="wbNow" class="wbNow"></span><div class="wbLn"><a class="btn g" href="https://tibilliards.com/" target="_blank" rel="noopener">Mở website</a><a class="btn g" href="https://analytics.google.com/analytics/web/#/p541645216/reports/intelligenthome" target="_blank" rel="noopener">Google Analytics</a></div></div><div class="chips" id="wbKy"></div></div>
     <div id="wbMsg"></div><div id="wbNd"></div>
   </section>
+  <section id="v-wsp" class="hidden">
+    <div class="card"><div class="wspHd"><h3>🛍 Sản phẩm trên web</h3><div><a class="btn g" href="https://tibilliards.com/#services" target="_blank" rel="noopener">Xem web</a><button class="btn p" id="wspThem">＋ Thêm</button></div></div>
+    <input id="wspTim" type="search" placeholder="🔍 Tìm sản phẩm trên web" aria-label="Tìm sản phẩm trên web" autocomplete="off" style="margin-top:12px"><div class="mute" id="wspSo" style="font-size:13px;margin-top:8px"></div>
+    <div id="wspQ" class="mute" style="font-size:13px;margin-top:6px">Muốn nhân viên cùng làm: <button class="btn g" id="wspNv" style="width:auto;padding:4px 10px;font-size:13px">Mở danh sách nhân viên</button> rồi bấm “Sửa web”.</div></div>
+    <div id="wspMsg"></div><div class="card" id="wspDs"></div>
+  </section>
   <section id="v-ncc" class="hidden">
     <div class="card" id="nccTop"><div class="kh2 nccHd" style="display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap"><h3 style="margin:0">🤝 Nhà cung cấp</h3><select id="nccSel" class="nccSel hidden"></select><div id="nccInfo" class="hidden"></div><div class="nccBt"><button class="btn g hidden" id="nccEdit" title="Xem / sửa SĐT, địa chỉ">ℹ Thông tin</button><button class="btn g" id="nccAdd" title="Thêm nhà cung cấp">＋ Thêm</button></div></div><div class="chips" id="nccChips"></div></div>
     <div class="card" id="nccSo"></div>
@@ -649,6 +663,7 @@ gdApDung();if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").a
   <button data-v="qr"><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 19h2M19 14v2"/></svg></b>Chia sẻ QR</button>
   <button data-v="catalog"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.3 5.2 8 4.5 4 4.5v13.5c4 0 6.3.7 8 2 1.7-1.3 4-2 8-2V4.5c-4 0-6.3.7-8 2zM12 6.5v13.5"/></svg></b>Chia sẻ catalog</button>
   <button data-v="web"><b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5z"/></svg></b>Website</button>
+  <button data-v="wsp"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12.5H4z"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5M12 13v4.5M9.8 15.2h4.4"/></svg></b>Sản phẩm web</button>
   </div>
 </nav>
 
@@ -829,7 +844,7 @@ async function api(action,data,id){
   catch(e){ throw NetErr("Không có mạng") }
   var j; try{ j=await res.json() }catch(e){ throw NetErr("Máy chủ Google không trả lời đúng ("+res.status+")") }
   if(!j.ok) throw new Error(j.error||"Lỗi không rõ");
-  if(!{load:1,ver:1,docTin:1,guiTin:1,lichSu:1,inxa:1,dangKyBao:1,web:1}[action]){try{rtPing(action,data,id)}catch(e){}}
+  if(!{load:1,ver:1,docTin:1,guiTin:1,lichSu:1,inxa:1,dangKyBao:1,web:1,webSp:1}[action]){try{rtPing(action,data,id)}catch(e){}}
   return j.data;
 }
 async function loadRaw(){ var r=await api("load"); r.user={ten:cfg().seller||"",email:""}; return r }
@@ -1463,6 +1478,49 @@ function printOrder(o){var old=document.getElementById("inXem");if(old)old.remov
     try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}
   };
 }
+/* ---------- Sản phẩm trên web: khối SẢN PHẨM của tibilliards.com. App > máy chủ Google > api/app-sanpham.php trên hosting ---------- */
+var WSP={sp:null,nhom:[],quyen:[],luc:0,dang:0},WSP_WEB="https://tibilliards.com/";
+function wspCo(t){return WSP.quyen.indexOf(String(t||"").trim().toLowerCase())>=0}
+function wspNhan(r){WSP.sp=r.sp;WSP.nhom=r.nhom;WSP.luc=Date.now();try{localStorage.setItem("wsp_ds",JSON.stringify({sp:r.sp,nhom:r.nhom}))}catch(e){}if(S.view==="wsp")wspVe()}
+function wspAnh(a,nho){a=String(a||"");var m=nho&&a.match(/^assets\/([\w-]+\.(?:jpe?g|png|webp|gif))$/i);return m?WSP_WEB+"api/app-sanpham.php?nho="+m[1]:/^https:\/\//.test(a)?a:WSP_WEB+a.replace(/^\/+/,"")}
+function renderWsp(){if(!WSP.sp)try{var c=JSON.parse(localStorage.getItem("wsp_ds"));if(c&&c.sp){WSP.sp=c.sp;WSP.nhom=c.nhom||[]}}catch(e){}
+  wspVe();if(Date.now()-WSP.luc>60000)wspTai()}
+async function wspTai(){if(WSP.dang)return;WSP.dang=1;var m=$("wspMsg");if(!WSP.sp)m.innerHTML='<div class="msg info">Đang lấy sản phẩm từ website…</div>';
+  try{wspNhan(await srv("webSp",{op:"ds"}));m.innerHTML=""}
+  catch(e){m.innerHTML='<div class="msg err">Chưa lấy được danh sách mới: '+esc(e&&e.message||e)+' <button class="btn g" id="wspLai" style="width:auto;margin-left:6px">Thử lại</button></div>';$("wspLai").onclick=wspTai}
+  finally{WSP.dang=0}}
+function wspVe(){var L=WSP.sp;$("wspThem").disabled=!L;$("wspDs").classList.toggle("hidden",!L);if(!L){$("wspSo").textContent="";return}
+  var q=boDau($("wspTim").value).trim().split(/\s+/),an=L.filter(function(p){return p.an}).length,ten={};WSP.nhom.forEach(function(n){ten[n[0]]=n[1]});
+  $("wspSo").textContent="Đang hiện "+(L.length-an)+" sản phẩm trên web"+(an?", đang ẩn "+an:"")+".";
+  var loc=L.filter(function(p){var t=boDau(p.ten+" "+(ten[p.nhom]||""));return q.every(function(w){return t.indexOf(w)>=0})});
+  var ve=WSP.nhom.concat([[0,"Chưa có nhóm (không hiện trên web)"]]).map(function(n){var o=loc.filter(function(p){return n[0]?p.nhom===n[0]:!ten[p.nhom]});
+    return o.length?'<div class="wspG">'+esc(n[1])+'</div>'+o.map(function(p){return '<div class="wspR'+(p.an?' an':'')+'"><img loading="lazy" alt="" src="'+esc(wspAnh(p.anh,1))+'"><div class="t"><b>'+esc(p.ten)+'</b>'+(p.an?' <span class="pill off">Đang ẩn</span>':'')+'</div><button class="btn g" data-wsua="'+esc(p.id)+'">Sửa</button><button class="btn g" data-wan="'+esc(p.id)+'">'+(p.an?'Hiện lại':'Ẩn')+'</button></div>'}).join(""):""}).join("");
+  $("wspDs").innerHTML=ve||'<div class="mute">Không tìm thấy sản phẩm nào.</div>'}
+async function wspAn(id,b){var p=WSP.sp.filter(function(x){return x.id===id})[0];if(!p)return;var an=p.an?0:1;b.disabled=true;b.textContent="Đang lưu…";
+  try{wspNhan(await srv("webSp",{op:"an",id:id,an:an}));toast(an?"✓ Đã ẩn khỏi web: "+p.ten:"✓ Đã hiện lại trên web: "+p.ten,3500)}
+  catch(e){toast("⚠ Chưa lưu được: "+(e&&e.message||e),7000);wspVe()}}
+async function wspQuyen(t,bat,b){b.disabled=true;var m=$("nvMsg");
+  try{var r=await srv("webSp",{op:"quyen",ten:t,bat:bat?1:0});WSP.quyen=r.quyen||[];m.className="msg ok";m.textContent=bat?t+" đã được thêm, sửa, ẩn sản phẩm trên web. Trên máy của "+t+": Tiện ích › Sản phẩm web.":"Đã tắt quyền sửa web của "+t+"."}
+  catch(e){m.className="msg err";m.textContent="Lỗi: "+(e&&e.message||e)}renderNV()}
+function wspDlg(id){var moi="p-"+Date.now()/* gửi lại sau khi mất mạng không tạo món trùng */,p=id&&WSP.sp.filter(function(x){return x.id===id})[0]||null,anh="",dl=$("dlg");
+  dl.innerHTML='<h3><span>'+(p?"Sửa sản phẩm trên web":"Thêm sản phẩm lên web")+'</span></h3><div class="wspF"><div style="display:flex;gap:14px;align-items:center"><img class="wspA" id="wfAnh" alt="Ảnh sản phẩm"'+(p?' src="'+esc(wspAnh(p.anh,1))+'"':'')+'><div><button class="btn g" id="wfChon" style="width:auto">📷 '+(p?"Đổi ảnh":"Chụp hoặc chọn ảnh")+'</button><div class="mute" style="font-size:13px;margin-top:6px">Ảnh vuông là đẹp nhất.</div></div></div><input type="file" id="wfTep" accept="image/*" hidden>'+
+    '<label for="wfTen">Tên sản phẩm</label><input id="wfTen" maxlength="200" autocomplete="off" value="'+esc(p?p.ten:"")+'">'+
+    '<label for="wfNhom">Nhóm</label><select id="wfNhom"><option value="">Chọn nhóm</option>'+WSP.nhom.map(function(n){return '<option value="'+n[0]+'"'+(p&&p.nhom===n[0]?' selected':'')+'>'+esc(n[1])+'</option>'}).join("")+'</select>'+
+    '<label for="wfMo">Mô tả (không bắt buộc)</label><textarea id="wfMo" rows="4" maxlength="5000" placeholder="Hiện khi khách bấm vào sản phẩm">'+esc(p?p.mota:"")+'</textarea></div>'+
+    '<div id="wfMsg" style="margin-top:12px" role="status"></div><div class="acts"><button class="btn p" id="wfLuu">'+(p?"Lưu":"Đưa lên web")+'</button><button class="btn g" id="wfDong">Đóng</button></div>';
+  $("dlgWrap").classList.remove("hidden");dl.scrollTop=0;
+  function bao(t,k){var m=$("wfMsg");if(m){m.className="msg "+k;m.textContent=t}}
+  $("wfDong").onclick=closeDlg;$("wfChon").onclick=function(){$("wfTep").click()};
+  $("wfTep").onchange=function(){var f=this.files[0];if(!f)return;this.value="";var u=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){var d=anhVe(im,1200,900000);URL.revokeObjectURL(u);if(!d){bao("Ảnh này không xử lý được, chọn ảnh khác.","err");return}anh=d;if($("wfAnh"))$("wfAnh").src=d};
+    im.onerror=function(){URL.revokeObjectURL(u);bao("Không đọc được ảnh này. Thử ảnh JPG hoặc PNG.","err")};im.src=u};
+  $("wfLuu").onclick=async function(){var b=this,d={op:"luu",ten:$("wfTen").value.trim(),nhom:+$("wfNhom").value,mota:$("wfMo").value.trim()};
+    if(!p&&!anh){bao("Chưa có ảnh sản phẩm.","err");return}if(!d.ten){bao("Chưa nhập tên sản phẩm.","err");return}if(!d.nhom){bao("Chưa chọn nhóm.","err");return}
+    d.id=p?p.id:moi;if(anh)d.anh=anh;b.disabled=true;bao("Đang đưa lên web…","info");
+    try{wspNhan(await srv("webSp",d));if(b.isConnected)closeDlg();toast(p&&p.an?"✓ Đã lưu. Sản phẩm vẫn đang ẩn trên web":"✓ Đã lên web: "+d.ten,3500)}
+    catch(e){if(b.isConnected){b.disabled=false;bao("Chưa lưu được: "+(e&&e.message||e),"err")}else toast("⚠ Chưa lưu được "+d.ten+": "+(e&&e.message||e),7000)}}}
+$("wspThem").onclick=function(){wspDlg()};$("wspNv").onclick=function(){show("nv")};$("wspTim").addEventListener("input",hoan(wspVe,150));
+$("wspDs").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.wsua)wspDlg(b.dataset.wsua);else if(b.dataset.wan)wspAn(b.dataset.wan,b)};
 async function shareOrder(o,btn){
   var t=receiptText(o);
   if(navigator.share){try{await navigator.share({title:"Phiếu bán hàng",text:t});return}catch(e){if(e&&e.name==="AbortError")return}}
@@ -2089,9 +2147,9 @@ async function nSave(){
 /* ---------- views & loading ---------- */
 function soStMove(v){var st=$("status"),top=$("soTop");if(!st||!top)return;if(v==="so"){if(st.parentNode!==top)top.insertBefore(st,top.firstChild)}else if(st.parentNode===top){var m=document.querySelector("main");m.insertBefore(st,m.firstChild)}}
 var HN={pop:false,skip:0,dlgPop:false};
-function show(v){if(S.view==="cai"&&v!=="cai"){ACC={};var vc0=$("v-cai");if(vc0)[].forEach.call(vc0.querySelectorAll(".card.acc.open"),function(c){if(/Google Sheet/.test(c.textContent.slice(0,60))&&typeof cfg==="function"&&!cfg().key)return;c.classList.remove("open");var tt=c.querySelector(":scope>.accH>.accT");if(tt)try{tt.innerHTML=caiTom(c)}catch(e){}})}if(!HN.pop&&S.view!==v){try{history.pushState({v:v},"")}catch(e){}}S.view=v;if(v==="cai")setTimeout(verBox,0);document.body.classList.toggle("v-chat",v==="chat");var nc=document.getElementById("navCai");if(nc)nc.classList.toggle("on",v==="cai");soStMove(v);if(v!=="dskh"&&S.gkOn&&typeof gkBar==="function"){S.gkOn=false;S.gkSel={};gkBar()}if(v!=="kho"&&S.spOn){S.spOn=false;S.spDupOn=false;S.spSel={};spBar()}var ym=document.querySelector(".ymrow");if(ym)ym.classList.toggle("hidden",v!=="so");["so","nhap","tim","bc","nk","th","kho","kh","chat","nv","dskh","vd","ncc","web","cai"].forEach(function(k){$("v-"+k).classList.toggle("hidden",k!==v)});
+function show(v){if(S.view==="cai"&&v!=="cai"){ACC={};var vc0=$("v-cai");if(vc0)[].forEach.call(vc0.querySelectorAll(".card.acc.open"),function(c){if(/Google Sheet/.test(c.textContent.slice(0,60))&&typeof cfg==="function"&&!cfg().key)return;c.classList.remove("open");var tt=c.querySelector(":scope>.accH>.accT");if(tt)try{tt.innerHTML=caiTom(c)}catch(e){}})}if(!HN.pop&&S.view!==v){try{history.pushState({v:v},"")}catch(e){}}S.view=v;if(v==="cai")setTimeout(verBox,0);document.body.classList.toggle("v-chat",v==="chat");var nc=document.getElementById("navCai");if(nc)nc.classList.toggle("on",v==="cai");soStMove(v);if(v!=="dskh"&&S.gkOn&&typeof gkBar==="function"){S.gkOn=false;S.gkSel={};gkBar()}if(v!=="kho"&&S.spOn){S.spOn=false;S.spDupOn=false;S.spSel={};spBar()}var ym=document.querySelector(".ymrow");if(ym)ym.classList.toggle("hidden",v!=="so");["so","nhap","tim","bc","nk","th","kho","kh","chat","nv","dskh","vd","ncc","web","wsp","cai"].forEach(function(k){$("v-"+k).classList.toggle("hidden",k!==v)});
   Array.prototype.forEach.call(document.querySelectorAll("nav button,.navPop button"),function(b){b.classList.toggle("on",b.getAttribute("data-v")===(v==="kh"?S.back:v))});var tb=$("tiBtn");if(tb)tb.classList.toggle("on",!!document.querySelector("#tiGroup button.on"));var kb=$("khBtn");if(kb)kb.classList.toggle("on",!!document.querySelector("#khGroup button.on"));var ab=document.querySelector("nav button.on");if(ab&&ab.scrollIntoView)try{ab.scrollIntoView({inline:"nearest",block:"nearest"})}catch(e){}render()}
-function render(){ if(!DB.months.length) return; ({so:renderSo,tim:renderTim,bc:renderBC,web:renderWeb,kho:renderKho,nk:renderNK,th:renderTH,kh:renderKh,nhap:function(){},chat:renderChat,nv:renderNV,dskh:renderDsKh,vd:renderVD,ncc:renderNcc,cai:function(){}})[S.view]() }
+function render(){ if(!DB.months.length) return; ({so:renderSo,tim:renderTim,bc:renderBC,web:renderWeb,wsp:renderWsp,kho:renderKho,nk:renderNK,th:renderTH,kh:renderKh,nhap:function(){},chat:renderChat,nv:renderNV,dskh:renderDsKh,vd:renderVD,ncc:renderNcc,cai:function(){}})[S.view]() }
 /* Tải lại ngầm mà không làm mất ô đang gõ: nhớ ô, giá trị, vị trí con trỏ rồi trả lại sau khi vẽ lại */
 function giuFocus(){var ae=document.activeElement;if(!ae||!/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return null;
   var sel=null;if(ae.id)sel="#"+CSS.escape(ae.id);else{var a=[].filter.call(ae.attributes,function(x){return /^data-/.test(x.name)});if(!a.length)return null;sel=ae.tagName.toLowerCase()+a.map(function(x){return "["+x.name+'="'+CSS.escape(x.value)+'"]'}).join("")}
@@ -2139,10 +2197,10 @@ function mergeChat(list){var have={};CHAT.forEach(function(m){have[m.id||m.t+m.f
 function notifyNew(fresh){if(!fresh.length||!CHAT_MAXT)return;var m=fresh[fresh.length-1];baoChuong();if(document.hidden){baoHe(m);return}if(S.view==="chat")return;toast("💬 "+m.from+": "+(m.text||m.ref).slice(0,70))}
 function applyRole(raw){
   ME=raw.me||{role:"chu",ten:""};BANK=raw.bank||null;BANKDS=raw.bankDs||[];SL=raw.saoLuu||null;TNCC=raw.tncc||[];NCCI=raw.nccInfo||[];VD=raw.vandon||[];VCT=raw.vcTay||[];VTP=raw.vtp||null;
-  document.body.classList.toggle("nv",isNV());
+  document.body.classList.toggle("nv",isNV());document.body.classList.toggle("wsp",!isNV()||!!ME.webSp);WSP.quyen=raw.wspQuyen||[];
   NV=raw.nhanVien||[];NN={};(raw.nguoiNhap||[]).forEach(function(r){NN[r[0]]=r[1]});
   if(ME.ten&&!isNV())$("who").textContent="Chào "+ME.ten;
-  if(isNV()){$("who").textContent="Chào "+ME.ten+" · nhân viên";CHAT_ROOM=ME.ten;if(S.view==="bc"||S.view==="nk"||S.view==="th"||S.view==="nv"||S.view==="web")show("so")}
+  if(isNV()){$("who").textContent="Chào "+ME.ten+" · nhân viên";CHAT_ROOM=ME.ten;if(S.view==="bc"||S.view==="nk"||S.view==="th"||S.view==="nv"||S.view==="web"||(S.view==="wsp"&&!ME.webSp))show("so")}
   var list=(raw.chat||[]).map(rowToMsg),ids={};list.forEach(function(m){ids[m.id]=1});
   var fresh=[],old={};CHAT.forEach(function(m){old[m.id||m.t+m.from+m.text]=1});
   list.forEach(function(m){if(!old[m.id||m.t+m.from+m.text]&&m.from!==myName())fresh.push(m)});
@@ -2371,7 +2429,7 @@ function renderNV(){
   var list=NV.slice().sort(function(a,b){return (a[1]==="Chủ"?0:1)-(b[1]==="Chủ"?0:1)});
   $("nvList").innerHTML=list.length?list.map(function(r){var on=r[3];
     return '<div class="nvrow"><span class="nm">'+esc(r[0])+(r[1]==="Chủ"?' <span class="pill own">Chủ</span>':'')+(r[0]===ME.ten?' <span class="mute" style="font-weight:400;font-size:12px">(bạn)</span>':'')+'</span><code>'+esc(r[2])+'</code><span class="pill '+(on?'on':'off')+'">'+(on?'Đang dùng':'Đã khoá')+'</span>'+
-      '<button class="btn g" data-nvcopy="'+esc(r[2])+'">Chép mã</button><button class="btn '+(on?'d':'g')+'" data-nvlock="'+esc(r[0])+'" data-on="'+(on?1:0)+'">'+(on?'Khoá':'Mở khoá')+'</button><button class="btn g" data-nvnew="'+esc(r[0])+'">Đổi mã</button></div>'}).join("")
+      '<button class="btn g" data-nvcopy="'+esc(r[2])+'">Chép mã</button><button class="btn '+(on?'d':'g')+'" data-nvlock="'+esc(r[0])+'" data-on="'+(on?1:0)+'">'+(on?'Khoá':'Mở khoá')+'</button><button class="btn g" data-nvnew="'+esc(r[0])+'">Đổi mã</button>'+(r[1]==="Chủ"?'':'<button class="btn '+(wspCo(r[0])?'p':'g')+'" data-nvweb="'+esc(r[0])+'" aria-pressed="'+wspCo(r[0])+'" title="Cho phép thêm, sửa, ẩn sản phẩm trên tibilliards.com">'+(wspCo(r[0])?'✓ Sửa web: Bật':'Sửa web: Tắt')+'</button>')+'</div>'}).join("")
     :'<div class="mute" style="padding:10px 0">Chưa có ai. Thêm tên anh/chị với vai trò "Chủ" để mỗi người có mã riêng.</div>';
 }
 async function nvDo(data,okText){var m=$("nvMsg");m.className="msg info";m.textContent="Đang lưu…";
@@ -2385,7 +2443,7 @@ async function nvDo(data,okText){var m=$("nvMsg");m.className="msg info";m.textC
     '<div id="chatList" class="chat-list"></div><div id="chatRef" class="chat-ref hidden"></div>'+
     '<div class="chat-in"><textarea id="chatText" rows="1" placeholder="Nhắn tin…"></textarea><button class="btn p" id="chatSend">Gửi</button></div></div></section>'+
     '<section id="v-nv" class="hidden"><div class="card"><div class="kh2"><h3>Người dùng & nhân viên</h3><button class="btn g" id="nvBack">‹ Quay lại</button></div>'+
-    '<div class="mute" style="font-size:13px">Mỗi người có một mã đăng nhập riêng. Chọn vai trò “Chủ” cho anh/chị (xem và làm được hết, app chào đúng tên), “Nhân viên” cho người làm. Người dùng mở app, bấm ⚙ và dán mã vào ô “Mã truy cập”. Nhân viên chỉ nhập đơn, xem đơn của mình, xem tồn kho và nhắn tin với chủ. Không thấy báo cáo, công nợ, không sửa hay xoá đơn. Khi nghỉ việc, bấm “Khoá”.</div>'+
+    '<div class="mute" style="font-size:13px">Mỗi người có một mã đăng nhập riêng. Chọn vai trò “Chủ” cho anh/chị (xem và làm được hết, app chào đúng tên), “Nhân viên” cho người làm. Người dùng mở app, bấm ⚙ và dán mã vào ô “Mã truy cập”. Nhân viên chỉ nhập đơn, xem đơn của mình, xem tồn kho và nhắn tin với chủ. Không thấy báo cáo, công nợ, không sửa hay xoá đơn. Khi nghỉ việc, bấm “Khoá”. Bật “Sửa web” cho người được thêm, sửa, ẩn sản phẩm trên website.</div>'+
     '<div class="khrow" style="margin-top:12px"><input id="nvName" placeholder="Tên (vd: Đạt, Yến, Lan)" autocomplete="off"><select id="nvRole" style="width:auto"><option value="Nhân viên">Nhân viên</option><option value="Chủ">Chủ</option></select><button class="btn p" id="nvAdd" style="width:auto">+ Thêm</button></div><div id="nvMsg" style="margin-top:10px"></div><div id="nvList"></div></div></section>');
   var cai0=$("v-cai");if(cai0)cai0.insertAdjacentHTML("beforeend",'<div class="card" id="gdCard"><b>🎨 Giao diện</b><div class="mute" style="font-size:13px;margin-top:4px">Chọn riêng cho máy này.</div><div class="gdRow"><button class="btn p" id="gdKinhToi" style="width:auto">✨ Mẫu nhanh: Kính tối</button></div><div class="gdRow"><label>Chế độ</label><div class="gdSeg" data-gd="che"><button data-v="sang">☀️ Sáng</button><button data-v="toi">🌙 Tối</button><button data-v="may">📱 Theo máy</button></div></div><div class="gdRow"><label>Phong cách</label><div class="gdSeg" data-gd="kieu"><button data-v="thuong">▭ Thường</button><button data-v="kinh">💧 Kính mờ (Liquid Glass)</button></div></div><div class="gdRow"><label>Màu chủ đạo</label><div class="gdMau" data-gd="mau">'+Object.keys(GD_MAU).map(function(k){return '<button data-v="'+k+'" title="'+k+'" style="background:'+GD_MAU[k][0]+'"></button>'}).join("")+'</div></div><div class="gdRow"><label>Cỡ chữ</label><div class="gdSeg" data-gd="co"><button data-v="s">Nhỏ</button><button data-v="m">Vừa</button><button data-v="l">Lớn</button><button data-v="xl">Rất lớn</button></div></div><div class="gdRow"><button class="btn g" id="gdReset" style="width:auto">↺ Về mặc định</button></div></div>');
   function gdVe(){var g=gdLay(),d={che:"sang",mau:"blue",co:"m",kieu:"thuong"};[].forEach.call(document.querySelectorAll("#gdCard [data-gd]"),function(w){var k=w.getAttribute("data-gd"),v=g[k]||d[k];[].forEach.call(w.querySelectorAll("button"),function(b){b.classList.toggle("on",b.getAttribute("data-v")===v)})})}
@@ -2398,6 +2456,7 @@ async function nvDo(data,okText){var m=$("nvMsg");m.className="msg info";m.textC
   $("nvList").onclick=function(e){var x=e.target.closest("button");if(!x)return;
     if(x.dataset.nvcopy){var c=x.dataset.nvcopy;(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(function(){toast("Đã chép mã "+c)},function(){toast("Mã: "+c)});return}
     if(x.dataset.nvlock){var on=x.dataset.on==="1";nvDo({op:"khoa",ten:x.dataset.nvlock,khoa:on},on?"Đã khoá "+x.dataset.nvlock+". Mã cũ không dùng được nữa.":"Đã mở khoá "+x.dataset.nvlock+".");return}
+    if(x.dataset.nvweb){wspQuyen(x.dataset.nvweb,!wspCo(x.dataset.nvweb),x);return}
     if(x.dataset.nvnew){if(!x.classList.contains("sure")){x.classList.add("sure");x.textContent="Bấm lần nữa";return}nvDo({op:"doiMa",ten:x.dataset.nvnew},"Đã đổi mã cho "+x.dataset.nvnew+". Mã cũ hết dùng được.")}};
   $("chatSend").onclick=sendChat;
   var ta=$("chatText");ta.addEventListener("input",function(){ta.style.height="";ta.style.height=Math.min(120,ta.scrollHeight)+"px"});
@@ -3251,7 +3310,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "244"; var APP_DATE = "24/12/2026";
+var APP_VER = "245"; var APP_DATE = "24/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
