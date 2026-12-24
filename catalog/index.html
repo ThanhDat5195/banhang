@@ -11,6 +11,8 @@
 <meta property="og:url" content="https://tibilliards.com/catalog/">
 <meta name="theme-color" content="#0b0b0c">
 <link rel="icon" href="logo.jpg">
+<!-- Khách mở link catalog cũ thì chuyển tới Danh mục sản phẩm trên web. Xem lại trang này: thêm ?nhung=1 -->
+<script>if(!/[?&]nhung=1/.test(location.search))location.replace("https://tibilliards.com/#products")</script>
 <script>if(/[?&]nhung=1/.test(location.search))document.documentElement.className="nhung"</script>
 <style>
 @font-face{font-family:B;font-weight:400;font-display:swap;src:url(f/saira-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D}
