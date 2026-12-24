@@ -278,7 +278,7 @@
     oTrang.addEventListener("submit", (e) => { e.preventDefault(); N.lienHe("", don()); });
   }
 
-  /* Danh mục: ô sáng chạy theo mục đang xem khi cuộn; điện thoại có thêm nút xổ xuống hiện đủ danh sách */
+  /* Danh mục: ô sáng chạy theo mục đang xem khi cuộn; điện thoại có thêm nút mở danh sách nhỏ bên phải, lướt để chọn */
   const mucLuc = document.querySelector("[data-categories-menu]"), thanhMuc = mucLuc?.closest(".catalog-sidebar");
   if (luoi && thanhMuc) {
     const nho = matchMedia("(max-width: 1060px)");
@@ -309,6 +309,8 @@
     const xo = (mo) => {
       if (mo) dsXo.innerHTML = [...mucLuc.querySelectorAll("a")].map((x, i) => `<button type="button" data-n="${i}"${x.classList.contains("active") ? ' aria-current="true"' : ""}>${esc(x.textContent)}</button>`).join("");
       dsXo.hidden = !mo;
+      const chon = mo && dsXo.querySelector("[aria-current]");
+      if (chon) dsXo.scrollTop = chon.offsetTop - (dsXo.clientHeight - chon.offsetHeight) / 2;
       nutXo.setAttribute("aria-expanded", mo);
     };
     nutXo.addEventListener("click", () => xo(dsXo.hidden));
