@@ -1,5 +1,5 @@
 /* Màu và phông chữ chung cho tibilliards.com.
-   Bảng màu theo logo: nền đen, chữ trắng, đỏ cho nút chính và mục đang chọn, vàng cho giá tiền, nút Thêm và bốn cam kết; nút liên hệ nổi giữ màu xanh gốc. */
+   Bảng màu theo logo: nền đen, chữ trắng, đỏ cho nút chính và mục đang chọn, vàng cho giá tiền, tiêu đề mục, nút Thêm và bốn cam kết; nút liên hệ nổi giữ màu xanh gốc. */
 @font-face{font-family:"Chakra Petch";font-weight:500;font-display:swap;src:url(../f/chakra-petch-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D}
 @font-face{font-family:"Chakra Petch";font-weight:500;font-display:swap;src:url(../f/chakra-petch-vietnamese-500-normal.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0309,U+0323,U+1EA0-1EF9,U+20AB}
 @font-face{font-family:"Chakra Petch";font-weight:600;font-display:swap;src:url(../f/chakra-petch-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D}
@@ -28,9 +28,9 @@ h1,h2,h3,.site-header .nav,.site-header .nav a,.product-tabs a,.service-item spa
 /* Bốn cam kết */
 .service-item span,.services article span{color:#f6c343!important;font-weight:600!important;letter-spacing:.03em}
 /* Sản phẩm */
-.product-tabs a{font-weight:700!important;letter-spacing:.01em}
-#products .category-title{padding-left:14px;border-left:4px solid var(--do);font-weight:700!important;color:#fff!important}
-#products .catalog-sidebar{border-color:var(--vien)!important}#products .catalog-sidebar h3{font-weight:700;color:#fff!important}
+.product-tabs a{font-weight:700!important;letter-spacing:.01em;color:#f6c343!important}
+#products .category-title{padding-left:14px;border-left:4px solid var(--do);font-weight:700!important;color:#f6c343!important}
+#products .catalog-sidebar{border-color:var(--vien)!important}#products .catalog-sidebar h3{font-weight:700;color:#f6c343!important}
 #products .catalog-menu a{font-weight:500}
 #products .catalog-menu a:hover{background:#2a2a2f;color:#fff}#products .catalog-menu a.active{background:var(--do);border-color:var(--do);color:#fff}
 #products .category-more{background:var(--o)!important;border:1px solid var(--vien)!important;color:#fff!important;box-shadow:none!important;font-weight:600}
