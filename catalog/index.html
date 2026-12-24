@@ -52,6 +52,7 @@ nav button.on{background:var(--vang);border-color:var(--vang);color:#141003}
 .thanh{position:fixed;inset:auto 0 0;z-index:9;background:var(--do);transform:translateY(110%);visibility:hidden;transition:transform .2s,visibility .2s;padding-bottom:env(safe-area-inset-bottom)}
 .thanh.hien{transform:none;visibility:visible}
 .thanh .w{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px;font-weight:600}
+.tp{display:flex;align-items:center;gap:6px;flex:none}.tp .x{margin-right:-8px;border-radius:10px}
 .b{min-height:48px;padding:0 18px;border-radius:10px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
 .b.t{background:#fff;color:#17130a}.b.v{background:var(--vang);color:#141003}.b.p{border:1px solid var(--vien)}
 dialog{border:0;padding:0;margin:auto;background:var(--o);color:var(--chu);border-radius:16px;width:min(540px,calc(100% - 24px));max-height:92dvh;overflow:auto}
@@ -73,7 +74,7 @@ html.nhung{scroll-padding-top:120px}.nhung body>header,.nhung body>footer{displa
 <div class="tim"><div class="w"><input id="q" type="search" placeholder="Tìm sản phẩm" aria-label="Tìm sản phẩm" autocomplete="off"><nav id="nhom" aria-label="Loại sản phẩm"></nav></div></div>
 <main class="w" id="ds"></main>
 <footer><div class="w"><span>Ti-Billiards, 190/1L Đường QH3, Ấp 68, Xã Đông Thạnh, TPHCM</span><span>Hotline <a href="tel:0989036939">0989 036 939</a> · <a href="https://tibilliards.com/">tibilliards.com</a></span></div></footer>
-<div class="thanh" id="thanh"><div class="w"><span id="dem" aria-live="polite"></span><button class="b t" id="mo">Xem và gửi</button></div></div>
+<div class="thanh" id="thanh"><div class="w"><span id="dem" aria-live="polite"></span><span class="tp"><button class="b t" id="mo">Xem và gửi</button><button class="x" id="bo" aria-label="Bỏ chọn tất cả và tắt thanh này" title="Bỏ chọn tất cả">✕</button></span></div></div>
 <dialog id="xem" aria-labelledby="xTen"><div class="tren"><span id="xTen"></span><button class="x" data-dong aria-label="Đóng">✕</button></div><div class="khung" id="xAnh"></div><div id="xNut"></div></dialog>
 <dialog id="gui" aria-labelledby="gT"><div class="tren"><span id="gT">Món bạn đã chọn</span><button class="x" data-dong aria-label="Đóng">✕</button></div><div class="than"><ul id="gDs"></ul>
 <a class="b v" id="gZalo" href="https://zalo.me/0989036939" target="_blank" rel="noopener">Chép danh sách và mở Zalo</a>
@@ -116,7 +117,10 @@ function ve(){const q=bo($("q").value.trim()),ls=[...new Set(SP.map(p=>p.loai))]
   const L=SP.filter(p=>(q||!nhom||p.loai===nhom)&&q.split(/\s+/).every(w=>bo(p.ten).includes(w)));
   $("ds").innerHTML=L.length?`<div class="luoi">${L.map(p=>`<article class="sp${chon[p.t]?" co":""}" data-sp="${esc(p.t)}"><button class="anh" data-xem="${esc(p.t)}" aria-label="Xem ảnh ${esc(p.ten)}"><img alt="" ${p.a[0].f?`src="k/${p.a[0].f}.jpg" loading="lazy"`:`data-t="${esc(p.t)}"`}>${p.a.length>1?`<em>${p.a.length} ảnh</em>`:""}</button><h3>${esc(p.ten)}</h3><div class="n">${nut(p.t)}</div></article>`).join("")}</div>`:'<p class="trong">Không tìm thấy sản phẩm này. Bạn thử từ khác, hoặc gọi 0989 036 939 để hỏi shop.</p>';
   document.querySelectorAll("img[data-t]").forEach(i=>mat.observe(i));tong()}
-function tong(){const k=Object.keys(chon).length;$("thanh").classList.toggle("hien",k>0);$("dem").textContent="Đã chọn "+k+" món";try{localStorage.setItem("cat_chon",JSON.stringify(chon))}catch(e){}}
+let cu=null,hen=0;
+function tong(){const k=Object.keys(chon).length;if(k&&cu){cu=null;clearTimeout(hen)}$("thanh").classList.toggle("hien",k>0||!!cu);$("bo").hidden=!!cu;$("mo").textContent=cu?"Chọn lại":"Xem và gửi";$("dem").textContent=cu?"Đã bỏ chọn":"Đã chọn "+k+" món";try{localStorage.setItem("cat_chon",JSON.stringify(chon))}catch(e){}}
+/* Dấu ✕ trên thanh đỏ: bỏ chọn hết, có 4 giây để lấy lại */
+$("bo").onclick=()=>{cu=chon;chon={};ve();clearTimeout(hen);hen=setTimeout(()=>{cu=null;$("thanh").classList.remove("hien")},4000)};
 function doi(t,c){const n=Math.min(999,(chon[t]||0)+c);if(n>0)chon[t]=n;else delete chon[t];
   document.querySelectorAll(".sp").forEach(e=>{if(e.dataset.sp===t){e.classList.toggle("co",!!chon[t]);e.querySelector(".n").innerHTML=nut(t)}});if($("xem").open)$("xNut").innerHTML=nut(t);tong()}
 function xem(t){const p=SP.find(x=>x.t===t);if(!p)return;$("xTen").textContent=p.ten;$("xAnh").innerHTML="";
@@ -129,6 +133,7 @@ function chep(){const t=tin(),xong=()=>{$("gTin").className="ok";$("gTin").textC
 document.addEventListener("click",e=>{const b=e.target.closest("button,a");if(!b){if(e.target.tagName==="DIALOG")e.target.close();return}const d=b.dataset;
   if(d.c)doi(d.t,+d.c);else if(d.xem)xem(d.xem);else if("g" in d){nhom=d.g;$("q").value="";ve();scrollTo(0,Math.min(scrollY,document.querySelector(".tim").offsetTop))}
   else if("dong" in d)b.closest("dialog").close();
+  else if(b.id==="mo"&&cu){chon=cu;ve()}
   else if(b.id==="mo"){$("gDs").innerHTML=daChon().map(p=>`<li><span>${esc(p.ten)}</span><b>x ${chon[p.t]}</b></li>`).join("");$("gui").showModal()}
   else if(b.id==="gMes"){b.href="https://m.me/ticues?text="+encodeURIComponent(tin());chep()}else if(b.id==="gZalo"||b.id==="gChep")chep()});
 $("q").addEventListener("input",ve);
