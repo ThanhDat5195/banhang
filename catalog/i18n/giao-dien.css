@@ -144,7 +144,7 @@ html body #products .product-card{box-shadow:none!important}
 @media(max-width:720px){#products .product-card h3{min-height:2.6em!important}.site-footer .site-footer-inner{grid-template-columns:1fr 1fr!important}.footer-brand,.footer-newsletter{grid-column:1/-1}}
 
 /* Đầu trang: chữ đỏ, trừ nút giỏ hàng */
-:root{--chu-do:#ff1a1a}
+:root{--chu-do:#ff0000}
 :is(.welcome-ticker,.welcome-ticker span,.welcome-ticker .ticker-brand,.top-brand-title,.top-address,.top-address span,.site-header .nav a,.header-search input,.header-search input::placeholder),:is(.top-line,.site-header) .ti-ngu{color:var(--chu-do)!important}
 .header-search input::placeholder{color:var(--chu-do)!important}
 .header-search svg,.location-icon,.location-icon *{stroke:var(--chu-do)!important}
