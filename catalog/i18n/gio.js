@@ -1,8 +1,8 @@
-/* Giỏ hàng cho phần Sản phẩm trên tibilliards.com. i18n.js tự tải tệp này.
+/* Giỏ hàng trên tibilliards.com: thêm món ở phần Sản phẩm, nút giỏ có ở mọi trang. i18n.js tự tải tệp này.
    Giỏ nằm trong máy của khách (localStorage), gửi đơn bằng cách soạn sẵn tin nhắn cho ứng dụng chat khách chọn. */
 (() => {
   const N = window.tiNgonNgu, luoi = document.querySelector("[data-products-grid]");
-  if (!N || !luoi || window.tiGio) return;
+  if (!N || window.tiGio) return;
   const T = (s) => N.cau(s), esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   let gio = [], ghiChu = "";
   const doc = () => {
@@ -38,16 +38,23 @@
     @media(pointer:coarse){#products .ti-sl,#products .ti-them,#products .gia-lh .catalog-contact{height:40px;min-height:40px}.ti-sl button,.ti-sl input{height:38px}.ti-sl input{font-size:16px}}
     .ti-nut-gio{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;min-height:50px;max-width:calc(100vw - 150px);padding:0 20px;border:0;border-radius:25px;background:#d9142b;color:#fff;box-shadow:0 6px 22px rgba(0,0,0,.55);font:700 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}
     .ti-nut-gio[hidden],html.xem-catalog .ti-nut-gio{display:none!important}
-    .ti-gio-dau{position:relative;flex:0 0 auto;display:inline-grid;place-items:center;width:40px;height:38px;padding:0;border:1px solid rgba(246,195,67,.55);border-radius:8px;background:#0c0c0d;color:#f6c343;box-sizing:border-box;cursor:pointer}
-    .ti-gio-dau:hover{border-color:#f6c343;color:#ffd76a;background:#1a1608}.ti-gio-dau:focus-visible{outline:2px solid #fff;outline-offset:2px}
-    .ti-gio-dau svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-    .ti-gio-dau b{position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;box-sizing:border-box;background:#d9142b;color:#fff;font:700 12px/20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}.ti-gio-dau b:empty{display:none}
-    @media(min-width:721px) and (max-width:1320px){.ti-gio-dau{width:36px;height:34px}}
-    @media(max-width:720px){.site-header>.ti-gio-dau{position:absolute;top:12px;left:12px;width:48px;height:44px;z-index:2}}
+    .ti-gio-dau{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 24px;border:1px solid #ff5a6b;border-radius:9px;background:linear-gradient(180deg,#ec2239,#b80d22);color:#fff;box-shadow:0 0 14px rgba(236,34,57,.45);font:600 15px/1 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;box-sizing:border-box;cursor:pointer;transition:transform .15s,box-shadow .15s}
+    .ti-gio-dau:hover{transform:translateY(-1px);box-shadow:0 0 22px rgba(236,34,57,.8)}.ti-gio-dau:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    .ti-gio-dau svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .ti-gio-dau u{position:absolute;inset:0;overflow:hidden;border-radius:8px;pointer-events:none}.ti-gio-dau u::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-45%;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg)}
+    .ti-gio-dau b{position:absolute;top:-8px;right:-8px;min-width:21px;height:21px;padding:0 5px;border-radius:11px;box-sizing:border-box;background:#f6c343;color:#141003;font:700 12px/21px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}.ti-gio-dau b:empty{display:none}
+    @media(min-width:721px){.ti-nut-gio{display:none!important}}
+    @media(min-width:721px) and (max-width:1320px){.ti-gio-dau{height:36px}}
+    @media(max-width:720px){.site-header>.ti-gio-dau{position:absolute;top:12px;left:12px;height:44px;padding:0 12px;z-index:2}}
+    .ti-bay{position:fixed;z-index:9500;width:84px;height:84px;object-fit:cover;border-radius:12px;border:2px solid #f6c343;box-shadow:0 8px 26px rgba(0,0,0,.6);pointer-events:none}
+    @media(prefers-reduced-motion:no-preference){.ti-gio-dau u::after{animation:ti-loe 4.5s ease-in-out infinite}.ti-rung svg{animation:ti-rung .6s}.ti-rung b{animation:ti-nay .5s}}
+    @keyframes ti-loe{0%,65%{left:-45%}90%,100%{left:120%}}
+    @keyframes ti-rung{0%,100%{transform:none}20%{transform:rotate(-16deg) scale(1.25)}45%{transform:rotate(14deg) scale(1.25)}70%{transform:rotate(-8deg) scale(1.1)}}
+    @keyframes ti-nay{0%{transform:scale(1)}40%{transform:scale(1.7)}100%{transform:scale(1)}}
     .ti-hop.gio .trong{margin:8px 0 16px;text-align:center;color:#d8d4cb}
-    .ti-hop.gio{width:min(480px,calc(100vw - 24px));max-height:92dvh;overflow:auto;text-align:left}.ti-hop.gio h2{text-align:center}
-    .ti-hop.gio ul{list-style:none;margin:0;padding:0}.ti-hop.gio li{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid #303034}
-    .ti-hop.gio li img{grid-row:1/3;width:60px;height:60px;object-fit:cover;border-radius:8px}.ti-hop.gio li b{grid-column:2/4;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.ti-hop.gio li em{font-style:normal;color:#f6c343;font-weight:700;font-size:15px}
+    .ti-hop.gio{width:min(620px,calc(100vw - 24px));max-height:92dvh;overflow:auto;text-align:left}.ti-hop.gio h2{text-align:center}
+    .ti-hop.gio ul{list-style:none;margin:0;padding:0}.ti-hop.gio li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid #303034}
+    .ti-hop.gio li img{grid-row:1/3;width:72px;height:72px;object-fit:cover;border-radius:8px}.ti-hop.gio li b{grid-column:2/4;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.ti-hop.gio li em{font-style:normal;color:#f6c343;font-weight:700;font-size:15px}
     .ti-hop.gio .sl{display:flex;align-items:center;border:1px solid #55555a;border-radius:8px}.ti-hop.gio .sl span{min-width:26px;text-align:center;font-weight:700}
     .ti-hop.gio .sl button{position:static;width:40px;height:38px;font-size:20px}
     .ti-hop.gio .tong{display:flex;justify-content:space-between;margin:14px 0 0;font-size:19px;font-weight:700}.ti-hop.gio .tong+small{display:block;color:#b9b5ac;font-size:14px}
@@ -64,15 +71,15 @@
   nutGio.addEventListener("click", () => moGio());
   document.body.append(nutGio);
 
-  /* Nút giỏ hàng luôn hiện cạnh nút ngôn ngữ, trên điện thoại nằm góc trái */
+  /* Nút giỏ hàng luôn hiện trên đầu trang, trên điện thoại nằm góc trái */
   const nutDau = document.createElement("button"), dau = document.querySelector(".site-header"), cong = document.querySelector(".header-tools");
   nutDau.type = "button";
   nutDau.className = "ti-gio-dau";
   nutDau.dataset.khongDich = "";
-  nutDau.innerHTML = XE + "<b></b>";
+  nutDau.innerHTML = `<u></u>${XE}<span></span><b></b>`;
   nutDau.addEventListener("click", () => moGio());
   if (dau && cong) {
-    const hep = matchMedia("(max-width: 720px)"), dat = () => { if (hep.matches) dau.append(nutDau); else if (cong.querySelector(".ti-ngu")) cong.querySelector(".ti-ngu").after(nutDau); else cong.prepend(nutDau); };
+    const hep = matchMedia("(max-width: 720px)"), dat = () => { if (hep.matches) dau.append(nutDau); else cong.prepend(nutDau); };
     hep.addEventListener("change", dat);
     dat();
   }
@@ -98,7 +105,7 @@
     tang.setAttribute("aria-label", T("Thêm một"));
     h.querySelector("input").setAttribute("aria-label", T("Số lượng"));
   };
-  const gan = () => luoi.querySelectorAll(".product-card").forEach((t) => {
+  const gan = () => luoi?.querySelectorAll(".product-card").forEach((t) => {
     let h = t.querySelector(".ti-hang");
     if (!h) t.append(h = taoHang());
     const ten = tenThe(t);
@@ -112,9 +119,9 @@
     gan();
     if (hangChiTiet) veHang(hangChiTiet, 0);
     nutDau.setAttribute("aria-label", `${T("Giỏ hàng")} (${dem()})`);
-    nutDau.title = T("Giỏ hàng");
+    nutDau.querySelector("span").textContent = T("Giỏ hàng");
     nutDau.querySelector("b").textContent = gio.length ? (dem() > 99 ? "99+" : dem()) : "";
-    nutGio.hidden = !gio.length;
+    nutGio.hidden = !gio.length || !luoi;
     nutGio.innerHTML = `${XE}<span>${esc(T("Giỏ hàng"))} (${dem()})</span>`;
   };
   const luu = () => { try { localStorage.setItem("ti_gio", JSON.stringify(gio)); } catch (e) {} ve(); };
@@ -139,13 +146,32 @@
     nut.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>${esc(T("Đã thêm"))}</span>`;
     o.value = 1;
     setTimeout(() => { nut.classList.remove("xong"); nut.dataset.v = ""; ve(); }, 1200);
+    bay(the ? the.querySelector("img") : document.querySelector("[data-product-modal-image]"));
     if (the) return them({ ten: tenThe(the), loai: "", gia: so(N.chuGoc(the.querySelector(".catalog-price strong"))), anh: the.querySelector("img")?.src || "" }, n);
     const loai = [...document.querySelectorAll("[data-product-modal-variants] button.active")].map((x) => N.chuGoc(x.querySelector("span")) || x.textContent.trim()).join(", ");
     them({ ten: N.chuGoc(document.querySelector("[data-product-modal-name]")).trim(), loai, gia: so(N.chuGoc(document.querySelector("[data-product-modal-price]"))), anh: document.querySelector("[data-product-modal-image]")?.src || "" }, n);
   }, true);
   document.addEventListener("focusin", (e) => { if (e.target.matches?.(".ti-sl input")) e.target.select(); });
   document.addEventListener("change", (e) => { const h = e.target.closest?.(".ti-hang"); if (h) e.target.value = soLuong(h); });
-  luoi.addEventListener("keydown", (e) => { if (e.target.closest(".ti-hang")) e.stopPropagation(); }, true);
+  luoi?.addEventListener("keydown", (e) => { if (e.target.closest(".ti-hang")) e.stopPropagation(); }, true);
+
+  /* Ảnh món bay vào giỏ rồi nút giỏ rung nhẹ */
+  const rung = () => [nutDau, nutGio].forEach((b) => { b.classList.remove("ti-rung"); void b.offsetWidth; b.classList.add("ti-rung"); });
+  const bay = (anh) => {
+    const thay = (e) => { const r = e.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight ? r : null; };
+    const tu = anh && thay(anh), den = thay(nutDau) || thay(nutGio);
+    if (!tu || !den || matchMedia("(prefers-reduced-motion:reduce)").matches) return rung();
+    const m = new Image();
+    m.src = anh.currentSrc || anh.src;
+    m.alt = "";
+    m.className = "ti-bay";
+    const x = tu.left + tu.width / 2 - 42, y = Math.max(8, tu.top + tu.height / 2 - 42);
+    m.style.left = x + "px";
+    m.style.top = y + "px";
+    document.body.append(m);
+    const dx = den.left + den.width / 2 - 42 - x, dy = den.top + den.height / 2 - 42 - y;
+    m.animate([{ transform: "scale(1.15)", opacity: 1 }, { transform: `translate(${dx * 0.5}px,${dy * 0.5 - 60}px) scale(.8)`, opacity: 1, offset: 0.5 }, { transform: `translate(${dx}px,${dy}px) scale(.2)`, opacity: 0.5 }], { duration: 650, easing: "ease-in-out" }).finished.finally(() => { m.remove(); rung(); });
+  };
 
   /* Khách nước ngoài: kèm tên tiếng Việt và tổng tiền VND để shop đọc được */
   const don = () => {
@@ -189,7 +215,7 @@
     d.focus();
   };
 
-  new MutationObserver(gan).observe(luoi, { childList: true });
+  if (luoi) new MutationObserver(gan).observe(luoi, { childList: true });
   addEventListener("ti-doi-ngu", ve);
   addEventListener("storage", (e) => { if (e.key === "ti_gio") { doc(); ve(); } });
   window.tiGio = { mo: moGio, don };

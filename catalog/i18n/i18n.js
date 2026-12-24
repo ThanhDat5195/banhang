@@ -136,8 +136,9 @@
     .ti-bang .ng:hover{background:#242427}.ti-bang .ng[aria-pressed=true]{background:rgba(246,195,67,.14);color:#f6c343}.ti-bang .ng[aria-pressed=true] i{background:#f6c343;border-color:#f6c343;color:#141003}.ti-bang .ng[aria-pressed=true] svg{visibility:visible}
     .ti-bang .tt{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:10px;background:#222225}.ti-bang .tt button{min-height:42px;border-radius:7px}.ti-bang .tt button:hover{background:#333338}.ti-bang .tt button[aria-pressed=true]{background:#f6c343;color:#141003}
     .ti-bang button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
-    @media(min-width:721px) and (max-width:1320px){.header-tools .ti-ngu{height:34px;padding:0 8px;font-size:13px}.header-tools .header-search{flex:0 1 auto!important;width:clamp(64px,calc((100vw - 950px)*.4),150px)!important;min-width:0!important}}
-    @media(min-width:721px) and (max-width:1100px){.header-tools .header-search{display:none!important}}
+    .header-tools .header-search{min-width:0}
+    .top-bar>.ti-ngu{height:27px;margin-right:18px;padding:0 9px;border-radius:7px;font-size:13px}.top-bar>.ti-ngu svg:first-child{width:16px;height:16px}
+    .top-bar>.top-address{flex:0 1 auto;min-width:0}.top-bar>.top-address>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     @media(max-width:720px){.site-header>.ti-ngu{position:absolute;top:12px;right:12px;height:44px;z-index:2}}
     html:not(.nuoc-ngoai) .nn{display:none!important}html.nuoc-ngoai .vn{display:none!important}
     .floating-contact .nn-wa{background:#1fae54!important}.floating-contact .nn-wc{background:#07b53b!important}.floating-contact .nn-tg{background:#229ed9!important}
@@ -299,7 +300,7 @@
   const dungNut = () => {
     const dau = document.querySelector(".site-header"), cong = document.querySelector(".header-tools");
     if (dau && cong) {
-      const hep = matchMedia("(max-width: 720px)"), dat = () => hep.matches ? dau.append(chon) : cong.prepend(chon);
+      const hep = matchMedia("(max-width: 720px)"), tren = document.querySelector(".top-line .top-bar"), dat = () => { moBang(false); hep.matches ? dau.append(chon) : (tren || cong).prepend(chon); };
       hep.addEventListener("change", dat);
       dat();
     } else if (!trongKhung) (document.querySelector("[data-ngon-ngu]") || document.querySelector("body > .nav"))?.append(chon);
@@ -388,7 +389,7 @@
 
   const chay = () => {
     dungNut();
-    if (document.querySelector("[data-products-grid]")) { const g = document.createElement("script"); g.src = GOC + "gio.js"; document.head.append(g); }
+    if (document.querySelector("[data-products-grid]") || (document.querySelector(".header-tools") && !location.pathname.startsWith("/catalog"))) { const g = document.createElement("script"); g.src = GOC + "gio.js"; document.head.append(g); }
     mat.observe(document.body, { childList: true, subtree: true, characterData: true });
     addEventListener("message", (e) => {
       if (trongKhung && /^https:\/\/(www\.)?tibilliards\.com$/.test(e.origin) && e.data && NGU[e.data.tiNgu]) doi(e.data.tiNgu, false);
