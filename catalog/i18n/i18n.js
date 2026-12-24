@@ -141,6 +141,9 @@
     @media(max-width:720px){.site-header>.ti-ngu{position:absolute;top:12px;right:12px;height:44px;z-index:2}}
     html:not(.nuoc-ngoai) .nn{display:none!important}html.nuoc-ngoai .vn{display:none!important}
     .floating-contact .nn-wa{background:#1fae54!important}.floating-contact .nn-wc{background:#07b53b!important}.floating-contact .nn-tg{background:#229ed9!important}
+    /* Điện thoại, khách nước ngoài: gộp các nút chat thành một nút mở bảng chọn để không che sản phẩm */
+    .floating-contact .nn-chat{background:#1fae54!important}@media(min-width:721px){.floating-contact .nn-chat{display:none!important}}
+    @media(max-width:720px){html.nuoc-ngoai .floating-contact :is(.nn-wa,.nn-tg,.nn-wc,.messenger){display:none!important}}
     .floating-contact .nn svg{width:56%;height:56%;fill:#fff!important;stroke:none!important}
     .ti-hop{border:1px solid rgba(246,195,67,.5);border-radius:14px;padding:18px;margin:auto;width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:#121213;color:#f6f4ef;text-align:center;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     .ti-hop::backdrop{background:rgba(0,0,0,.75)}
@@ -313,6 +316,13 @@
         b.addEventListener("click", mo);
         zalo.after(b);
       });
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = zalo.className + " nn nn-chat";
+      b.setAttribute("aria-label", "Liên hệ");
+      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 4h16a1.500 1.500 0 0 1 1.500 1.500v10A1.500 1.500 0 0 1 20 17h-8l-5 4v-4H4a1.500 1.500 0 0 1-1.500-1.500v-10A1.500 1.500 0 0 1 4 4Zm3.500 5.200a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600Zm4.500 0a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600Zm4.500 0a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600Z"/></svg>`;
+      b.addEventListener("click", () => lienHe(""));
+      zalo.after(b);
       zalo.classList.add("vn");
     }
     /* Trang Liên hệ: thẻ Zalo đổi thành WhatsApp, Telegram và WeChat */
