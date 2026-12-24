@@ -108,3 +108,7 @@ h1,h2,h3,.site-header .nav,.site-header .nav a,.product-tabs a,.service-item spa
 .contact-page{padding-top:20px!important;padding-bottom:24px!important}
 .contact-info-panel{gap:8px!important}.contact-info-card{padding:10px 14px!important;min-height:0!important}
 @media(min-width:600px) and (max-width:1060px){.contact-info-panel{display:grid!important;grid-template-columns:1fr 1fr!important}}
+/* Bốn cam kết: icon và chữ thẳng hàng */
+.service-item .service-icon{mix-blend-mode:screen!important;object-fit:cover!important;object-position:40% 50%!important}
+@media(min-width:721px){.service-item .service-icon{width:40px!important;height:40px!important}.service-item span{align-self:center!important;min-height:0!important;line-height:1!important}}
+@media(max-width:720px){.service-item{grid-template-rows:34px auto!important}.service-item .service-icon{width:34px!important;height:34px!important}}
