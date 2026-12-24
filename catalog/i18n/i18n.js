@@ -166,11 +166,11 @@
     .ti-hop{border:1px solid #4a4a52;border-radius:14px;padding:18px;margin:auto;width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:#121213;color:#f6f4ef;text-align:center;font:16px/1.45 "Saira",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     .ti-hop::backdrop{background:rgba(0,0,0,.75)}
     .ti-hop h2{margin:4px 44px 12px;font-size:20px;line-height:1.3;color:#fff}.ti-hop img{display:block;width:100%;height:auto;border-radius:10px;background:#fff}.ti-hop p{margin:12px 0 0}.ti-hop p+p{margin-top:8px;color:#b9b5ac;font-size:14px}
-    .ti-hoi-ngu{width:min(340px,calc(100vw - 32px));padding:14px}.ti-hoi-ngu h2{outline:0;margin:4px 40px 14px 4px;text-align:left;font-size:18px}.ti-hoi-ngu div{display:grid;gap:6px}
-    .ti-hoi-ngu div button{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 14px 4px 8px;border:0;border-radius:9px;background:#242428;color:#f5f5f6;font:inherit;font-weight:500;line-height:1.2;text-align:left;cursor:pointer}.ti-hoi-ngu div button[aria-pressed=true]{background:#d9b66a;color:#17130a;font-weight:600}
-    .ti-hoi-ngu p{margin:12px 4px;text-align:left;font-size:15px}.ti-hoi-ngu footer{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ti-hoi-ngu footer button{min-height:46px;padding:4px 8px;border:1px solid #d9b66a;border-radius:9px;background:none;color:#d9b66a;font:inherit;font-weight:600;line-height:1.2;cursor:pointer}.ti-hoi-ngu footer button:last-child{background:#d9b66a;color:#17130a}
+    .ti-hoi-ngu{width:min(460px,calc(100vw - 24px));padding:20px}.ti-hoi-ngu h2{outline:0;margin:2px 44px 14px 2px;text-align:left;font-size:22px;line-height:1.3;color:#e8cb8a}.ti-hoi-ngu h3{margin:0 2px 8px;text-align:left;font-size:16px;font-weight:600;color:#f5f5f6}.ti-hoi-ngu div{display:grid;gap:6px}
+    .ti-hoi-ngu div button{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 16px 4px 8px;border:0;border-radius:9px;background:#242428;color:#f5f5f6;font:inherit;font-weight:500;line-height:1.2;text-align:left;cursor:pointer}.ti-hoi-ngu div button[aria-pressed=true]{background:#d9b66a;color:#17130a;font-weight:600}
+    .ti-hoi-ngu p{margin:14px 2px;text-align:left;font-size:16px}.ti-hoi-ngu label{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;margin:6px 0 -8px;color:#c9c9cf;font-size:15px;cursor:pointer}.ti-hoi-ngu input{width:20px;height:20px;margin:0;accent-color:#d9b66a}.ti-hoi-ngu footer{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ti-hoi-ngu footer button{min-height:50px;padding:4px 8px;border:1px solid #d9b66a;border-radius:9px;background:none;color:#d9b66a;font:inherit;font-weight:600;line-height:1.2;cursor:pointer}.ti-hoi-ngu footer button:last-child{background:#d9b66a;color:#17130a}
     .ti-hoi-ngu i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.22);font-style:normal;font-size:13px}.ti-hoi-ngu small{margin-left:auto;font-size:13px;opacity:.75}.ti-hoi-ngu button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-    @media(max-height:480px){.ti-hoi-ngu{width:min(600px,calc(100vw - 32px));padding:10px 14px}.ti-hoi-ngu h2{margin-bottom:8px}.ti-hoi-ngu div{grid-template-columns:1fr 1fr}.ti-hoi-ngu p{margin:8px 4px}}
+    @media(max-height:480px){.ti-hoi-ngu{width:min(700px,calc(100vw - 24px));padding:8px 14px}.ti-hoi-ngu h2{margin-bottom:4px;font-size:18px}.ti-hoi-ngu h3{margin-bottom:4px;font-size:14px}.ti-hoi-ngu div{grid-template-columns:1fr 1fr 1fr}.ti-hoi-ngu div button{min-height:42px}.ti-hoi-ngu p{margin:8px 2px;font-size:14px}.ti-hoi-ngu footer button{min-height:42px}.ti-hoi-ngu label{min-height:36px;margin:2px 0 0}}
     .ti-hop>button{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:22px;cursor:pointer}
     .ti-hop a{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:14px;border-radius:9px;background:#1fae54;color:#fff;font-weight:700;text-decoration:none}
     .ti-hop p.sp{margin:-6px 0 12px;color:#f6f4ef;font-size:16px;font-weight:600}
@@ -440,11 +440,13 @@
     try { gio = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
     return gio ? (MUI_GIO.find(([r]) => r.test(gio)) || [0, "?"])[1] : "VN";
   };
-  /* IP nước ngoài: khách chưa chọn tiếng thì đổi theo nước, rồi hiện hộp chọn, mỗi nước một lần (ti_hoi), kể cả máy tiếng Việt hay đã chọn tiếng từ trước.
+  /* IP nước ngoài: khách chưa chọn tiếng thì đổi theo nước, rồi hiện hộp chọn mỗi lần vào web hoặc tải lại trang, cho tới khi khách tích "Không hiển thị lại" (ti_khoi_hoi).
+     Đang xem mà chuyển sang trang khác của web thì không hiện lại (ti_da_hoi).
      Tải lại trang thì hỏi lại IP, vì khách có thể vừa đổi mạng */
   const theoIp = async () => {
+    const taiLai = performance.getEntriesByType("navigation")[0]?.type === "reload";
     let nuoc = nuocDaBiet(), chac = !!nuoc;
-    if (!nuoc || performance.getEntriesByType("navigation")[0]?.type === "reload") try {
+    if (!nuoc || taiLai) try {
       const r = await fetch("https://api.country.is/", { signal: AbortSignal.timeout(4000), credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
       const n = r.ok ? (await r.json()).country : "";
       if (/^[A-Z]{2}$/.test(n || "")) { nuoc = n; chac = true; try { sessionStorage.setItem("ti_nuoc", n); } catch (e) {} }
@@ -456,30 +458,31 @@
     }
     await dangDoi;
     if (nuoc === "VN") return;
-    try { if (localStorage.getItem("ti_hoi") === nuoc) return; } catch (e) {}
-    if (daBam) nhoHoi(nuoc); else hoiNgu(nuoc);
+    try { if (localStorage.getItem("ti_khoi_hoi") || (!taiLai && sessionStorage.getItem("ti_da_hoi"))) return; } catch (e) {}
+    if (!daBam) hoiNgu(true);
   };
-  const nhoHoi = (nuoc) => { try { localStorage.setItem("ti_hoi", nuoc); if (!localStorage.getItem("ti_lang")) localStorage.setItem("ti_lang", ngu); } catch (e) {} };
-  /* Tựa, lời nhắn về thanh toán và giao hàng, nút liên hệ, nút xem tiếp */
+  /* Lời cảm ơn, tựa danh sách tiếng, lời nhắn về thanh toán và giao hàng, nút liên hệ, nút xem tiếp, ô không hiển thị lại */
   const HOI_NGU = {
-    vi: ["Chọn ngôn ngữ", "Về thanh toán và giao hàng, vui lòng liên hệ trực tiếp với chúng tôi để được hỗ trợ tốt nhất.", "Liên hệ", "Xem tiếp"],
-    en: ["Choose your language", "For payment and shipping, please contact us directly so we can give you the best support.", "Contact us", "Continue"],
-    zh: ["选择语言", "有关付款和配送，请直接联系我们，我们将为您提供最好的服务。", "联系我们", "继续浏览"],
-    ja: ["言語を選択", "お支払いと配送については、直接お問い合わせください。丁寧にご案内いたします。", "お問い合わせ", "続ける"],
-    ko: ["언어 선택", "결제와 배송은 저희에게 직접 문의해 주세요. 최선을 다해 도와드리겠습니다.", "문의하기", "계속 보기"],
+    vi: ["Cảm ơn bạn đã ghé thăm Ti-Billiards!", "Chọn ngôn ngữ", "Về thanh toán và giao hàng, vui lòng liên hệ trực tiếp với chúng tôi để được hỗ trợ tốt nhất.", "Liên hệ", "Xem tiếp", "Không hiển thị lại"],
+    en: ["Thank you for visiting Ti-Billiards!", "Choose your language", "For payment and shipping, please contact us directly so we can give you the best support.", "Contact us", "Continue", "Don't show this again"],
+    zh: ["感谢您光临 Ti-Billiards！", "选择语言", "有关付款和配送，请直接联系我们，我们将为您提供最好的服务。", "联系我们", "继续浏览", "不再显示"],
+    ja: ["ご訪問ありがとうございます！", "言語を選択", "お支払いと配送については、直接お問い合わせください。丁寧にご案内いたします。", "お問い合わせ", "続ける", "今後表示しない"],
+    ko: ["Ti-Billiards를 방문해 주셔서 감사합니다!", "언어 선택", "결제와 배송은 저희에게 직접 문의해 주세요. 최선을 다해 도와드리겠습니다.", "문의하기", "계속 보기", "다시 표시하지 않기"],
   };
-  const hoiNgu = (nuoc) => {
+  const hoiNgu = (that) => {
     if (document.querySelector("dialog[open]")) return;
     moBang(false);
     const d = document.createElement("dialog"), thuTu = [ngu, ...Object.keys(NGU).filter((k) => k !== ngu)];
     d.className = "ti-hop ti-hoi-ngu";
     d.dataset.khongDich = "";
-    d.innerHTML = `<button type="button" data-v="dong">✕</button><h2 tabindex="-1" autofocus></h2><div>${thuTu.map((k) => `<button type="button" data-l="${k}" lang="${k}"><i>${HUY[k]}</i>${NGU[k][0]}<small>${k === "vi" ? "VND" : "USD"}</small></button>`).join("")}</div><p></p><footer><button type="button" data-v="chat"></button><button type="button" data-v="dong"></button></footer>`;
+    d.innerHTML = `<button type="button" data-v="dong">✕</button><h2 tabindex="-1" autofocus></h2><h3></h3><div>${thuTu.map((k) => `<button type="button" data-l="${k}" lang="${k}"><i>${HUY[k]}</i>${NGU[k][0]}<small>${k === "vi" ? "VND" : "USD"}</small></button>`).join("")}</div><p></p><footer><button type="button" data-v="chat"></button><button type="button" data-v="dong"></button></footer><label><input type="checkbox"><span></span></label>`;
     const ghi = () => {
-      const [tua, nhac, chat, tiep] = HOI_NGU[ngu], [nChat, nTiep] = d.querySelectorAll("footer button");
+      const [camOn, tua, nhac, chat, tiep, khoi] = HOI_NGU[ngu], [nChat, nTiep] = d.querySelectorAll("footer button");
       d.setAttribute("aria-label", tua);
       d.lang = html.lang;
-      d.querySelector("h2").textContent = tua;
+      d.querySelector("h2").textContent = camOn;
+      d.querySelector("h3").textContent = tua;
+      d.querySelector("label span").textContent = khoi;
       d.querySelector("p").textContent = nhac;
       nChat.textContent = chat;
       nTiep.textContent = tiep;
@@ -496,7 +499,11 @@
       removeEventListener("ti-doi-ngu", ghi);
       d.remove();
       tuDoan = false;
-      if (nuoc) nhoHoi(nuoc);
+      if (that) try {
+        sessionStorage.setItem("ti_da_hoi", "1");
+        if (d.querySelector("input").checked) localStorage.setItem("ti_khoi_hoi", "1");
+        if (!localStorage.getItem("ti_lang")) localStorage.setItem("ti_lang", ngu);
+      } catch (e) {}
     });
     addEventListener("ti-doi-ngu", ghi);
     ghi();
