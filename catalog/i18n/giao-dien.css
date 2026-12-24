@@ -35,7 +35,7 @@ h1,h2,h3,.site-header .nav,.site-header .nav a,.product-tabs a,.service-item spa
 #products .catalog-menu a:hover{background:#2a2a2f;color:#fff}#products .catalog-menu a.active{background:var(--do);border-color:var(--do);color:#fff}
 #products .category-more{background:var(--do)!important;border:1px solid #ff5a6b!important;color:#fff!important;box-shadow:0 0 12px rgba(236,34,57,.45)!important;font-weight:700}
 #products .category-more:hover{background:var(--do-sang)!important}#products .category-more span{background:#fff!important;color:var(--do)!important}
-#products .product-card h3{font-family:var(--chu-thuong)!important;font-weight:600}
+#products .product-card h3{font-family:var(--chu-thuong)!important;font-size:.84rem!important;font-weight:500!important;line-height:1.3!important}
 .catalog-price strong,[data-product-modal-price]{color:var(--gia)!important}
 /* Khung chi tiết */
 .product-detail-call{border:1px solid #5a5a62!important;background:transparent!important;color:#fff!important}.product-detail-call:hover{background:#2a2a2f!important}
@@ -122,3 +122,4 @@ h1,h2,h3,.site-header .nav,.site-header .nav a,.product-tabs a,.service-item spa
 .site-footer ul{gap:5px!important}
 .footer-subscribe input,.footer-subscribe button{height:38px!important;min-height:0!important;font-size:.84rem!important}.footer-social a{width:32px!important;height:32px!important;font-size:.84rem!important}
 .footer-bottom,.footer-bottom *{font-size:.82rem!important}.footer-bottom{padding-block:9px!important}
+@media(max-width:720px){#products .product-card h3{min-height:2.6em!important}.site-footer .site-footer-inner{grid-template-columns:1fr 1fr!important}.footer-brand,.footer-newsletter{grid-column:1/-1}}
