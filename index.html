@@ -119,7 +119,7 @@ html.dark .nccH .nccQ,html.dark .nccH .nccG{color:#cbd5e1}
 .ng{width:72px!important;padding:5px 8px!important;text-align:center;font-size:15px}
 .ng.ok{border-color:#40c057;background:#ebfbee}.ng.bad{border-color:#e03131}
 .gv{width:96px!important;padding:5px 8px!important;text-align:right;font-size:14px}.gv.ok{border-color:#40c057;background:#ebfbee}.gv.bad{border-color:#e03131}
-body.nv .gvc,body.nv .lai,body.nv #kGvF{display:none!important}
+body.nv .gvc,body.nv .lai,body.nv #kLoc{display:none!important}
 input.kk{width:80px;text-align:right}.kkL,.kkX{border:0;background:none;cursor:pointer;font-size:14px;padding:0 2px}.kkX{color:#999;font-size:12px}
 #toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#212529;color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;z-index:40;max-width:90vw;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .kh2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -423,6 +423,7 @@ body.nv:not(.wsp) #webBtn,body.nv:not(.wsp) #webGroup{display:none!important}
 .wspF label{display:block;margin:8px 0 3px}.wfA{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}.wfA .btn{width:auto;padding:9px 12px}.wfH{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px}.wspR .kAnh{cursor:default}.wspR .gia .btn{width:auto;padding:0 10px;font-size:13px;height:27px;min-height:0;line-height:1}.wspR .gia small{margin-right:auto}.wspR .t em{font-style:normal;font-weight:600;font-size:11.5px;color:#dc2626;margin-right:4px}.wspF .wfTick{display:flex;align-items:center;gap:9px;margin:0;min-height:44px;font-size:15px;cursor:pointer}.wspF input[type=checkbox]{width:20px;height:20px;margin:0;flex:none}.wfT{display:grid;grid-template-columns:54px 1fr 1fr;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}.wfT .btn{width:auto;padding:7px 9px;font-size:13px}.wfT .wfTa{padding:0;border:1px dashed var(--mute);width:54px;height:54px;border-radius:10px;overflow:hidden;background:none;color:var(--ink);font-size:20px;cursor:pointer}.wfT .wfTa img{width:100%;height:100%;object-fit:cover;display:block}.wfT .wfTd{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14px}.wfT input[type=color]{width:46px;height:34px;padding:2px}.wfT .wfTx{margin-left:auto}.wspF .wspA{width:96px;height:96px}
 @media(max-width:375px){.wspR{grid-template-columns:60px minmax(0,1fr) auto!important}.wspR>img,.wspR>.kAnh{width:60px!important}}@media(max-width:700px){.wspHd h3{display:none}.wspL{grid-template-columns:1fr;gap:8px}.wspB button{min-width:32px;min-height:32px}}
 .bHang{display:flex;gap:6px;margin-top:8px}.bHang .btn{flex:1 1 auto;min-width:0;margin:0;padding:10px 6px;font-size:15px;white-space:nowrap}
+.kCong{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:8px}#spTools{display:flex;gap:8px;flex-wrap:wrap}#kLoc{display:flex;gap:6px;align-items:center;margin-left:auto;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;font-size:13px;white-space:nowrap}#kLoc:empty,#spTools:empty{display:none}#kLoc .chip{flex:none}@media(max-width:600px){#kLoc{margin-left:0;gap:5px}#kLoc .chip{padding:5px 9px;font-size:13px}}
 </style>
 <style id="gdCss">
 html.dark{color-scheme:dark;--bg:#0f141b;--card:#171e29;--ink:#e7eaf0;--mute:#9aa4b3;--line:#2a3342;--pri-soft:#1c2a45;--sh:0 1px 2px rgba(0,0,0,.4)}
@@ -636,7 +637,7 @@ gdApDung();if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").a
 
   <section id="v-kho" class="hidden">
     <div class="card" id="kLowCard"></div>
-    <div class="card" id="kqCard"><input id="kq" placeholder="Tìm sản phẩm…" autocomplete="off"><div id="spTools" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div></div>
+    <div class="card" id="kqCard"><input id="kq" placeholder="Tìm sản phẩm…" autocomplete="off"><div class="kCong"><div id="spTools"></div><div id="kLoc"></div></div></div>
     <div class="card" id="kList"></div>
   </section>
 </main>
@@ -1284,7 +1285,7 @@ function renderBC(){
     '<tr class="sum"><td>Cả năm</td><td>'+moneyR(T.dt)+'</td><td>'+moneyR(T.von)+'</td><td>'+moneyR(T.lai)+'</td></tr></table>'+
     (tz?'<div class="msg info" style="margin-top:10px">Có '+tz+' món chưa có giá vốn nên chưa tính vào lãi. <button class="btn g" id="rGoGv" style="margin-left:6px">Nhập giá vốn</button></div>':'')
     :'<div class="mute">Năm này chưa có đơn.</div>';
-  if($("rGoGv"))$("rGoGv").onclick=function(){S.kGv=true;show("kho")};
+  if($("rGoGv"))$("rGoGv").onclick=function(){S.kF="von";show("kho")};
   // công nợ
   var D={};DB.orders.forEach(function(o){if(o.debt&&o.debt.con>0){var d=D[o.customer]||(D[o.customer]={n:0,con:0});d.n++;d.con+=o.debt.con}});
   var dk=Object.keys(D).sort(function(a,b){return D[b].con-D[a].con}),tong=dk.reduce(function(s,k){return s+D[k].con},0);
@@ -1732,6 +1733,9 @@ function goiYNhap(){var v=tocDoBan();return DB.products.filter(function(p){retur
     return{p:p,ban30:Math.round(ngay*30),con:con,goi:goi,low:isLow(p)}})
   .filter(function(x){return x.low||(x.con!==null&&x.con<=GY_SAP)})
   .sort(function(a,b){var ca=a.con===null?1e9:a.con,cb=b.con===null?1e9:b.con;return ca-cb||a.p.ton-b.p.ton})}
+/* Bộ lọc "Chưa có" trong Tồn kho: bấm để xem món còn thiếu, bấm lại để bỏ lọc */
+var K_LOC=[["hinh","Hình",function(p){return !!DB.anhVer&&!anhDs(p.ten).length}],["von","Giá vốn",function(p){return !p.giaNhap}],["ban","Giá bán",function(p){return !p.gia1}],["ton","Tồn",function(p){return !(p.ton>0)}],["dvt","Đơn vị",function(p){return !p.dvt}]];
+$("kLoc").onclick=function(e){var b=e.target.closest("[data-kf]");if(b){S.kF=S.kF===b.dataset.kf?"":b.dataset.kf;renderKho()}};
 function renderKho(){
   var G=goiYNhap(),L=G.map(function(x){return x.p}),het=L.filter(function(p){return p.ton<=0}).length,nv=isNV();
   $("kLowCard").innerHTML='<div class="kh2"><h3>'+(G.length?'🛒 Gợi ý nhập hàng · '+G.length+' sản phẩm'+(het?' ('+het+' đã hết)':''):'✅ Chưa có hàng nào sắp hết')+'</h3>'+
@@ -1745,23 +1749,21 @@ function renderKho(){
   if($("lowNhap"))$("lowNhap").onclick=function(){N.lines=G.map(function(x){return{sp:x.p.ten,sl:nv||!x.goi?"":x.goi,gia:x.p.giaNhap||""}});nDraw();show("nk")};
   if($("lowCopy"))$("lowCopy").onclick=function(){var d=new Date(),t="Đặt hàng ngày "+d.getDate()+"/"+(d.getMonth()+1)+":\n"+G.filter(function(x){return x.goi>0}).map(function(x,i){return (i+1)+". "+x.p.ten+": "+x.goi.toLocaleString("vi-VN")+" "+x.p.dvt}).join("\n");
     (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast("Đã chép danh sách. Mở Zalo dán gửi nhà cung cấp")},function(){toast(t)})};
-  var q=norm($("kq").value),nGv=isNV()?0:DB.products.filter(function(p){return !p.giaNhap}).length;
-  var kf=$("kGvF");if(!kf){kf=document.createElement("div");kf.id="kGvF";kf.style.marginTop="8px";$("kq").parentNode.appendChild(kf)}
-  kf.innerHTML=nGv||S.kGv?'<label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:600"><input type="checkbox" id="kGvC" style="width:auto"'+(S.kGv?' checked':'')+'> Chỉ hiện hàng chưa có giá vốn ('+nGv+')</label>':'';
-  if($("kGvC"))$("kGvC").onchange=function(){S.kGv=this.checked;renderKho()};
+  var q=norm($("kq").value),kF=nv?null:K_LOC.filter(function(x){return x[0]===S.kF})[0];
+  $("kLoc").innerHTML=nv?'':(function(h){return h?'<span class="mute">Chưa có:</span>'+h:''})(K_LOC.map(function(x){var n=DB.products.filter(x[2]).length;return n||S.kF===x[0]?'<button class="chip'+(S.kF===x[0]?' on':'')+'" data-kf="'+x[0]+'">'+x[1]+' '+n+'</button>':''}).join(""));
   var dupK=spDup(),nDup=Object.keys(dupK).length;
-  $("spTools").innerHTML=isNV()?'':'<button class="btn g" id="spBat">'+(S.spOn?'✖ Thôi chọn':'☑ Chọn để sửa tên / gộp / xoá')+'</button>'+'<button class="btn g" id="boKhai">🧩 Khai báo bộ</button>'+(nDup?'<button class="btn '+(S.spDupOn?'p':'g')+'" id="spDupB">🔎 Tên gần giống ('+nDup+' nhóm)</button>':'');
+  $("spTools").innerHTML=isNV()?'':'<button class="btn g" id="spBat">'+(S.spOn?'✖ Thôi chọn':'☑ Sửa tên / gộp / xoá')+'</button>'+'<button class="btn g" id="boKhai">🧩 Khai báo bộ</button>'+(nDup?'<button class="btn '+(S.spDupOn?'p':'g')+'" id="spDupB">🔎 Tên gần giống ('+nDup+' nhóm)</button>':'');
   if($("boKhai"))$("boKhai").onclick=function(){boDlg("")};
   setTimeout(function(){if($("kkKhoa"))$("kkKhoa").onclick=kkKhoaDoi},0);
   if($("spBat"))$("spBat").onclick=function(){S.spOn=!S.spOn;S.spSel={};renderKho();spBar()};
   if($("spDupB"))$("spDupB").onclick=function(){S.spDupOn=!S.spDupOn;if(S.spDupOn&&!S.spOn){S.spOn=true;S.spSel={}}renderKho();spBar()};
   var nguon=(q||S.spDupOn)&&!isNV()?DB.products.concat(spMoCoi()):DB.products;
-  var list=nguon.filter(function(p){return (!q||norm(p.ten).indexOf(q)>=0)&&(!S.kGv||!p.giaNhap)&&(!S.spDupOn||dupK[spKey(p.ten)])});
+  var list=nguon.filter(function(p){return (!q||norm(p.ten).indexOf(q)>=0)&&(!kF||!p.mo&&kF[2](p))&&(!S.spDupOn||dupK[spKey(p.ten)])});
   if(S.spDupOn)list.sort(function(a,b){return spKey(a.ten).localeCompare(spKey(b.ten))||a.ten.localeCompare(b.ten,"vi")});
   var spOn=!!S.spOn,sel=S.spSel||{};
   $("kList").innerHTML=list.length?'<table class="kt"><tr>'+(spOn?'<th style="width:30px"></th>':'')+'<th style="text-align:left">Sản phẩm</th><th class="kc">Giá bán</th><th class="kkc kc">Tồn thực tế '+(isNV()?'':'<button class="kkL" id="kkKhoa" title="'+(DB.kkKhoa?'Đang khoá, bấm để mở':'Bấm để khoá')+'">'+(DB.kkKhoa?'🔒':'🔓')+'</button>')+'</th><th class="gvc kc">Giá vốn</th><th class="kc">Đã nhập</th><th class="kc">Tồn</th><th class="kc">Báo khi ≤</th><th class="kc">Chi tiết</th></tr>'+list.map(function(p){
     var lowCls=isLow(p)?' class="low"':'';
-    return '<tr'+(spOn?' data-sp="'+esc(p.ten)+'" style="cursor:pointer"'+(sel[p.ten]?' class="spsel"':''):'')+'>'+(spOn?'<td class="kck"><input type="checkbox" class="spc"'+(sel[p.ten]?' checked':'')+'></td>':'')+'<td class="kn" style="text-align:left"><div class="knR"><div class="knT">'+(p.mo?'':'<span class="kdv">'+(isNV()||spOn?esc(p.dvt):'<span class="dvE" data-dve="'+esc(p.ten)+'" title="Bấm để sửa đơn vị">'+(esc(p.dvt)||'<i>chưa có</i>')+' <b>✎</b></span>')+'</span>')+'<span class="knN">'+esc(p.ten)+'</span>'+(p.mo?'<div class="mute" style="font-size:12px"><span style="color:#c2410c">⚠ chỉ có trong '+'đơn cũ (bán '+slHien(p.slMo)+'), không có trong Sản phẩm. Bấm "Chọn để sửa tên / gộp" để gộp vào tên đúng.</span></div>':'')+(boCua(p.ten)?'<div class="bo-sub" data-bo="'+esc(p.ten)+'">🧩 '+esc(boMoTa(boCua(p.ten)))+(p.ton!==null?' · ráp được '+p.ton+' bộ':'')+'</div>':((p.boDung||p.boNhap)?'<div class="mute" style="font-size:12px">'+[p.boNhap?'nhập theo bộ '+slHien(p.boNhap):'',p.boDung?'bán theo bộ '+slHien(p.boDung):''].filter(Boolean).join(' · ')+'</div>':''))+'</div>'+anhO(p)+'</div></td><td data-l="Giá bán">'+(p.gia1?money(p.gia1):'')+'</td><td class="kkc" data-l="Tồn thực tế">'+kkInput(p)+(p.kkE&&!DB.kkKhoa&&!isNV()?'<button class="kkX" data-kkx="'+esc(p.ten)+'" title="Bỏ số đếm">✕</button>':'')+'</td><td class="gvc" data-l="Giá vốn">'+(p.mo?'':p.gvNk?'<span class="gvNk" title="Lấy theo phiếu nhập kho ngày '+esc(String(p.gvNk.ngay).slice(0,5))+(p.gvNk.ncc?' · '+esc(p.gvNk.ncc):'')+'. Nhấp đúp vào 📥 để mở phiếu nhập đó và sửa.">'+p.giaNhap.toLocaleString("vi-VN")+'<i class="gvI" data-gvrc="'+esc(String(p.gvNk.row||""))+'" data-gvsp="'+esc(p.ten)+'">📥</i></span>':'<input class="gv" inputmode="numeric" data-gv="'+esc(p.ten)+'" value="'+(p.giaNhap?p.giaNhap.toLocaleString("vi-VN"):'')+'" placeholder="">')+'</td><td data-l="Đã nhập">'+(p.laBo?'<span class="mute">–</span>':p.daNhap.toLocaleString("vi-VN"))+'</td><td data-l="Tồn"'+lowCls+'>'+(p.ton===null?'<span class="mute">–</span>':slHien(p.ton))+'</td><td data-l="Báo khi ≤">'+(p.ton===null?'<span class="mute">–</span>':ngInput(p))+'</td><td data-l="Chi tiết"><button type="button" class="ctB" data-ct="'+esc(p.ten)+'" title="Xem giá bán cao nhất, thấp nhất">📋 Xem</button></td></tr>'}).join("")+'</table><div class="mute" style="font-size:12px;margin-top:8px">Số tồn lấy từ tab Sản phẩm (tồn đầu kỳ + đã nhập − đã bán từ 1/12). Điền "Tồn thực tế" khi đếm kho: từ lúc đó tồn = số đếm + nhập − bán về sau. Bấm 🔒 để khoá cột này.</div>':'<div class="mute">Không có sản phẩm.</div>';
+    return '<tr'+(spOn?' data-sp="'+esc(p.ten)+'" style="cursor:pointer"'+(sel[p.ten]?' class="spsel"':''):'')+'>'+(spOn?'<td class="kck"><input type="checkbox" class="spc"'+(sel[p.ten]?' checked':'')+'></td>':'')+'<td class="kn" style="text-align:left"><div class="knR"><div class="knT">'+(p.mo?'':'<span class="kdv">'+(isNV()||spOn?esc(p.dvt):'<span class="dvE" data-dve="'+esc(p.ten)+'" title="Bấm để sửa đơn vị">'+(esc(p.dvt)||'<i>chưa có</i>')+' <b>✎</b></span>')+'</span>')+'<span class="knN">'+esc(p.ten)+'</span>'+(p.mo?'<div class="mute" style="font-size:12px"><span style="color:#c2410c">⚠ chỉ có trong '+'đơn cũ (bán '+slHien(p.slMo)+'), không có trong Sản phẩm. Bấm "Sửa tên / gộp / xoá" để gộp vào tên đúng.</span></div>':'')+(boCua(p.ten)?'<div class="bo-sub" data-bo="'+esc(p.ten)+'">🧩 '+esc(boMoTa(boCua(p.ten)))+(p.ton!==null?' · ráp được '+p.ton+' bộ':'')+'</div>':((p.boDung||p.boNhap)?'<div class="mute" style="font-size:12px">'+[p.boNhap?'nhập theo bộ '+slHien(p.boNhap):'',p.boDung?'bán theo bộ '+slHien(p.boDung):''].filter(Boolean).join(' · ')+'</div>':''))+'</div>'+anhO(p)+'</div></td><td data-l="Giá bán">'+(p.gia1?money(p.gia1):'')+'</td><td class="kkc" data-l="Tồn thực tế">'+kkInput(p)+(p.kkE&&!DB.kkKhoa&&!isNV()?'<button class="kkX" data-kkx="'+esc(p.ten)+'" title="Bỏ số đếm">✕</button>':'')+'</td><td class="gvc" data-l="Giá vốn">'+(p.mo?'':p.gvNk?'<span class="gvNk" title="Lấy theo phiếu nhập kho ngày '+esc(String(p.gvNk.ngay).slice(0,5))+(p.gvNk.ncc?' · '+esc(p.gvNk.ncc):'')+'. Nhấp đúp vào 📥 để mở phiếu nhập đó và sửa.">'+p.giaNhap.toLocaleString("vi-VN")+'<i class="gvI" data-gvrc="'+esc(String(p.gvNk.row||""))+'" data-gvsp="'+esc(p.ten)+'">📥</i></span>':'<input class="gv" inputmode="numeric" data-gv="'+esc(p.ten)+'" value="'+(p.giaNhap?p.giaNhap.toLocaleString("vi-VN"):'')+'" placeholder="">')+'</td><td data-l="Đã nhập">'+(p.laBo?'<span class="mute">–</span>':p.daNhap.toLocaleString("vi-VN"))+'</td><td data-l="Tồn"'+lowCls+'>'+(p.ton===null?'<span class="mute">–</span>':slHien(p.ton))+'</td><td data-l="Báo khi ≤">'+(p.ton===null?'<span class="mute">–</span>':ngInput(p))+'</td><td data-l="Chi tiết"><button type="button" class="ctB" data-ct="'+esc(p.ten)+'" title="Xem giá bán cao nhất, thấp nhất">📋 Xem</button></td></tr>'}).join("")+'</table><div class="mute" style="font-size:12px;margin-top:8px">Số tồn lấy từ tab Sản phẩm (tồn đầu kỳ + đã nhập − đã bán từ 1/12). Điền "Tồn thực tế" khi đếm kho: từ lúc đó tồn = số đếm + nhập − bán về sau. Bấm 🔒 để khoá cột này.</div>':'<div class="mute">Không có sản phẩm.</div>';
   setTimeout(anhNap,0);
 }
 /* Tên chỉ còn trong đơn cũ (không có trong tab Sản phẩm), vd viết hoa khác hoặc tên cũ trước khi gộp */
@@ -1821,7 +1823,7 @@ async function saveGv(inp){var sp=inp.getAttribute("data-gv"),raw=inp.value.trim
   if(raw!==""&&!(v>0)){inp.classList.add("bad");return}
   inp.classList.remove("bad","ok");inp.disabled=true;
   try{await srv("giaVon",{sp:sp,gia:v});var p=findProd(sp);if(p)p.giaNhap=v;inp.disabled=false;inp.classList.add("ok");inp.value=v?v.toLocaleString("vi-VN"):"";
-    toast(v?"Đã lưu giá vốn "+sp+": "+money(v):"Đã xoá giá vốn "+sp);if(S.kGv)setTimeout(renderKho,600)}
+    toast(v?"Đã lưu giá vốn "+sp+": "+money(v):"Đã xoá giá vốn "+sp);if(S.kF)setTimeout(renderKho,600)}
   catch(e){inp.disabled=false;inp.classList.add("bad");toast("Chưa lưu được: "+(e&&e.message||e))}}
 /* ---------- Nhập đơn ---------- */
 var F={seller:"",lines:[]};
@@ -3422,7 +3424,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "255"; var APP_DATE = "24/12/2026";
+var APP_VER = "256"; var APP_DATE = "24/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
