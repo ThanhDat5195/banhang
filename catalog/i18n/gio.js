@@ -217,7 +217,7 @@
     o.className = "da-nhan";
     o.dataset.khongDich = "";
     o.style.cssText = "margin:0 0 10px;color:#4ade80;font-weight:700";
-    o.textContent = "✓ " + T("Shop đã nhận đơn của bạn") + ". " + T("Mã đơn") + ": " + soDon(docDon().don.id);
+    o.innerHTML = `✓ ${esc(T("Shop đã nhận đơn của bạn"))}<br><span style="color:#fff">${esc(T("Mã đơn"))}: ${soDon(docDon().don.id)}</span>`;
     p.before(o);
   };
   const chuyen = async (d) => {
