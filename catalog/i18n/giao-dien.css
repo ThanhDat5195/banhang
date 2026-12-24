@@ -28,13 +28,13 @@ h1,h2,h3,.site-header .nav,.site-header .nav a,.product-tabs a,.service-item spa
 /* Bốn cam kết */
 .service-item span,.services article span{color:#f6c343!important;font-weight:600!important;letter-spacing:.03em}
 /* Sản phẩm */
-.product-tabs a{font-weight:700!important;letter-spacing:.01em;color:#f6c343!important}
-#products .category-title{padding-left:14px;border-left:4px solid var(--do);font-weight:700!important;color:#f6c343!important}
-#products .catalog-sidebar{border-color:var(--vien)!important}#products .catalog-sidebar h3{font-weight:700;color:#f6c343!important}
+.product-tabs a{font-weight:700!important;letter-spacing:.01em;color:var(--vang-nhat)!important}
+#products .category-title{padding-left:14px;border-left:4px solid var(--do);font-weight:700!important;color:var(--vang-nhat)!important}
+#products .catalog-sidebar{border-color:var(--vien)!important}#products .catalog-sidebar h3{font-weight:700;color:var(--vang-nhat)!important}
 #products .catalog-menu a{font-weight:500}
 #products .catalog-menu a:hover{background:#2a2a2f;color:#fff}#products .catalog-menu a.active{background:var(--do);border-color:var(--do);color:#fff}
-#products .category-more{background:var(--do)!important;border:1px solid #ff5a6b!important;color:#fff!important;box-shadow:0 0 12px rgba(236,34,57,.45)!important;font-weight:700}
-#products .category-more:hover{background:var(--do-sang)!important}#products .category-more span{background:#fff!important;color:var(--do)!important}
+#products .category-more{background:var(--do)!important;border:0!important;color:#fff!important;box-shadow:none!important;font-weight:700}
+#products .category-more:hover{background:var(--do-sang)!important}#products .category-more span{background:none!important;color:#fff!important}
 #products .product-card h3{font-family:var(--chu-thuong)!important;font-size:.84rem!important;font-weight:500!important;line-height:1.3!important}
 .catalog-price strong,[data-product-modal-price]{color:var(--gia)!important}
 /* Khung chi tiết */
@@ -111,9 +111,12 @@ h1,h2,h3,.site-header .nav,.site-header .nav a,.product-tabs a,.service-item spa
 .header-search input::placeholder{color:var(--chu-do)!important;opacity:1}
 .header-search svg,.location-icon,.location-icon *{stroke:var(--chu-do)!important}
 .site-header .nav a:hover,.site-header .nav a:focus-visible{color:#ff97a1!important}
-/* Thẻ sản phẩm: giá, Liên Hệ, số lượng và nút Thêm cùng một tông vàng nhạt */
-#products .gia-lh .catalog-price strong,#products .gia-lh .catalog-contact,#products .ti-sl :is(button,input){color:var(--vang-nhat)!important}
-#products .gia-lh .catalog-contact,#products .ti-sl{border-color:#a8976a!important}
+/* Thẻ sản phẩm: chỉ giá và nút Thêm màu vàng nhạt, còn lại trung tính cho đỡ rối */
+#products .gia-lh .catalog-price strong{color:var(--vang-nhat)!important}
+#products .gia-lh .catalog-contact,#products .ti-sl :is(button,input){color:#d6d6db!important}
+#products .gia-lh .catalog-contact{font-weight:500!important}
+#products .gia-lh .catalog-contact,#products .ti-sl{border-color:#3a3a40!important;background:transparent!important}
+#products .gia-lh .catalog-contact:hover{background:#2a2a2f!important}
 /* Chân trang gọn, chữ nhỏ */
 .site-footer .site-footer-inner{gap:18px 28px!important;padding-top:22px!important;padding-bottom:18px!important}
 .site-footer h2{font-size:1.15rem!important;line-height:1.25!important}
