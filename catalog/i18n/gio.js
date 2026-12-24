@@ -195,7 +195,7 @@
       return `${i + 1}. ${t}${ngoai && t !== goc ? ` (${goc})` : ""} x ${m.n}${m.gia ? " = " + N.gia(m.gia * m.n) : ""}`;
     });
     const s = tong(), hien = N.gia(s);
-    return [T("Chào Ti-Billiards, mình muốn đặt") + ":", ...dong, ...(s ? [`${T("Tổng tiền")}: ${hien}${hien.startsWith("$") ? ` (${vnd(s)})` : ""}`] : []), ...[["ten", "Họ và tên"], ["lh", "Liên hệ qua"], ["dc", "Địa chỉ giao hàng"], ["gc", "Ghi chú"]].filter(([k]) => (khach[k] || "").trim()).map(([k, t]) => `${T(t)}${k === "lh" ? " " + T(khach.app) : ""}: ${khach[k].trim()}`)].join("\n");
+    return [T("Chào Ti-Billiards, mình muốn đặt") + ":", ...dong, ...(s ? [`${T("Tổng tiền")}: ${hien}${hien.startsWith("$") ? ` (${vnd(s)})` : ""}`] : []), ...[["ten", "Họ và tên"], ["lh", "Liên hệ qua"], ["dc", "Địa chỉ giao hàng"], ["gc", "Ghi chú"]].filter(([k]) => (khach[k] || "").trim()).map(([k, t]) => `${T(t)}${k === "lh" ? " " + T(khach.app) : ""}: ${khach[k].trim()}`), ...(ngoai ? [`[Đơn từ web, khách nói tiếng ${N.tieng()}]`] : [])].join("\n");
   };
   const oTrang = document.querySelector("[data-trang-gio]");
   const moGio = () => { if (!oTrang) location.href = "/gio-hang.html" + (/[?&]lang=(\w+)/.test(location.search) ? "?lang=" + N.ngu : ""); };
@@ -261,7 +261,7 @@
         if (k === "Zalo") window.open("https://zalo.me/0979964459", "_blank", "noopener");
         else if (k === "Messenger") window.open("https://m.me/ticues", "_blank", "noopener");
         else if (k === "WeChat") N.hop(k);
-        else N[k.toLowerCase()]();
+        else N[k.toLowerCase()](N.loiChao());
         return;
       }
       if (b.dataset.bo) gio.splice(+b.dataset.bo, 1);
