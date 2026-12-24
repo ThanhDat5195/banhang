@@ -144,6 +144,7 @@
   const them = (mon, n) => {
     const cu = gio.find((m) => m.ten === mon.ten && m.loai === mon.loai);
     if (cu) { cu.n = Math.min(999, cu.n + n); cu.gia = mon.gia; } else gio.push({ ...mon, n });
+    window.tiDem?.("add_to_cart", { items: [{ item_name: mon.ten, quantity: n }] });
     luu();
   };
   document.addEventListener("click", (e) => {
@@ -275,7 +276,7 @@
     });
     oTrang.addEventListener("change", (e) => { if (e.target.dataset.i) { gio[+e.target.dataset.i].n = Math.min(999, Math.max(1, parseInt(e.target.value, 10) || 1)); luu(); } });
     oTrang.addEventListener("input", (e) => { if (e.target.name) { oLienHe(); khach[e.target.name] = e.target.value; try { sessionStorage.setItem("ti_khach", JSON.stringify(khach)); } catch (e) {} } });
-    oTrang.addEventListener("submit", (e) => { e.preventDefault(); N.lienHe("", don()); });
+    oTrang.addEventListener("submit", (e) => { e.preventDefault(); window.tiDem?.("gio_gui"); N.lienHe("", don()); });
   }
 
   /* Danh mục: ô sáng chạy theo mục đang xem khi cuộn; điện thoại chỉ có một ô ghi mục đang xem, bấm thì xổ danh sách nhỏ bên phải, lướt để chọn */
