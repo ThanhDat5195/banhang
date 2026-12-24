@@ -200,6 +200,43 @@
     const s = tong(), hien = N.gia(s);
     return [T("Chào Ti-Billiards, mình muốn đặt") + ":", ...dong, ...(s ? [`${T("Tổng tiền")}: ${hien}${hien.startsWith("$") ? ` (${vnd(s)})` : ""}`] : []), ...[["ten", "Họ và tên"], ["lh", "Liên hệ qua"], ["dc", "Địa chỉ giao hàng"], ["gc", "Ghi chú"]].filter(([k]) => (khach[k] || "").trim()).map(([k, t]) => `${T(t)}${k === "lh" ? " " + T(khach.app) : ""}: ${khach[k].trim()}`), ...(ngoai ? [`[Đơn từ web, khách nói tiếng ${N.tieng()}]`] : [])].join("\n");
   };
+  /* Gửi đơn về app của shop (mục Website > Đơn đặt web). Giữ lại trên máy khách tới khi máy chủ nhận được, cùng một đơn chỉ gửi một lần */
+  const MAY = "https://script.google.com/macros/s/AKfycbxTFQrnAB2BxAikS0s8jC9gHJwh7bJejOyteaBe_dV8hnBLQQlfg-7N2bQhfd3IIeoiaQ/exec";
+  let daNhan = false;
+  const docDon = () => { try { return JSON.parse(localStorage.getItem("ti_don")) || null; } catch (e) { return null; } };
+  const ghiDon = (d) => { try { localStorage.setItem("ti_don", JSON.stringify(d)); } catch (e) {} };
+  const baoNhan = () => {
+    const p = daNhan && document.querySelector(".ti-hop[open] .ti-ds");
+    if (!p || p.parentNode.querySelector(".da-nhan")) return;
+    const o = document.createElement("p");
+    o.className = "da-nhan";
+    o.dataset.khongDich = "";
+    o.style.cssText = "margin:0 0 10px;color:#4ade80;font-weight:700";
+    o.textContent = "✓ " + T("Shop đã nhận đơn của bạn");
+    p.before(o);
+  };
+  const chuyen = async (d) => {
+    for (let lan = 0; lan < 3; lan++) {
+      try {
+        const r = await (await fetch(MAY, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "webDon", data: d.don }), keepalive: true })).json();
+        const nay = docDon();
+        if (r.ok && (!nay || nay.don.id === d.don.id)) { ghiDon({ ...d, xong: 1 }); daNhan = true; baoNhan(); }
+        /* Máy chủ trả lời nhưng từ chối thì gửi lại cũng vậy */
+        return;
+      } catch (e) { await new Promise((ok) => setTimeout(ok, 3000 * (lan + 1))); }
+    }
+  };
+  const guiVe = () => {
+    const s = tong(), k = (x) => (khach[x] || "").trim();
+    const nd = { ten: k("ten"), app: khach.app, lh: k("lh"), dc: k("dc"), gc: k("gc"), ngu: N.ngu, tien: s ? N.gia(s) : "", mon: gio.filter((m) => !m.het).map(({ ten, loai, n, gia }) => ({ ten, loai, n, gia })) };
+    const dau = JSON.stringify([nd.ten, nd.app, nd.lh, nd.dc, nd.gc, nd.mon]), cu = docDon();
+    if (cu && cu.dau === dau && Date.now() - cu.luc < 864e5) { daNhan = !!cu.xong; if (!cu.xong) chuyen(cu); return; }
+    daNhan = false;
+    const d = { dau, luc: Date.now(), don: { id: Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(8)), (x) => (x % 36).toString(36)).join(""), ...nd } };
+    ghiDon(d);
+    chuyen(d);
+  };
+  { const cu = docDon(); if (cu && !cu.xong && Date.now() - cu.luc < 3 * 864e5) chuyen(cu); }
   const oTrang = document.querySelector("[data-trang-gio]");
   const moGio = () => { if (!oTrang) location.href = "/gio-hang.html" + (/[?&]lang=(\w+)/.test(location.search) ? "?lang=" + N.ngu : ""); };
   /* Ô liên hệ đổi theo ứng dụng khách chọn: số điện thoại, ID hoặc email */
@@ -276,7 +313,7 @@
     });
     oTrang.addEventListener("change", (e) => { if (e.target.dataset.i) { gio[+e.target.dataset.i].n = Math.min(999, Math.max(1, parseInt(e.target.value, 10) || 1)); luu(); } });
     oTrang.addEventListener("input", (e) => { if (e.target.name) { oLienHe(); khach[e.target.name] = e.target.value; try { sessionStorage.setItem("ti_khach", JSON.stringify(khach)); } catch (e) {} } });
-    oTrang.addEventListener("submit", (e) => { e.preventDefault(); window.tiDem?.("gio_gui"); N.lienHe("", don()); });
+    oTrang.addEventListener("submit", (e) => { e.preventDefault(); window.tiDem?.("gio_gui"); guiVe(); N.lienHe("", don()); baoNhan(); });
   }
 
   /* Danh mục: ô sáng chạy theo mục đang xem khi cuộn; điện thoại chỉ có một ô ghi mục đang xem, bấm thì xổ danh sách nhỏ bên phải, lướt để chọn */

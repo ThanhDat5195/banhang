@@ -1,6 +1,6 @@
 // Lưu sẵn giao diện app để mở được khi không có mạng.
 // Khi sửa app, tăng số phiên bản này để máy tải bản mới.
-var VER = 'banhang-v267';
+var VER = 'banhang-v268';
 var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
@@ -31,9 +31,10 @@ self.addEventListener('fetch', function (e) {
 // Bấm vào thông báo tin nhắn: mở lại app
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
+  var dw = e.notification.tag === 'bh-dweb';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
-    for (var i = 0; i < cs.length; i++) { if ('focus' in cs[i]) return cs[i].focus(); }
-    return self.clients.openWindow('./');
+    for (var i = 0; i < cs.length; i++) { if ('focus' in cs[i]) { if (dw) cs[i].postMessage({ mo: 'dweb' }); return cs[i].focus(); } }
+    return self.clients.openWindow(dw ? './#dweb' : './');
   }));
 });
 // Thông báo đẩy: không chứa nội dung tin, chỉ báo có tin mới và tăng số trên biểu tượng app
@@ -73,9 +74,30 @@ function nhacThu() {
     });
   });
 }
+// Đơn đặt từ web: máy chủ chỉ cho biết giờ của đơn mới nhất, không kèm thông tin khách
+function dwThu() {
+  return nhacDoc('./__lich').then(function (L) {
+    if (!L || !L.u) return false;
+    var hoi = fetch(L.u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'webDonLuc' }), redirect: 'follow' }).then(function (r) { return r.json(); });
+    var het = new Promise(function (ok) { setTimeout(function () { ok(null); }, 6000); });
+    return Promise.race([hoi, het]).catch(function () { return null; }).then(function (r) {
+      r = r && (r.data || r);
+      if (!r || !r.luc || Date.now() - r.luc > 15 * 60000) return false;
+      return nhacDoc('./__dw_da').then(function (da) {
+        if (da && da.luc >= r.luc) return false;
+        return caches.open('bh-bao').then(function (c) { return c.put('./__dw_da', new Response(JSON.stringify({ luc: r.luc }))); }).then(function () {
+          return self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        }).then(function (cs) {
+          cs.forEach(function (c) { try { c.postMessage({ bao: 'moi' }); } catch (x) {} });
+          return self.registration.showNotification('🛒 Đơn đặt web', { body: 'Có đơn đặt từ web. Bấm để xem.', tag: 'bh-dweb', renotify: true, icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [200, 100, 200] });
+        }).then(function () { return true; });
+      });
+    });
+  }).catch(function () { return false; });
+}
 self.addEventListener('push', function (e) {
   var apple = /iPhone|iPad|iPod|Macintosh/.test(self.navigator.userAgent || '');
-  e.waitUntil(nhacThu().catch(function () { return false; }).then(function (laNhac) { if (laNhac) return; return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+  e.waitUntil(Promise.all([nhacThu().catch(function () { return false; }), dwThu()]).then(function (la) { if (la[0] || la[1]) return; return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
     var dangXem = cs.some(function (c) { return c.visibilityState === 'visible'; });
     cs.forEach(function (c) { try { c.postMessage({ bao: 'moi' }); } catch (x) {} });
     if (dangXem && !apple) return;
