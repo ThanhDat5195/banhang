@@ -1327,11 +1327,11 @@ function wbGop(L,ten){var m={},k=[];(L||[]).forEach(function(r){var t=ten(r[0]);
 function wbBang(t,sub,L){var mx=L.reduce(function(a,r){return Math.max(a,r[1])},0);
   return '<div class="card"><b>'+t+'</b> <span class="mute" style="font-size:12.5px">'+sub+'</span><div style="margin-top:6px">'+(L.length?L.map(function(r){return '<div class="wbR"><span title="'+esc(r[0])+'">'+esc(r[0])+'</span><div class="wbB"><i style="width:'+(mx?Math.max(3,r[1]/mx*100):0)+'%"></i></div><b>'+wbSo(r[1])+'</b></div>'}).join(""):'<div class="mute">Chưa có dữ liệu.</div>')+'</div></div>'}
 /* ---------- Marketing: gửi sản phẩm cho khách, món được quan tâm, việc nên làm ----------
-   Link /?sp=<mã món>&utm_source=<nơi gửi> và các sự kiện lh_*, gio_gui do catalog/i18n/theo-doi.js trên web xử lý */
+   Link /?sp=<tên món không dấu>&utm_source=<nơi gửi> và các sự kiện lh_*, gio_gui do catalog/i18n/theo-doi.js trên web xử lý */
 var MK_LH={lh_zalo:"Zalo",lh_goi:"Gọi điện",lh_messenger:"Messenger",lh_whatsapp:"WhatsApp",lh_telegram:"Telegram",lh_wechat:"WeChat",lh_email:"Email",gio_gui:"🛒 Bấm gửi đơn"};
 var MK_NOI={zalo:"Zalo",facebook:"Facebook",khac:"Khác"};
 function mkMon(L){L=(L||[]).filter(function(r){return r[0]&&r[0]!=="(not set)"});return wbBang("Món được quan tâm","lượt xem · 🛒 thêm giỏ",L.map(function(r){return [(r[2]?"🛒"+r[2]+" ":"")+r[0],r[1]]}))}
-function mkLink(L){return wbBang("Khách vào từ link đã gửi","lượt truy cập",L.map(function(r){var p=wspMon(r[0]);return [(MK_NOI[r[1]]||r[1])+" · "+(p?p.ten:r[0]),r[2]]}))}
+function mkLink(L){return wbBang("Khách vào từ link đã gửi","lượt truy cập",L.map(function(r){var p=mkTim(r[0]);return [(MK_NOI[r[1]]||r[1])+" · "+(p?p.ten:r[0]),r[2]]}))}
 function mkDaGui(){try{return JSON.parse(localStorage.getItem("mk_gui"))||{}}catch(e){return {}}}
 /* Số lượng bán 60 ngày qua của từng món trên web, tính theo tên món đã ghép */
 function mkBan(){var tu=new Date();tu.setDate(tu.getDate()-60);var moc=tu.getFullYear()*1e4+(tu.getMonth()+1)*100+tu.getDate(),B={},R={};
@@ -1356,7 +1356,10 @@ function mkChon(){wspKho();var dl=$("dlg"),L=(WSP.sp||[]).filter(function(p){ret
   var B=mkBan();L.sort(function(a,b){return B[b.id]-B[a.id]});
   function ve(){var w=boDau($("mkTim").value).trim().split(/\s+/);$("mkDs").innerHTML=L.filter(function(p){var t=boDau(p.ten);return w.every(function(x){return t.indexOf(x)>=0})}).map(function(p){return '<button data-mk="'+esc(p.id)+'"><img alt="" loading="lazy" src="'+esc(wspAnh(p.anh,1))+'"><span>'+esc(p.ten)+'</span><small>'+esc(p.het?"Hết hàng":wspGia(p.gia))+'</small></button>'}).join("")||'<div class="mute">Không thấy món nào.</div>'}
   $("mkTim").oninput=ve;$("mkDong").onclick=closeDlg;$("mkDs").onclick=function(e){var b=e.target.closest("[data-mk]");if(b)mkSoan(b.dataset.mk)};$("dlgWrap").classList.remove("hidden");dl.scrollTop=0;ve()}
-function mkLinkCua(id,noi){return WSP_WEB+"?sp="+encodeURIComponent(id)+"&utm_source="+noi+"&utm_medium=social"}
+/* Tên món không dấu trong link, phải giống tiSlug trong theo-doi.js và slug trong sp.php trên hosting. Hai món trùng tên thì dùng mã */
+function mkSlug(t){return boDau(t).trim().replace(/ /g,"-")}
+function mkTim(m){return wspMon(m)||(WSP.sp||[]).filter(function(p){return mkSlug(p.ten)===m})[0]}
+function mkLinkCua(id,noi){var p=wspMon(id),s=p&&mkSlug(p.ten),k=(WSP.sp||[]).filter(function(x){return !x.an&&mkSlug(x.ten)===s});return WSP_WEB+"?sp="+(s&&k.length===1?s:encodeURIComponent(id))+"&utm_source="+noi+"&utm_medium=social"}
 function mkLoi(p,noi){var m=String(p.mota||"").replace(/\r/g,"").replace(/✔\uFE0F?\s*/g,"✔ ").replace(/[ \t]+\n/g,"\n").replace(/\n{2,}/g,"\n").trim();if(m.length>450)m=m.slice(0,450).replace(/\s+\S*$/,"")+"…";
   return [p.ten.trim(),wspGia(p.gia)?"Giá: "+p.gia:"",m,"Xem và đặt hàng: "+mkLinkCua(p.id,noi),"Zalo, điện thoại: 0979 964 459"].filter(Boolean).join("\n")}
 /* Ảnh để gửi: bản nhẹ của web nằm cùng chỗ với app; Zalo không nhận webp nên đổi sang jpg. Món mới chưa có bản nhẹ thì lấy ảnh trong Tồn kho */
@@ -3481,7 +3484,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "264"; var APP_DATE = "24/12/2026";
+var APP_VER = "265"; var APP_DATE = "24/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();

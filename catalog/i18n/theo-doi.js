@@ -1,5 +1,6 @@
 /* Marketing cho tibilliards.com, i18n.js tự tải tệp này:
-   - Link riêng cho từng món: /?sp=<mã món> mở thẳng khung chi tiết của món (app Ann-Store tạo link này).
+   - Link riêng cho từng món: /?sp=taro-bumper-longoni (tên món không dấu) mở thẳng khung chi tiết của món. Link cũ dùng mã món vẫn chạy.
+     Ảnh, tên món khi chia sẻ và sitemap.xml do sp.php trên hosting làm (nguồn: thư mục dự án app-quan-ly/web-tibilliards/link-mon).
    - Đếm trong Google Analytics: lh_<kênh> = khách bấm liên hệ, view_item = xem món, add_to_cart = thêm vào giỏ, gio_gui = gửi đơn.
    App đọc lại các số này ở mục Website > Marketing. Không gửi tên, số điện thoại hay nội dung khách nhập. */
 (() => {
@@ -38,16 +39,28 @@
   }
 
   /* Link riêng của món: chờ danh sách lên, món nằm sau nút Xem thêm thì mở danh mục đó trước */
+  const tiSlug = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  /* Món đã đổi tên thì link cũ không khớp hẳn: lấy món trùng nhiều chữ nhất, phải trùng từ 60% trở lên */
+  const timMon = (ds) => {
+    const dung = ds.find((x) => String(x.id) === ma) || ds.find((x) => tiSlug(x.name) === ma.toLowerCase());
+    if (dung) return dung;
+    const chu = new Set(ma.toLowerCase().split("-"));
+    const [diem, mon] = ds.reduce((a, x) => {
+      const c = new Set(tiSlug(x.name).split("-")), chung = [...c].filter((t) => chu.has(t)).length, d = chung / Math.max(c.size, chu.size);
+      return d > a[0] ? [d, x] : a;
+    }, [0.59, null]);
+    return mon;
+  };
   const ma = new URLSearchParams(location.search).get("sp"), luoi = document.querySelector("[data-products-grid]");
   if (!ma || !luoi) return;
   let thoi = false;
   ["wheel", "touchstart", "pointerdown", "keydown"].forEach((t) => addEventListener(t, () => { thoi = true; }, { once: true, passive: true }));
   fetch("/api/catalog.php", { cache: "no-store" }).then((r) => r.json()).then((d) => {
-    const p = (d.products || []).find((x) => String(x.id) === ma), nut = (s) => luoi.querySelector(s);
+    const p = timMon(d.products || []), nut = (s) => luoi.querySelector(s);
     let lan = 0, daMo = false;
     const thu = () => {
       if (thoi) return;
-      const the = p && nut(`[data-product-id="${CSS.escape(ma)}"]`);
+      const the = p && nut(`[data-product-id="${CSS.escape(p.id)}"]`);
       /* Danh sách mẫu viết sẵn trong trang dùng trùng mã với món khác, nên phải khớp cả tên */
       if (the && N.chuGoc(the.querySelector("h3")).trim() === String(p.name || "").trim()) {
         the.scrollIntoView({ block: "center", behavior: "instant" });
