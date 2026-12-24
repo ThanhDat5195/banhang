@@ -151,9 +151,11 @@
     .ti-hop{border:1px solid #4a4a52;border-radius:14px;padding:18px;margin:auto;width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:#121213;color:#f6f4ef;text-align:center;font:16px/1.45 "Saira",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     .ti-hop::backdrop{background:rgba(0,0,0,.75)}
     .ti-hop h2{margin:4px 44px 12px;font-size:20px;line-height:1.3;color:#fff}.ti-hop img{display:block;width:100%;height:auto;border-radius:10px;background:#fff}.ti-hop p{margin:12px 0 0}.ti-hop p+p{margin-top:8px;color:#b9b5ac;font-size:14px}
-    .ti-hop button{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:22px;cursor:pointer}
+    .ti-hop>button{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:22px;cursor:pointer}
     .ti-hop a{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:14px;border-radius:9px;background:#1fae54;color:#fff;font-weight:700;text-decoration:none}
     .ti-hop p.sp{margin:-6px 0 12px;color:#f6f4ef;font-size:16px;font-weight:600}
+    .ti-hoi{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;text-align:left}.ti-hoi small{flex:1 0 100%;color:#b9b5ac;font-size:14px}.ti-hoi button{min-height:40px;padding:0 12px;border:1px solid #4a4a52;border-radius:20px;background:none;color:#f6f4ef;font-family:inherit;font-size:14px;font-weight:500;line-height:1.2;cursor:pointer}.ti-hoi button[aria-pressed=true]{border-color:#d9b66a;background:rgba(217,182,106,.16);color:#e8cb8a}.ti-hoi button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    .ti-hop .gio-vn b{color:#f6f4ef;font-weight:600}
     .ti-ds{display:grid;gap:8px}.ti-hop .ti-ds a{justify-content:flex-start;gap:12px;min-height:54px;margin:0;padding:6px 12px;background:#1f1f22;text-align:left}.ti-hop .ti-ds a:hover{background:#2c2c30}
     .ti-ds .ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%}.ti-ds .ic svg{width:24px;height:24px;fill:#fff}.ti-ds i{font:800 12px/1 system-ui,sans-serif}
     .ti-ds b,.ti-ds small{display:block;line-height:1.3}.ti-ds small{color:#b9b5ac;font-size:14px;font-weight:400}.ti-hop .ti-ds+p{color:#b9b5ac;font-size:14px}
@@ -261,9 +263,17 @@
     a.remove();
     if (!ok) navigator.clipboard?.writeText(t).catch(() => {});
   };
+  /* Khách nước ngoài: câu hỏi bằng tiếng của khách, kèm một dòng tiếng Việt cho shop đọc */
+  const TIENG = { en: "Anh", zh: "Trung", ja: "Nhật", ko: "Hàn" }, HOI = ["Giá", "Còn hàng không", "Phí gửi tới nước tôi"];
+  const loiChao = (kem, tenGoc, hoi = []) => {
+    const c = (t) => dich(t, false), dong = [c("Chào Ti-Billiards, mình muốn hỏi về") + (kem ? ": " + kem : " Ti-Billiards"), ...hoi.map((h) => "- " + c(h))];
+    if (ngu !== "vi") dong.push(`[Khách nói tiếng ${TIENG[ngu]}${tenGoc ? ", hỏi về: " + tenGoc : ""}${hoi.length ? ". Cần biết: " + hoi.join(", ").toLowerCase() : ""}]`);
+    return dong.join("\n");
+  };
   const lienHe = (tenGoc, don) => {
     const n = tenGoc ? ten(tenGoc) : "", kem = n && n !== tenGoc ? `${n} (${tenGoc})` : n;
-    const tin = don || dich("Chào Ti-Billiards, mình muốn hỏi về", false) + (kem ? ": " + kem : " Ti-Billiards");
+    const hoi = new Set(), soan = () => don || loiChao(kem, tenGoc, HOI.filter((h) => hoi.has(h)));
+    let tin = soan();
     const ma = encodeURIComponent(tin);
     const GOI = ["Gọi điện", "0979 964 459", IC_GOI, "#1a9be8", "tel:" + (ngu === "vi" ? "0979964459" : "+84979964459")];
     const MES = ["Messenger", "Ti-Billiards", IC_MES, "#7a4df5", "https://m.me/ticues?text=" + ma];
@@ -275,10 +285,18 @@
     const d = document.createElement("dialog");
     d.className = "ti-hop";
     d.setAttribute("aria-label", "Liên hệ");
-    d.innerHTML = `<button type="button" aria-label="Đóng">✕</button><h2>${don ? "Gửi đơn hàng" : "Liên hệ"}</h2><p class="sp"></p><div class="ti-ds">${ds.map(([t, so, ic, mau, link, k]) => `<a href="${link}" data-k="${k || ""}" ${/^http/.test(link) ? 'target="_blank" rel="noopener"' : ""}><span class="ic" style="background:${mau}">${ic}</span><span><b>${t}</b><small>${so}</small></span></a>`).join("")}</div><p>${don ? "Đơn hàng được chép sẵn, chỉ cần dán vào ô chat." : "Câu hỏi kèm tên sản phẩm được chép sẵn, chỉ cần dán vào ô chat."}</p>`;
+    d.innerHTML = `<button type="button" aria-label="Đóng">✕</button><h2>${don ? "Gửi đơn hàng" : "Liên hệ"}</h2><p class="sp"></p>${ngu !== "vi" && !don ? `<div class="ti-hoi"><small>Bạn muốn hỏi gì</small>${HOI.map((h, i) => `<button type="button" data-h="${i}" aria-pressed="false">${h}</button>`).join("")}</div>` : ""}<div class="ti-ds">${ds.map(([t, so, ic, mau, link, k]) => `<a href="${link}" data-k="${k || ""}" ${/^http/.test(link) ? 'target="_blank" rel="noopener"' : ""}><span class="ic" style="background:${mau}">${ic}</span><span><b>${t}</b><small>${so}</small></span></a>`).join("")}</div><p>${don ? "Đơn hàng được chép sẵn, chỉ cần dán vào ô chat." : "Câu hỏi kèm tên sản phẩm được chép sẵn, chỉ cần dán vào ô chat."}</p>${ngu !== "vi" ? `<p class="gio-vn"><span>Bây giờ ở Việt Nam là</span> <b>${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" })}</b></p>` : ""}`;
     if (tenGoc) d.querySelector(".sp").textContent = tenGoc; else d.querySelector(".sp").remove();
     d.addEventListener("click", (e) => {
-      const a = e.target.closest("a");
+      const a = e.target.closest("a"), h = e.target.closest("[data-h]");
+      if (h) {
+        const k = HOI[h.dataset.h], bat = !hoi.has(k), cu = encodeURIComponent(tin);
+        if (bat) hoi.add(k); else hoi.delete(k);
+        h.setAttribute("aria-pressed", bat);
+        tin = soan();
+        d.querySelectorAll(".ti-ds a").forEach((x) => x.setAttribute("href", x.getAttribute("href").replace(cu, () => encodeURIComponent(tin))));
+        return;
+      }
       if (e.target === d || e.target.closest("button")) return d.close();
       if (!a) return;
       chep(tin);
@@ -310,7 +328,7 @@
     /* Nút nổi: WhatsApp, Telegram, WeChat ở mọi ngôn ngữ, Zalo chỉ ở tiếng Việt; trên điện thoại gộp vào một nút chat */
     const zalo = document.querySelector(".floating-contact .zalo");
     if (zalo) {
-      [["WeChat", "nn-wc", IC_WC, () => hop("WeChat")], ["Telegram", "nn-tg", IC_TG, () => telegram()], ["WhatsApp", "nn-wa", IC_WA, () => whatsapp()]].forEach(([t, lop, ic, mo]) => {
+      [["WeChat", "nn-wc", IC_WC, () => hop("WeChat")], ["Telegram", "nn-tg", IC_TG, () => telegram(loiChao())], ["WhatsApp", "nn-wa", IC_WA, () => whatsapp(loiChao())]].forEach(([t, lop, ic, mo]) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = zalo.className + " nn " + lop;
@@ -331,7 +349,7 @@
     /* Trang Liên hệ: thẻ Zalo đổi thành WhatsApp, Telegram và WeChat */
     const the = document.querySelector(".contact-info-card [data-zalo-open]")?.closest(".contact-info-card");
     if (the) {
-      [["WeChat", "Dat", "Mở QR WeChat", () => hop("WeChat")], ["Telegram", "+84 989 036 939", "Chat ngay", () => telegram()], ["WhatsApp", "+84 989 036 939", "Chat ngay", () => whatsapp()]].forEach(([t, so, chuNut, mo]) => {
+      [["WeChat", "Dat", "Mở QR WeChat", () => hop("WeChat")], ["Telegram", "+84 989 036 939", "Chat ngay", () => telegram(loiChao())], ["WhatsApp", "+84 989 036 939", "Chat ngay", () => whatsapp(loiChao())]].forEach(([t, so, chuNut, mo]) => {
         const c = document.createElement("article");
         c.className = "contact-info-card nn";
         c.innerHTML = `<span>${t}</span><strong>${so}</strong><button type="button">${chuNut}</button>`;
@@ -387,7 +405,7 @@
     if (m === "vi" || !gio || /Ho_Chi_Minh|Saigon/.test(gio)) return "vi";
     return NGU[m] ? m : "en";
   };
-  window.tiNgonNgu = { bieuTuong: { WhatsApp: IC_WA, Telegram: IC_TG, WeChat: IC_WC, Messenger: IC_MES }, dich: ten, cau: (s) => dich(s, false), doi: (l) => doi(l, true), hop, whatsapp, telegram, lienHe, chuGoc, gia: (v) => ngu === "vi" && tien === "VND" ? v.toLocaleString("vi-VN") + "đ" : gia(v + "đ", false), get tien() { return tien; }, get ngu() { return ngu; } };
+  window.tiNgonNgu = { bieuTuong: { WhatsApp: IC_WA, Telegram: IC_TG, WeChat: IC_WC, Messenger: IC_MES }, dich: ten, cau: (s) => dich(s, false), doi: (l) => doi(l, true), hop, whatsapp, telegram, lienHe, loiChao, tieng: () => TIENG[ngu] || "", chuGoc, gia: (v) => ngu === "vi" && tien === "VND" ? v.toLocaleString("vi-VN") + "đ" : gia(v + "đ", false), get tien() { return tien; }, get ngu() { return ngu; } };
 
   const chay = () => {
     dungNut();
