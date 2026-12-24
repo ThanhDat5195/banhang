@@ -278,7 +278,7 @@
     oTrang.addEventListener("submit", (e) => { e.preventDefault(); N.lienHe("", don()); });
   }
 
-  /* Danh mục: ô sáng chạy theo mục đang xem khi cuộn; điện thoại có thêm nút mở danh sách nhỏ bên phải, lướt để chọn */
+  /* Danh mục: ô sáng chạy theo mục đang xem khi cuộn; điện thoại chỉ có một ô ghi mục đang xem, bấm thì xổ danh sách nhỏ bên phải, lướt để chọn */
   const mucLuc = document.querySelector("[data-categories-menu]"), thanhMuc = mucLuc?.closest(".catalog-sidebar");
   if (luoi && thanhMuc) {
     const nho = matchMedia("(max-width: 1060px)");
@@ -293,7 +293,6 @@
       const moi = link.find((x) => x.dataset.categoryFilter === ten);
       if (!moi || moi.classList.contains("active")) return;
       link.forEach((x) => x.classList.toggle("active", x === moi));
-      if (nho.matches) mucLuc.scrollTo({ left: moi.offsetLeft - mucLuc.offsetLeft - (mucLuc.clientWidth - moi.offsetWidth) / 2, behavior: "smooth" });
     };
     addEventListener("scroll", () => { if (!cho) { cho = true; requestAnimationFrame(theo); } }, { passive: true });
 
@@ -305,9 +304,9 @@
     const nutXo = document.createElement("button"), dsXo = document.createElement("div");
     nutXo.type = "button";
     nutXo.className = "ti-xo";
-    nutXo.setAttribute("aria-label", "Danh mục sản phẩm");
+    nutXo.dataset.khongDich = "";
     nutXo.setAttribute("aria-expanded", "false");
-    nutXo.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+    nutXo.innerHTML = `<span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
     dsXo.className = "ti-xo-ds";
     dsXo.dataset.khongDich = "";
     dsXo.hidden = true;
@@ -327,6 +326,12 @@
     });
     document.addEventListener("pointerdown", (e) => { if (!dsXo.hidden && !dsXo.contains(e.target) && !nutXo.contains(e.target)) xo(false); }, true);
     addEventListener("keydown", (e) => { if (e.key === "Escape" && !dsXo.hidden) { xo(false); nutXo.focus(); } });
+    const ghiTen = () => {
+      const ten = (mucLuc.querySelector("a.active") || mucLuc.querySelector("a"))?.textContent.trim() || "", o = nutXo.firstElementChild;
+      if (o.textContent !== ten) o.textContent = ten;
+    };
+    new MutationObserver(ghiTen).observe(mucLuc, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] });
+    ghiTen();
     thanhMuc.append(nutXo, dsXo);
   }
 
