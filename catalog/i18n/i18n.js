@@ -378,6 +378,7 @@
   const baoKhung = () => document.querySelectorAll("iframe[src*='app.tibilliards.com/catalog']").forEach((f) => f.contentWindow?.postMessage({ tiNgu: ngu }, "https://app.tibilliards.com"));
   async function doi(l, luu) {
     if (!NGU[l]) l = "vi";
+    if (luu) tuDoan = false;
     const lan = ++luot, cho = l !== "vi" ? layTiGia() : null;
     if (l !== "vi" && !kho[l]) {
       try {
@@ -408,18 +409,40 @@
     window.dispatchEvent(new CustomEvent("ti-doi-ngu", { detail: l }));
   }
 
-  /* Lần đầu: link có ?lang=, rồi lựa chọn cũ, rồi tự đoán. Máy ở Việt Nam luôn mở tiếng Việt, kể cả khi máy cài tiếng Anh */
+  /* Lần đầu: link có ?lang=, rồi lựa chọn cũ của khách, rồi theo nước của khách.
+     Mở trang thì đoán ngay bằng múi giờ của máy; sau đó hỏi nước theo địa chỉ IP, khác thì đổi lại (theoIp) */
+  const TIENG_NUOC = { VN: "vi", CN: "zh", TW: "zh", HK: "zh", MO: "zh", JP: "ja", KR: "ko" };
+  const MUI_GIO = [[/Ho_Chi_Minh|Saigon/, "VN"], [/Shanghai|Chongqing|Harbin|Urumqi|Kashgar|PRC/, "CN"], [/Taipei|ROC/, "TW"], [/Hong_?Kong/i, "HK"], [/Maca[ou]/, "MO"], [/Tokyo|Japan/, "JP"], [/Seoul|ROK/, "KR"]];
+  let tuDoan = false;
+  /* Máy cài tiếng Việt thì ở đâu cũng mở tiếng Việt; nước chưa có tiếng riêng thì theo máy, không có nữa thì tiếng Anh */
+  const theoNuoc = (nuoc) => {
+    const m = (navigator.language || "vi").slice(0, 2).toLowerCase();
+    return m === "vi" ? "vi" : TIENG_NUOC[nuoc] || (NGU[m] ? m : "en");
+  };
   const dau = () => {
     const q = new URLSearchParams(location.search).get("lang");
     if (q && NGU[q]) { try { localStorage.setItem("ti_lang", q); } catch (e) {} return q; }
     try { const s = localStorage.getItem("ti_lang"); if (NGU[s]) return s; } catch (e) {}
     if (/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) return "vi";
-    const m = (navigator.language || "vi").slice(0, 2).toLowerCase();
-    let gio = "";
+    tuDoan = true;
+    let nuoc = "", gio = "";
+    try { nuoc = sessionStorage.getItem("ti_nuoc") || ""; } catch (e) {}
+    if (nuoc) return theoNuoc(nuoc);
     try { gio = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
-    if (m === "vi" || !gio || /Ho_Chi_Minh|Saigon/.test(gio)) return "vi";
-    return NGU[m] ? m : "en";
+    return gio ? theoNuoc((MUI_GIO.find(([r]) => r.test(gio)) || [])[1]) : "vi";
   };
+  const theoIp = async () => {
+    try { if (sessionStorage.getItem("ti_nuoc")) return; } catch (e) {}
+    try {
+      const r = await fetch("https://api.country.is/", { signal: AbortSignal.timeout(4000), credentials: "omit", referrerPolicy: "no-referrer" });
+      const nuoc = r.ok ? (await r.json()).country : "";
+      if (!/^[A-Z]{2}$/.test(nuoc || "")) return;
+      try { sessionStorage.setItem("ti_nuoc", nuoc); } catch (e) {}
+      const l = theoNuoc(nuoc);
+      if (tuDoan && l !== dangMo) { dangMo = l; doi(l, false); }
+    } catch (e) {}
+  };
+  let dangMo = "vi";
   window.tiNgonNgu = { bieuTuong: { WhatsApp: IC_WA, Telegram: IC_TG, WeChat: IC_WC, Messenger: IC_MES }, dich: ten, cau: (s) => dich(s, false), doi: (l) => doi(l, true), hop, whatsapp, telegram, lienHe, loiChao, tieng: () => TIENG[ngu] || "", chuGoc, gia: (v) => ngu === "vi" && tien === "VND" ? v.toLocaleString("vi-VN") + "đ" : gia(v + "đ", false), get tien() { return tien; }, get ngu() { return ngu; } };
 
   const chay = () => {
@@ -431,8 +454,9 @@
       if (!trongKhung && e.origin === "https://app.tibilliards.com" && e.data && e.data.tiNgu === "?") baoKhung();
     });
     if (trongKhung) window.parent.postMessage({ tiNgu: "?" }, "*");
-    const l = trongKhung ? "vi" : dau();
+    const l = dangMo = trongKhung ? "vi" : dau();
     if (l === "vi") { html.classList.remove("cho-dich"); nhan(); try { if (sessionStorage.getItem("ti_tien") === "USD") doiTien("USD"); } catch (e) {} } else doi(l, false);
+    if (tuDoan && !/^vi/i.test(navigator.language || "vi")) theoIp();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", chay); else chay();
 })();
