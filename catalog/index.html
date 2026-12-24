@@ -65,6 +65,18 @@ dialog::backdrop{background:#000c}
 #gui li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--vien)}#gui ul{list-style:none;padding:0}#gui li b{white-space:nowrap}
 #gui p{color:var(--mo);font-size:15px}#gui .ok{color:var(--vang);font-weight:600}
 footer{border-top:1px solid var(--vien);margin-top:40px;color:var(--mo);font-size:15px}footer .w{padding-block:20px;display:grid;gap:6px}footer a{color:var(--vang)}
+.ben{display:none}
+/* Máy tính: món đã chọn nằm trong khung bên phải, đứng yên khi cuộn, thay cho thanh đỏ */
+@media(min-width:1100px){
+.w{max-width:1432px}body{padding-bottom:40px}.thanh{display:none}
+.cot{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:start}
+.ben{display:flex;flex-direction:column;position:sticky;top:137px;margin-top:16px;max-height:calc(100vh - 153px);background:var(--o);border-radius:12px;box-shadow:0 0 0 1px var(--vien);overflow:hidden}
+.bTren{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 4px 0 14px;background:var(--do);font-weight:700;flex:none}
+.ben ul{list-style:none;padding:0 12px;overflow-y:auto;overscroll-behavior:contain}
+.ben li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--vien);font-size:14px;font-weight:600;line-height:1.3}
+.ben li img{width:48px;height:48px;border-radius:8px;object-fit:cover;background:#26262a}
+.ben li .nut{grid-column:1/-1;margin:4px 0 0;height:36px}.ben .sl button{height:36px}
+.ben>p{padding:14px;color:var(--mo);font-size:15px}.ben .b{margin:12px;flex:none}}
 html.nhung{scroll-padding-top:120px}.nhung body>header,.nhung body>footer{display:none}
 @media(prefers-reduced-motion:reduce){.thanh{transition:none}}
 html:not(.nuoc-ngoai) .nn{display:none}html.nuoc-ngoai .vn{display:none}
@@ -75,7 +87,7 @@ header [data-ngon-ngu]{margin-left:auto;flex:none}
 <body>
 <header><div class="w"><img src="logo.jpg" width="340" height="370" alt="Logo Ti-Billiards"><div><h1>Catalog Ti-Billiards</h1><p>Bấm Chọn ở món bạn cần, rồi gửi danh sách cho shop.</p></div><span data-ngon-ngu></span></div></header>
 <div class="tim"><div class="w"><input id="q" type="search" placeholder="Tìm sản phẩm" aria-label="Tìm sản phẩm" autocomplete="off"><nav id="nhom" aria-label="Loại sản phẩm"></nav></div></div>
-<main class="w" id="ds"></main>
+<div class="w cot"><main id="ds"></main><aside class="ben" id="ben" aria-label="Món đã chọn"></aside></div>
 <footer><div class="w"><span>Ti-Billiards, 190/1L Đường QH3, Ấp 68, Xã Đông Thạnh, TPHCM</span><span>Hotline <a href="tel:0979964459">0979 964 459</a> · <a href="tel:0989036939">0989 036 939</a> · <a href="https://tibilliards.com/">tibilliards.com</a></span></div></footer>
 <div class="thanh" id="thanh"><div class="w"><span id="dem" aria-live="polite"></span><span class="tp"><button class="b t" id="mo">Xem và gửi</button><button class="x" id="bo" aria-label="Bỏ chọn tất cả và tắt thanh này" title="Bỏ chọn tất cả">✕</button></span></div></div>
 <dialog id="xem" aria-labelledby="xTen"><div class="tren"><span id="xTen"></span><button class="x" data-dong aria-label="Đóng">✕</button></div><div class="khung" id="xAnh"></div><div id="xNut"></div></dialog>
@@ -126,12 +138,20 @@ function ve(){const q=bo($("q").value.trim()),ls=[...new Set(SP.map(p=>p.loai))]
   $("ds").innerHTML=L.length?`<div class="luoi">${L.map(p=>`<article class="sp${chon[p.t]?" co":""}" data-sp="${esc(p.t)}"><button class="anh" data-xem="${esc(p.t)}" aria-label="Xem ảnh ${esc(p.ten)}"><img alt="" ${p.a[0].f?`src="k/${p.a[0].f}.jpg" loading="lazy"`:`data-t="${esc(p.t)}"`}>${p.a.length>1?`<em>${p.a.length} ảnh</em>`:""}</button><h3>${esc(p.ten)}</h3><div class="n">${nut(p.t)}</div></article>`).join("")}</div>`:'<p class="trong">Không tìm thấy sản phẩm này. Bạn thử từ khác, hoặc gọi 0979 964 459 để hỏi shop.</p>';
   document.querySelectorAll("img[data-t]").forEach(i=>mat.observe(i));tong()}
 let cu=null,hen=0;
-function tong(){const k=Object.keys(chon).length;if(k&&cu){cu=null;clearTimeout(hen)}$("thanh").classList.toggle("hien",k>0||!!cu);$("bo").hidden=!!cu;$("mo").textContent=cu?"Chọn lại":"Xem và gửi";$("dem").textContent=cu?"Đã bỏ chọn":"Đã chọn "+k+" món";try{localStorage.setItem("cat_chon",JSON.stringify(chon))}catch(e){}}
-/* Dấu ✕ trên thanh đỏ: bỏ chọn hết, có 4 giây để lấy lại */
-$("bo").onclick=()=>{cu=chon;chon={};ve();clearTimeout(hen);hen=setTimeout(anBo,1500)};
-function anBo(){if(!cu)return;clearTimeout(hen);cu=null;$("thanh").classList.remove("hien")}
-["wheel","touchmove","pointerdown"].forEach(n=>addEventListener(n,e=>{if(!e.target.closest||!e.target.closest("#thanh"))anBo()},{passive:true}));
-function doi(t,c){const n=Math.min(999,(chon[t]||0)+c);if(n>0)chon[t]=n;else delete chon[t];
+/* Khung bên phải trên máy tính (điện thoại vẫn dùng thanh đỏ #thanh) */
+function veBen(){const L=daChon(),ul=$("ben").querySelector("ul"),y=ul?ul.scrollTop:0,them=ul&&L.length>ul.children.length;
+  $("ben").innerHTML=`<div class="bTren"><span>${cu?"Đã bỏ chọn":L.length?"Đã chọn "+L.length+" món":"Món đã chọn"}</span>${L.length?'<button class="x" data-bo aria-label="Bỏ chọn tất cả" title="Bỏ chọn tất cả">✕</button>':""}</div>`+
+    (cu?'<button class="b t" data-mo>Chọn lại</button>':L.length?`<ul>${L.map(p=>`<li data-ben="${esc(p.t)}"><img alt="" ${p.a[0].f?`src="k/${p.a[0].f}.jpg"`:""}><span>${esc(p.ten)}</span>${nut(p.t)}</li>`).join("")}</ul><button class="b t" data-mo>Xem và gửi</button>`:"<p>Bấm Chọn ở món bạn cần. Danh sách sẽ hiện ở đây.</p>");
+  L.forEach((p,i)=>{if(!p.a[0].f)lay(p.a[0]).then(d=>{const m=$("ben").querySelectorAll("li")[i];if(m&&m.dataset.ben===p.t)m.firstChild.src=d},()=>{})});
+  const m=$("ben").querySelector("ul");if(m){m.scrollTop=y;if(them&&moi){const e=[...m.children].find(x=>x.dataset.ben===moi);if(e)m.scrollTop=e.offsetTop-m.offsetTop-m.clientHeight/2+e.offsetHeight/2}}}
+let moi="";
+function tong(){const k=Object.keys(chon).length;if(k&&cu){cu=null;clearTimeout(hen)}$("thanh").classList.toggle("hien",k>0||!!cu);$("bo").hidden=!!cu;$("mo").textContent=cu?"Chọn lại":"Xem và gửi";$("dem").textContent=cu?"Đã bỏ chọn":"Đã chọn "+k+" món";try{localStorage.setItem("cat_chon",JSON.stringify(chon))}catch(e){}veBen()}
+/* Dấu ✕ trên thanh đỏ: bỏ chọn hết, có 1,5 giây để lấy lại */
+$("bo").onclick=boHet;
+function boHet(){cu=chon;chon={};ve();clearTimeout(hen);hen=setTimeout(anBo,1500)}
+function anBo(){if(!cu)return;clearTimeout(hen);cu=null;$("thanh").classList.remove("hien");veBen()}
+["wheel","touchmove","pointerdown"].forEach(n=>addEventListener(n,e=>{if(!e.target.closest||!e.target.closest("#thanh,#ben"))anBo()},{passive:true}));
+function doi(t,c){const n=Math.min(999,(chon[t]||0)+c);if(n>0)chon[t]=n;else delete chon[t];moi=t;
   document.querySelectorAll(".sp").forEach(e=>{if(e.dataset.sp===t){e.classList.toggle("co",!!chon[t]);e.querySelector(".n").innerHTML=nut(t)}});if($("xem").open)$("xNut").innerHTML=nut(t);tong()}
 function xem(t){const p=SP.find(x=>x.t===t);if(!p)return;$("xTen").textContent=p.ten;$("xAnh").innerHTML="";
   p.a.forEach(a=>{const i=new Image();i.alt=p.ten;$("xAnh").append(i);if(a.f)i.src="k/"+a.f+"-lon.jpg";else lay(a).then(d=>i.src=d,()=>{i.alt="Chưa tải được ảnh"})});$("xNut").innerHTML=nut(t);$("xem").showModal();$("xAnh").scrollLeft=0}
@@ -146,8 +166,9 @@ function chep(){const t=tin(),xong=()=>{$("gTin").className="ok";$("gTin").textC
 document.addEventListener("click",e=>{const b=e.target.closest("button,a");if(!b){if(e.target.tagName==="DIALOG")e.target.close();return}const d=b.dataset;
   if(d.c)doi(d.t,+d.c);else if(d.xem)xem(d.xem);else if("g" in d){nhom=d.g;$("q").value="";ve();scrollTo(0,Math.min(scrollY,document.querySelector(".tim").offsetTop))}
   else if("dong" in d)b.closest("dialog").close();
-  else if(b.id==="mo"&&cu){chon=cu;ve()}
-  else if(b.id==="mo"){$("gDs").innerHTML=daChon().map(p=>`<li><span>${esc(p.ten)}</span><b>x ${chon[p.t]}</b></li>`).join("");$("gui").showModal()}
+  else if("bo" in d)boHet();
+  else if((b.id==="mo"||"mo" in d)&&cu){chon=cu;ve()}
+  else if(b.id==="mo"||"mo" in d){$("gDs").innerHTML=daChon().map(p=>`<li><span>${esc(p.ten)}</span><b>x ${chon[p.t]}</b></li>`).join("");$("gui").showModal()}
   else if(b.id==="gWa"){chep();NN().whatsapp(tin())}else if(b.id==="gWc"){chep();NN().hop("WeChat")}
   else if(b.id==="gMes"){b.href="https://m.me/ticues?text="+encodeURIComponent(tin());chep()}else if(b.id==="gZalo"||b.id==="gZalo2"||b.id==="gChep")chep()});
 $("q").addEventListener("input",ve);

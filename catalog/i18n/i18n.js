@@ -17,7 +17,7 @@
     return ((h >>> 0) % 60466176).toString(36).padStart(5, "0");
   };
   const VIET = /[ăâđêôơưàằầèềìòồờùừỳáắấéếíóốớúứýảẳẩẻểỉỏổởủửỷãẵẫẽễĩõỗỡũữỹạặậẹệịọộợụựỵ]/i;
-  const TEN = ".product-card h3, .category-title, .catalog-menu a, [data-product-modal-name], [data-product-modal-category], .sp h3, #xTen, #gDs li span, #nhom button";
+  const TEN = ".product-card h3, .category-title, .catalog-menu a, [data-product-modal-name], [data-product-modal-category], .sp h3, #xTen, #gDs li span, .ben li span, #nhom button, .ti-hop .sp";
 
   /* Câu có trong bảng dịch */
   const cau = (s) => {
@@ -48,6 +48,7 @@
     [/^Xem ảnh (.+)$/, (m) => ten(m[1])],
     [/^(\d+) ảnh$/, (m) => ({ en: m[1] + " photos", zh: m[1] + " 张图", ja: "写真" + m[1] + "枚", ko: "사진 " + m[1] + "장" })[ngu]],
     [/^Đã chọn (\d+) món$/, (m) => ({ en: m[1] + " selected", zh: "已选 " + m[1] + " 件", ja: m[1] + "点を選択中", ko: m[1] + "개 선택됨" })[ngu]],
+    [/^(\d[\d.]*)\s*(?:đ|₫|VND)$/, (m) => m[1].replace(/\./g, ",") + " VND"],
     [/^Sản phẩm thuộc danh mục .+HotLine\.?$/, () => cauHay("Sản phẩm thuộc danh mục này. Ti-Billiards hỗ trợ tư vấn chi tiết, kiểm tra nhu cầu sử dụng và báo tình trạng sản phẩm qua HotLine") + "."],
   ];
   const cauHay = (s) => cau(s) ?? s;
@@ -121,6 +122,10 @@
     .ti-hop h2{margin:4px 44px 12px;font-size:20px;line-height:1.3;color:#f6c343}.ti-hop img{display:block;width:100%;height:auto;border-radius:10px;background:#fff}.ti-hop p{margin:12px 0 0}.ti-hop p+p{margin-top:8px;color:#b9b5ac;font-size:14px}
     .ti-hop button{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:22px;cursor:pointer}
     .ti-hop a{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:14px;border-radius:9px;background:#1fae54;color:#fff;font-weight:700;text-decoration:none}
+    .ti-hop p.sp{margin:-6px 0 12px;color:#f6f4ef;font-size:16px;font-weight:600}
+    .ti-ds{display:grid;gap:8px}.ti-hop .ti-ds a{justify-content:flex-start;gap:12px;min-height:54px;margin:0;padding:6px 12px;background:#1f1f22;text-align:left}.ti-hop .ti-ds a:hover{background:#2c2c30}
+    .ti-ds .ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%}.ti-ds .ic svg{width:24px;height:24px;fill:#fff}.ti-ds i{font:800 12px/1 system-ui,sans-serif}
+    .ti-ds b,.ti-ds small{display:block;line-height:1.3}.ti-ds small{color:#b9b5ac;font-size:14px;font-weight:400}.ti-hop .ti-ds+p{color:#b9b5ac;font-size:14px}
   `;
   document.head.append(kieu);
   const chon = document.createElement("label");
@@ -150,6 +155,58 @@
     if (matchMedia("(pointer: coarse)").matches) window.open(WA + (tin ? "?text=" + encodeURIComponent(tin) : ""), "_blank", "noopener");
     else hop("WhatsApp", tin);
   };
+
+  /* Nút "Liên Hệ" ở mỗi sản phẩm: bảng chọn ứng dụng chat, soạn sẵn câu hỏi kèm tên món */
+  const IC_GOI = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8 9 3.2l2.1 4.8-1.4 1.2c.9 1.8 2.3 3.2 4.1 4.1l1.2-1.4 4.8 2.1-.6 2.4c-.3 1.1-1.3 1.8-2.4 1.700C9.8 17.600 6.4 14.200 5.9 7.200c-.1-1.100.6-2.100.7-3.400Z"/></svg>`;
+  const IC_MES = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 3.200c-5 0-9 3.700-9 8.300 0 2.600 1.300 4.900 3.400 6.400v3l3.100-1.700c.8.200 1.600.400 2.500.400 5 0 9-3.700 9-8.300s-4-8.100-9-8.100Zm-4.800 10.200 3-3.200 2.300 2.500 4.200-2.500-4.600 4.900-2.300-2.500-2.600.8Z"/></svg>`;
+  const IC_THU = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3V5Zm2.500 2 6.500 5 6.500-5h-13ZM5 9v8h14V9l-7 5.300L5 9Z"/></svg>`;
+  const chep = (t) => {
+    const a = document.createElement("textarea");
+    a.value = t; a.readOnly = true; a.style.cssText = "position:fixed;top:0;opacity:0";
+    (document.querySelector("dialog[open]") || document.body).append(a);
+    a.focus({ preventScroll: true }); a.setSelectionRange(0, t.length);
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    a.remove();
+    if (!ok) navigator.clipboard?.writeText(t).catch(() => {});
+  };
+  const lienHe = (tenGoc) => {
+    const n = tenGoc ? ten(tenGoc) : "", kem = n && n !== tenGoc ? `${n} (${tenGoc})` : n;
+    const tin = dich("Chào Ti-Billiards, mình muốn hỏi về", false) + (kem ? ": " + kem : " Ti-Billiards");
+    const ma = encodeURIComponent(tin);
+    const GOI = ["Gọi điện", "0979 964 459", IC_GOI, "#1a9be8", "tel:" + (ngu === "vi" ? "0979964459" : "+84979964459")];
+    const MES = ["Messenger", "Ti-Billiards", IC_MES, "#7a4df5", "https://m.me/ticues?text=" + ma];
+    const W = ["WhatsApp", "0989 036 939", IC_WA, "#1fae54", WA + "?text=" + ma, "wa"], C = ["WeChat", "Quét mã QR", IC_WC, "#07b53b", "#", "wc"];
+    const ds = ngu === "vi"
+      ? [GOI, ["Zalo", "0979 964 459", "<i>Zalo</i>", "#0a68ff", "https://zalo.me/0979964459"], ["Zalo phụ", "0989 036 939", "<i>Zalo</i>", "#0a68ff", "https://zalo.me/0989036939"], MES, W, C]
+      : [...(ngu === "zh" ? [C, W] : [W, C]), MES, ["Email", "ticues@gmail.com", IC_THU, "#c2410c", "mailto:ticues@gmail.com?subject=Ti-Billiards&body=" + ma], GOI];
+    document.querySelector(".ti-hop")?.remove();
+    const d = document.createElement("dialog");
+    d.className = "ti-hop";
+    d.setAttribute("aria-label", "Liên hệ");
+    d.innerHTML = `<button type="button" aria-label="Đóng">✕</button><h2>Liên hệ</h2><p class="sp"></p><div class="ti-ds">${ds.map(([t, so, ic, mau, link, k]) => `<a href="${link}" data-k="${k || ""}" ${/^http/.test(link) ? 'target="_blank" rel="noopener"' : ""}><span class="ic" style="background:${mau}">${ic}</span><span><b>${t}</b><small>${so}</small></span></a>`).join("")}</div><p>Câu hỏi kèm tên sản phẩm được chép sẵn, chỉ cần dán vào ô chat.</p>`;
+    d.querySelector(".sp").textContent = tenGoc || "";
+    d.addEventListener("click", (e) => {
+      const a = e.target.closest("a");
+      if (e.target === d || e.target.closest("button")) return d.close();
+      if (!a) return;
+      chep(tin);
+      if (a.dataset.k === "wc") { e.preventDefault(); d.close(); hop("WeChat"); }
+      else if (a.dataset.k === "wa" && !matchMedia("(pointer: coarse)").matches) { e.preventDefault(); d.close(); hop("WhatsApp", tin); }
+    });
+    d.addEventListener("close", () => d.remove());
+    document.body.append(d);
+    duyet(d);
+    d.showModal();
+  };
+  const chuGoc = (e) => { const n = e && e.firstChild, cu = n && goc.get(n); return !n ? "" : cu && cu.ra === n.nodeValue ? cu.src : n.nodeValue; };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.(".catalog-contact, .product-detail-call");
+    if (!a) return;
+    e.preventDefault();
+    e.stopPropagation();
+    lienHe(chuGoc(a.closest(".product-card")?.querySelector("h3") || document.querySelector("[data-product-modal-name]")).trim());
+  }, true);
 
   const dungNut = () => {
     const dau = document.querySelector(".site-header"), cong = document.querySelector(".header-tools");
@@ -228,7 +285,7 @@
     if (m === "vi" || !gio || /Ho_Chi_Minh|Saigon/.test(gio)) return "vi";
     return NGU[m] ? m : "en";
   };
-  window.tiNgonNgu = { dich: ten, cau: (s) => dich(s, false), doi: (l) => doi(l, true), hop, whatsapp, get ngu() { return ngu; } };
+  window.tiNgonNgu = { dich: ten, cau: (s) => dich(s, false), doi: (l) => doi(l, true), hop, whatsapp, lienHe, get ngu() { return ngu; } };
 
   const chay = () => {
     dungNut();
