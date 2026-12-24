@@ -513,7 +513,16 @@
     scrollTo({ top: 0, behavior: "smooth" });
   });
 
+  /* Sửa chữ cũ còn trong các trang trên hosting: một kiểu địa chỉ, dòng cuối trang có dấu */
+  const SUA = [["VJG7+W69, Quang Hùng 3, Đông Thạnh, Hồ Chí Minh, Việt Nam", "190/1L Đường QH3, Ấp 68, Xã Đông Thạnh, TPHCM"], ["Phu kien co bida", "Phụ kiện cơ bida"], ["Giao hang toan quoc", "Giao hàng toàn quốc"]];
+  const suaChu = () => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) SUA.forEach(([a, b]) => { const n = w.currentNode; if (n.nodeValue.includes(a) && !n.parentElement.closest("script, style")) n.nodeValue = n.nodeValue.replace(a, b); });
+    document.querySelectorAll('nav[aria-label="Dieu huong chinh"]').forEach((e) => e.setAttribute("aria-label", "Điều hướng chính"));
+  };
+
   const chay = () => {
+    suaChu();
     dungNut();
     if (document.querySelector("[data-products-grid]") || (document.querySelector(".header-tools") && !location.pathname.startsWith("/catalog"))) { const g = document.createElement("script"); g.src = GOC + "gio.js"; document.head.append(g); }
     mat.observe(document.body, { childList: true, subtree: true, characterData: true });
