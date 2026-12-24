@@ -422,6 +422,7 @@ body.nv:not(.wsp) #webBtn,body.nv:not(.wsp) #webGroup{display:none!important}
 .wspR.an img,.wspR.an .t b{opacity:.5}.wspG{font-weight:700;margin:12px 0 6px;text-transform:uppercase;font-size:14.5px;color:var(--pri)}.wspG:first-child{margin-top:0}html.dark .wspG{color:#93c5fd}.nvrow [data-nvweb]{width:auto;font-weight:600;box-shadow:none}
 .wspF label{display:block;margin:8px 0 3px}.wfA{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}.wfA .btn{width:auto;padding:9px 12px}.wfH{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px}.wspR .kAnh{cursor:default}.wspR .gia .btn{width:auto;padding:0 10px;font-size:13px;height:27px;min-height:0;line-height:1}.wspR .gia small{margin-right:auto}.wspR .t em{font-style:normal;font-weight:600;font-size:11.5px;color:#dc2626;margin-right:4px}.wspF .wfTick{display:flex;align-items:center;gap:9px;margin:0;min-height:44px;font-size:15px;cursor:pointer}.wspF input[type=checkbox]{width:20px;height:20px;margin:0;flex:none}.wfT{display:grid;grid-template-columns:54px 1fr 1fr;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}.wfT .btn{width:auto;padding:7px 9px;font-size:13px}.wfT .wfTa{padding:0;border:1px dashed var(--mute);width:54px;height:54px;border-radius:10px;overflow:hidden;background:none;color:var(--ink);font-size:20px;cursor:pointer}.wfT .wfTa img{width:100%;height:100%;object-fit:cover;display:block}.wfT .wfTd{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14px}.wfT input[type=color]{width:46px;height:34px;padding:2px}.wfT .wfTx{margin-left:auto}.wspF .wspA{width:96px;height:96px}
 @media(max-width:375px){.wspR{grid-template-columns:60px minmax(0,1fr) auto!important}.wspR>img,.wspR>.kAnh{width:60px!important}}@media(max-width:700px){.wspHd h3{display:none}.wspL{grid-template-columns:1fr;gap:8px}.wspB button{min-width:32px;min-height:32px}}
+.bHang{display:flex;gap:6px;margin-top:8px}.bHang .btn{flex:1 1 auto;min-width:0;margin:0;padding:10px 6px;font-size:15px;white-space:nowrap}
 </style>
 <style id="gdCss">
 html.dark{color-scheme:dark;--bg:#0f141b;--card:#171e29;--ink:#e7eaf0;--mute:#9aa4b3;--line:#2a3342;--pri-soft:#1c2a45;--sh:0 1px 2px rgba(0,0,0,.4)}
@@ -2718,10 +2719,10 @@ function billDlg(o){var dl=$("dlg"),cv=billCanvas(o),url=cv.toDataURL("image/png
   cv.toBlob(function(b){blob=b},"image/png");
   dl.innerHTML='<h3><span>🧾 Bill Gửi</span><span>'+money(o.total)+'</span></h3>'+
     '<div style="text-align:center;margin:10px 0;max-height:55vh;overflow:auto"><img src="'+url+'" alt="Bill" style="width:min(360px,86vw);height:auto;border:1px solid var(--line);border-radius:10px"></div>'+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="bShare" style="flex:1 1 100%;font-size:16px;padding:12px">'+(laMayTinh()?"📋 Chép ảnh bill (dán vào Zalo bằng Ctrl+V)":"📤 Gửi bill qua Zalo")+'</button><button class="btn g" id="bSave">⬇ Lưu ảnh</button><button class="btn g" id="bText">Gửi dạng chữ</button><button class="btn g" id="bAnh">🖼 Gửi hình ảnh</button><button class="btn g" id="bBack">‹ Quay lại</button>'+(laMayTinh()&&navigator.share?'<button class="btn g" id="bChia">📤 Chia sẻ</button>':'')+'</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="bShare" style="flex:1 1 100%;font-size:16px;padding:12px">'+(laMayTinh()?"📋 Chép ảnh bill (dán vào Zalo bằng Ctrl+V)":"📤 Gửi bill qua Zalo")+'</button></div><div class="bHang"><button class="btn g" id="bBack" title="Quay lại" aria-label="Quay lại">‹</button><button class="btn g" id="bSave" title="Lưu ảnh bill">Lưu</button><button class="btn g" id="bText" title="Gửi bill dạng chữ">Gửi chữ</button><button class="btn g" id="bAnh" title="Gửi hình ảnh món cho nhân viên soạn hàng">Gửi hình</button>'+(laMayTinh()&&navigator.share?'<button class="btn g" id="bChia">Chia sẻ</button>':'')+'</div>'+
     '';
   $("bBack").onclick=function(){openOrder(o)};
-  $("bText").onclick=function(){shareOrder(o,this)};$("bAnh").onclick=function(){soanDlg(o)};
+  $("bText").onclick=function(){shareOrder(o,{set textContent(t){toast(t)}})};$("bAnh").onclick=function(){soanDlg(o)};
   function luu(){luuFile(fname,url,"Ảnh bill").then(function(t){if(t)toast("Đã lưu ảnh bill. Gửi ảnh này cho khách trên Zalo")},function(e){toast("⚠ "+(e&&e.message||e))})}
   $("bSave").onclick=luu;
   if($("bChia"))$("bChia").onclick=function(){if(!blob){toast("Đang tạo ảnh, bấm lại sau 1 giây");return}var f=new File([blob],fname,{type:"image/png"});
@@ -3421,7 +3422,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "254"; var APP_DATE = "24/12/2026";
+var APP_VER = "255"; var APP_DATE = "24/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
