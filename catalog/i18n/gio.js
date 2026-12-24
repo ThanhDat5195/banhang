@@ -174,10 +174,21 @@
       return `${i + 1}. ${t}${ngoai && t !== goc ? ` (${goc})` : ""} x ${m.n}${m.gia ? " = " + N.gia(m.gia * m.n) : ""}`;
     });
     const s = tong(), hien = N.gia(s);
-    return [T("Chào Ti-Billiards, mình muốn đặt") + ":", ...dong, ...(s ? [`${T("Tổng tiền")}: ${hien}${hien.startsWith("$") ? ` (${vnd(s)})` : ""}`] : []), ...[["ten", "Họ và tên"], ["sdt", "Số điện thoại"], ["id", "ID chat"], ["dc", "Địa chỉ giao hàng"], ["gc", "Ghi chú"]].filter(([k]) => (khach[k] || "").trim()).map(([k, t]) => `${T(t)}: ${khach[k].trim()}`)].join("\n");
+    return [T("Chào Ti-Billiards, mình muốn đặt") + ":", ...dong, ...(s ? [`${T("Tổng tiền")}: ${hien}${hien.startsWith("$") ? ` (${vnd(s)})` : ""}`] : []), ...[["ten", "Họ và tên"], ["lh", "Liên hệ qua"], ["dc", "Địa chỉ giao hàng"], ["gc", "Ghi chú"]].filter(([k]) => (khach[k] || "").trim()).map(([k, t]) => `${T(t)}${k === "lh" ? " " + T(khach.app) : ""}: ${khach[k].trim()}`)].join("\n");
   };
   const oTrang = document.querySelector("[data-trang-gio]");
   const moGio = () => { if (!oTrang) location.href = "/gio-hang.html" + (/[?&]lang=(\w+)/.test(location.search) ? "?lang=" + N.ngu : ""); };
+  /* Ô liên hệ đổi theo ứng dụng khách chọn: số điện thoại, ID hoặc email */
+  const oLienHe = () => {
+    const f = oTrang.querySelector("form"), app = f.elements.app.value, o = f.elements.lh, v = o.value.trim();
+    const so = /^(Zalo|WhatsApp|Điện thoại)$/.test(app), [nhan, loai] = so ? ["Số điện thoại", "tel"] : app === "Email" ? ["Địa chỉ email", "email"] : app === "WeChat" ? ["ID WeChat hoặc số điện thoại", "text"] : ["Tên người dùng Telegram hoặc số điện thoại", "text"];
+    if (o.type !== loai) o.type = loai;
+    o.autocomplete = loai === "text" ? "off" : loai;
+    f.querySelector(".nhanLh").textContent = T(nhan);
+    const du = so ? v.replace(/\D/g, "").length >= 8 : app === "Email" ? /^\S+@\S+\.\S+$/.test(v) : v.length > 1;
+    o.setCustomValidity(du ? "" : T(so ? "Bạn điền số điện thoại để shop liên hệ lại nhé" : app === "Email" ? "Bạn điền địa chỉ email để shop liên hệ lại nhé" : "Bạn điền ID hoặc số điện thoại để shop liên hệ lại nhé"));
+    khach.app = app;
+  };
   const veTrang = () => {
     if (!oTrang) return;
     oTrang.dataset.khongDich = "";
@@ -196,14 +207,15 @@
       f.dataset.ngu = N.ngu;
       f.innerHTML = `<h2>${esc(T("Thông tin đặt hàng"))}</h2>` +
         o("ten", "Họ và tên", ` *<input name="NAME" autocomplete="name" required maxlength="80">`) +
-        o("sdt", "Số điện thoại", `<input name="NAME" type="tel" autocomplete="tel" maxlength="40">`) +
-        o("id", nn ? "Hoặc ID WhatsApp, WeChat, Telegram" : "Hoặc ID Zalo, WhatsApp, WeChat, Telegram", `<input name="NAME" maxlength="80" autocomplete="off">`) +
-        `<small class="can">${esc(T("Điền ít nhất một trong hai ô trên để shop liên hệ lại. Có thể gửi mã QR của bạn trong khung chat"))}</small>` +
+        `<fieldset><legend>${esc(T("Shop liên hệ lại với bạn qua"))} *</legend><div class="app">${(nn ? ["WhatsApp", "Telegram", "WeChat", "Email", "Điện thoại"] : ["Zalo", "Điện thoại", "WhatsApp", "Telegram", "WeChat", "Email"]).map((k, i) => `<label><input type="radio" name="app" value="${k}" ${khach.app ? (khach.app === k ? "checked" : "") : i ? "" : "checked"}><span>${esc(T(k))}</span></label>`).join("")}</div></fieldset>` +
+        `<label><span class="nhanLh"></span> *<input name="lh" maxlength="80" required></label>` +
         o("dc", nn ? "Địa chỉ giao hàng (kèm quốc gia)" : "Địa chỉ giao hàng", `<textarea name="NAME" autocomplete="street-address" maxlength="300"></textarea>`) +
         o("gc", "Ghi chú (không bắt buộc)", `<textarea name="NAME" maxlength="500"></textarea>`) +
         `<p class="tong"></p><small class="phu"></small><button class="dat">${esc(T("Gửi đơn cho shop"))}</button><small>${esc(T("Web không thu tiền trực tuyến. Shop sẽ xác nhận đơn và cách thanh toán với bạn qua chat"))}</small>` +
         `<div class="moi"><p>${esc(T("Cần hỏi thêm về sản phẩm, giá hay cách giao hàng? Nhắn trực tiếp cho Ti-Billiards, chúng tôi luôn sẵn sàng tư vấn"))}</p><div>${(nn ? ["WhatsApp", "Telegram", "WeChat", "Messenger"] : ["Zalo", "Messenger", "WhatsApp", "Telegram", "WeChat"]).map((k) => `<button type="button" data-app="${k}">${N.bieuTuong[k] || ""}${k}</button>`).join("")}</div></div>`;
-      ["ten", "sdt", "id", "dc", "gc"].forEach((k) => { f.elements[k].value = khach[k] || ""; });
+      ["ten", "lh", "dc", "gc"].forEach((k) => { f.elements[k].value = khach[k] || ""; });
+      if (!f.elements.app.value) f.elements.app[0].checked = true;
+      oLienHe();
     }
     f.querySelector(".tong").innerHTML = `<span>${esc(T("Tổng tiền"))}</span><strong>${esc(tong() ? N.gia(tong()) : T("Giá liên hệ"))}</strong>`;
     f.querySelector(".phu").textContent = tong() && (nn || gio.some((m) => !m.gia)) ? "(" + T(nn ? "chưa gồm món chưa có giá và phí giao hàng" : "chưa gồm món chưa có giá") + ")" : "";
@@ -228,13 +240,7 @@
       if (giu) oTrang.querySelector(giu)?.focus({ preventScroll: true });
     });
     oTrang.addEventListener("change", (e) => { if (e.target.dataset.i) { gio[+e.target.dataset.i].n = Math.min(999, Math.max(1, parseInt(e.target.value, 10) || 1)); luu(); } });
-    oTrang.addEventListener("input", (e) => { if (e.target.name) { canLienHe(); khach[e.target.name] = e.target.value; try { sessionStorage.setItem("ti_khach", JSON.stringify(khach)); } catch (e) {} } });
-    /* Phải có số điện thoại hoặc ID chat */
-    const canLienHe = () => {
-      const f = oTrang.querySelector("form"), du = f.elements.sdt.value.replace(/\D/g, "").length >= 8 || f.elements.id.value.trim().length > 1;
-      f.elements.sdt.setCustomValidity(du ? "" : T("Bạn điền số điện thoại hoặc ID chat để shop liên hệ lại nhé"));
-    };
-    oTrang.addEventListener("click", (e) => { if (e.target.closest(".dat")) canLienHe(); }, true);
+    oTrang.addEventListener("input", (e) => { if (e.target.name) { oLienHe(); khach[e.target.name] = e.target.value; try { sessionStorage.setItem("ti_khach", JSON.stringify(khach)); } catch (e) {} } });
     oTrang.addEventListener("submit", (e) => { e.preventDefault(); N.lienHe("", don()); });
   }
 
