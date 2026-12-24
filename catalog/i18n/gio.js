@@ -278,7 +278,7 @@
     oTrang.addEventListener("submit", (e) => { e.preventDefault(); N.lienHe("", don()); });
   }
 
-  /* Danh mục: ô sáng chạy theo mục đang xem khi cuộn; điện thoại có thêm nút xổ xuống hiện đủ danh sách */
+  /* Danh mục: ô sáng chạy theo mục đang xem khi cuộn; điện thoại có thêm nút mở danh sách nhỏ bên phải, lướt để chọn */
   const mucLuc = document.querySelector("[data-categories-menu]"), thanhMuc = mucLuc?.closest(".catalog-sidebar");
   if (luoi && thanhMuc) {
     const nho = matchMedia("(max-width: 1060px)");
@@ -297,6 +297,11 @@
     };
     addEventListener("scroll", () => { if (!cho) { cho = true; requestAnimationFrame(theo); } }, { passive: true });
 
+    /* Xoay ngang: thanh trên cùng không dính nữa nên cuộn thêm đúng phần đó để mục vừa chọn sát đầu màn hình */
+    const thanhTren = document.querySelector(".top-line"), sat = (e) => { if (nho.matches && thanhTren && getComputedStyle(thanhTren).position === "relative" && e.target.closest("[data-category-filter], [data-category-more]")) scrollBy({ top: thanhTren.offsetHeight, behavior: "instant" }); };
+    mucLuc.addEventListener("click", sat);
+    luoi.addEventListener("click", sat);
+
     const nutXo = document.createElement("button"), dsXo = document.createElement("div");
     nutXo.type = "button";
     nutXo.className = "ti-xo";
@@ -309,6 +314,8 @@
     const xo = (mo) => {
       if (mo) dsXo.innerHTML = [...mucLuc.querySelectorAll("a")].map((x, i) => `<button type="button" data-n="${i}"${x.classList.contains("active") ? ' aria-current="true"' : ""}>${esc(x.textContent)}</button>`).join("");
       dsXo.hidden = !mo;
+      const chon = mo && dsXo.querySelector("[aria-current]");
+      if (chon) dsXo.scrollTop = chon.offsetTop - (dsXo.clientHeight - chon.offsetHeight) / 2;
       nutXo.setAttribute("aria-expanded", mo);
     };
     nutXo.addEventListener("click", () => xo(dsXo.hidden));
