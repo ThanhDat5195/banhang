@@ -166,6 +166,11 @@
     .ti-hop{border:1px solid #4a4a52;border-radius:14px;padding:18px;margin:auto;width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:#121213;color:#f6f4ef;text-align:center;font:16px/1.45 "Saira",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     .ti-hop::backdrop{background:rgba(0,0,0,.75)}
     .ti-hop h2{margin:4px 44px 12px;font-size:20px;line-height:1.3;color:#fff}.ti-hop img{display:block;width:100%;height:auto;border-radius:10px;background:#fff}.ti-hop p{margin:12px 0 0}.ti-hop p+p{margin-top:8px;color:#b9b5ac;font-size:14px}
+    .ti-hoi-ngu{width:min(340px,calc(100vw - 32px));padding:14px}.ti-hoi-ngu h2{outline:0;margin:4px 40px 14px 4px;text-align:left;font-size:18px}.ti-hoi-ngu div{display:grid;gap:6px}
+    .ti-hoi-ngu div button{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 14px 4px 8px;border:0;border-radius:9px;background:#242428;color:#f5f5f6;font:inherit;font-weight:500;line-height:1.2;text-align:left;cursor:pointer}.ti-hoi-ngu div button[aria-pressed=true]{background:#d9b66a;color:#17130a;font-weight:600}
+    .ti-hoi-ngu p{margin:12px 4px;text-align:left;font-size:15px}.ti-hoi-ngu footer{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ti-hoi-ngu footer button{min-height:46px;padding:4px 8px;border:1px solid #d9b66a;border-radius:9px;background:none;color:#d9b66a;font:inherit;font-weight:600;line-height:1.2;cursor:pointer}.ti-hoi-ngu footer button:last-child{background:#d9b66a;color:#17130a}
+    .ti-hoi-ngu i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.22);font-style:normal;font-size:13px}.ti-hoi-ngu small{margin-left:auto;font-size:13px;opacity:.75}.ti-hoi-ngu button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    @media(max-height:480px){.ti-hoi-ngu{width:min(600px,calc(100vw - 32px));padding:10px 14px}.ti-hoi-ngu h2{margin-bottom:8px}.ti-hoi-ngu div{grid-template-columns:1fr 1fr}.ti-hoi-ngu p{margin:8px 4px}}
     .ti-hop>button{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:22px;cursor:pointer}
     .ti-hop a{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:14px;border-radius:9px;background:#1fae54;color:#fff;font-weight:700;text-decoration:none}
     .ti-hop p.sp{margin:-6px 0 12px;color:#f6f4ef;font-size:16px;font-weight:600}
@@ -425,23 +430,74 @@
     try { const s = localStorage.getItem("ti_lang"); if (NGU[s]) return s; } catch (e) {}
     if (/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) return "vi";
     tuDoan = true;
-    let nuoc = "", gio = "";
-    try { nuoc = sessionStorage.getItem("ti_nuoc") || ""; } catch (e) {}
-    if (nuoc) return theoNuoc(nuoc);
+    return theoNuoc(nuocDaBiet() || nuocMay());
+  };
+  const nuocDaBiet = () => { try { return sessionStorage.getItem("ti_nuoc") || ""; } catch (e) { return ""; } };
+  const nuocMay = () => {
+    let gio = "";
     try { gio = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
-    return gio ? theoNuoc((MUI_GIO.find(([r]) => r.test(gio)) || [])[1]) : "vi";
+    return gio ? (MUI_GIO.find(([r]) => r.test(gio)) || [0, "?"])[1] : "VN";
   };
+  /* Khách ở nước ngoài mà chưa từng chọn: đổi tiếng theo nước rồi hỏi một lần. Máy tiếng Việt, giờ Việt Nam thì khỏi hỏi */
   const theoIp = async () => {
-    try { if (sessionStorage.getItem("ti_nuoc")) return; } catch (e) {}
-    try {
+    if (/^vi/i.test(navigator.language || "vi") && nuocMay() === "VN") return;
+    let nuoc = nuocDaBiet();
+    if (!nuoc) try {
       const r = await fetch("https://api.country.is/", { signal: AbortSignal.timeout(4000), credentials: "omit", referrerPolicy: "no-referrer" });
-      const nuoc = r.ok ? (await r.json()).country : "";
-      if (!/^[A-Z]{2}$/.test(nuoc || "")) return;
-      try { sessionStorage.setItem("ti_nuoc", nuoc); } catch (e) {}
-      const l = theoNuoc(nuoc);
-      if (tuDoan && l !== dangMo) { dangMo = l; doi(l, false); }
+      const n = r.ok ? (await r.json()).country : "";
+      if (/^[A-Z]{2}$/.test(n || "")) { nuoc = n; try { sessionStorage.setItem("ti_nuoc", n); } catch (e) {} }
     } catch (e) {}
+    nuoc = nuoc || nuocMay();
+    if (!tuDoan) return;
+    const l = theoNuoc(nuoc);
+    if (l !== dangMo) { dangMo = l; dangDoi = doi(l, false); }
+    await dangDoi;
+    if (tuDoan && nuoc !== "VN") hoiNgu();
   };
+  /* Tựa, lời nhắn về thanh toán và giao hàng, nút liên hệ, nút xem tiếp */
+  const HOI_NGU = {
+    vi: ["Chọn ngôn ngữ", "Về thanh toán và giao hàng, vui lòng liên hệ trực tiếp với chúng tôi để được hỗ trợ tốt nhất.", "Liên hệ", "Xem tiếp"],
+    en: ["Choose your language", "For payment and shipping, please contact us directly so we can give you the best support.", "Contact us", "Continue"],
+    zh: ["选择语言", "有关付款和配送，请直接联系我们，我们将为您提供最好的服务。", "联系我们", "继续浏览"],
+    ja: ["言語を選択", "お支払いと配送については、直接お問い合わせください。丁寧にご案内いたします。", "お問い合わせ", "続ける"],
+    ko: ["언어 선택", "결제와 배송은 저희에게 직접 문의해 주세요. 최선을 다해 도와드리겠습니다.", "문의하기", "계속 보기"],
+  };
+  const hoiNgu = () => {
+    if (document.querySelector("dialog[open]")) return;
+    moBang(false);
+    const d = document.createElement("dialog"), thuTu = [ngu, ...Object.keys(NGU).filter((k) => k !== ngu)];
+    d.className = "ti-hop ti-hoi-ngu";
+    d.dataset.khongDich = "";
+    d.innerHTML = `<button type="button" data-v="dong">✕</button><h2 tabindex="-1" autofocus></h2><div>${thuTu.map((k) => `<button type="button" data-l="${k}" lang="${k}"><i>${HUY[k]}</i>${NGU[k][0]}<small>${k === "vi" ? "VND" : "USD"}</small></button>`).join("")}</div><p></p><footer><button type="button" data-v="chat"></button><button type="button" data-v="dong"></button></footer>`;
+    const ghi = () => {
+      const [tua, nhac, chat, tiep] = HOI_NGU[ngu], [nChat, nTiep] = d.querySelectorAll("footer button");
+      d.setAttribute("aria-label", tua);
+      d.lang = html.lang;
+      d.querySelector("h2").textContent = tua;
+      d.querySelector("p").textContent = nhac;
+      nChat.textContent = chat;
+      nTiep.textContent = tiep;
+      d.firstElementChild.setAttribute("aria-label", dich("Đóng", false));
+      d.querySelectorAll("[data-l]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.l === ngu));
+    };
+    d.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (b && b.dataset.l) { doi(b.dataset.l, true); return; }
+      if (b || e.target === d) d.close();
+      if (b && b.dataset.v === "chat") lienHe("");
+    });
+    d.addEventListener("close", () => {
+      removeEventListener("ti-doi-ngu", ghi);
+      d.remove();
+      tuDoan = false;
+      try { if (!localStorage.getItem("ti_lang")) localStorage.setItem("ti_lang", ngu); } catch (e) {}
+    });
+    addEventListener("ti-doi-ngu", ghi);
+    ghi();
+    document.body.append(d);
+    d.showModal();
+  };
+  let dangDoi = null;
   let dangMo = "vi";
   window.tiNgonNgu = { bieuTuong: { WhatsApp: IC_WA, Telegram: IC_TG, WeChat: IC_WC, Messenger: IC_MES }, dich: ten, cau: (s) => dich(s, false), doi: (l) => doi(l, true), hop, whatsapp, telegram, lienHe, loiChao, tieng: () => TIENG[ngu] || "", chuGoc, gia: (v) => ngu === "vi" && tien === "VND" ? v.toLocaleString("vi-VN") + "đ" : gia(v + "đ", false), get tien() { return tien; }, get ngu() { return ngu; } };
 
@@ -455,8 +511,9 @@
     });
     if (trongKhung) window.parent.postMessage({ tiNgu: "?" }, "*");
     const l = dangMo = trongKhung ? "vi" : dau();
-    if (l === "vi") { html.classList.remove("cho-dich"); nhan(); try { if (sessionStorage.getItem("ti_tien") === "USD") doiTien("USD"); } catch (e) {} } else doi(l, false);
-    if (tuDoan && !/^vi/i.test(navigator.language || "vi")) theoIp();
+    if (l === "vi") { html.classList.remove("cho-dich"); nhan(); try { if (sessionStorage.getItem("ti_tien") === "USD") doiTien("USD"); } catch (e) {} } else dangDoi = doi(l, false);
+    /* ?xem=popup: chủ shop xem thử hộp chọn ngôn ngữ dù đang ở Việt Nam */
+    if (!trongKhung && /[?&]xem=popup\b/.test(location.search)) Promise.resolve(dangDoi).then(hoiNgu); else if (tuDoan) theoIp();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", chay); else chay();
 })();
