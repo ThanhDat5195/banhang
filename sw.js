@@ -1,6 +1,6 @@
 // Lưu sẵn giao diện app để mở được khi không có mạng.
 // Khi sửa app, tăng số phiên bản này để máy tải bản mới.
-var VER = 'banhang-v238';
+var VER = 'banhang-v239';
 var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
@@ -13,6 +13,7 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return; // dữ liệu Sheet đi thẳng
+  if (new URL(req.url).pathname.indexOf('/catalog/') === 0) return; // trang catalog cho khách: không dùng bản lưu của app
   // Mở ngay bản đã lưu trên máy (nhanh), đồng thời tải bản mới ở nền để lần sau dùng.
   // Bản app mới vẫn tự cập nhật: đổi VER ở trên thì máy cài lại và tự tải lại trang.
   var nav = req.mode === 'navigate';

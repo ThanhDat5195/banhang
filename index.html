@@ -622,6 +622,7 @@ gdApDung();if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").a
   <button data-v="ncc"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5V9l5-3v3l5-3v3l5-3v14.5z"/><path d="M3 20.5h18M7.5 14h1.5M11.5 14H13M15.5 14H17"/></svg></b>Nhà cung cấp</button>
   <button data-v="bc"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M7 17v-6M12 17V6M17 17v-9"/></svg></b>Báo cáo</button>
   <button data-v="qr"><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 19h2M19 14v2"/></svg></b>Chia sẻ QR</button>
+  <button data-v="catalog"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.3 5.2 8 4.5 4 4.5v13.5c4 0 6.3.7 8 2 1.7-1.3 4-2 8-2V4.5c-4 0-6.3.7-8 2zM12 6.5v13.5"/></svg></b>Chia sẻ catalog</button>
 </nav>
 
 <script>
@@ -2607,6 +2608,16 @@ function qrNhanhDlg(chon){var dl=$("dlg"),L=qrDanhSach();
   $("qCopy").style.display=sel.loai==="tk"?"":"none";
   $("qCopy").onclick=function(){var t2=bankTen(sel.bank)+" "+sel.stk+" "+(sel.chu||"")+(st.tien?"\nSố tiền: "+money(st.tien):"")+(st.nd?"\nNội dung: "+st.nd:"");(navigator.clipboard?navigator.clipboard.writeText(t2):Promise.reject()).then(function(){toast("Đã chép, dán vào Zalo")},function(){toast(t2)})};
   ve()}
+/* Nút "Chia sẻ catalog" ở thanh menu: gửi link catalog cho khách. Catalog tự lấy mọi sản phẩm có ảnh trong Tồn kho, không có giá */
+var CAT_URL="https://app.tibilliards.com/catalog/";
+function catalogDlg(){var dl=$("dlg"),m={};Object.keys(DB.anhVer||{}).forEach(function(k){m[k.replace(/ #anh\d+$/,"")]=1});var n=Object.keys(m).length;
+  dl.innerHTML='<h3><span>Chia sẻ catalog</span></h3>'+
+    '<div class="msg info" style="margin-bottom:10px">'+(n?'Catalog đang có <b>'+n+' sản phẩm</b> có ảnh, không ghi giá. ':'')+'Thêm hoặc đổi ảnh trong Tồn kho là catalog tự cập nhật, link vẫn giữ nguyên.</div>'+
+    '<input id="ctLink" readonly value="'+CAT_URL+'" aria-label="Link catalog" style="margin-bottom:10px">'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="ctCopy" style="flex:1 1 100%;font-size:17px;padding:13px">📋 Copy link catalog</button>'+(navigator.share?'<button class="btn g" id="ctShare">📤 Gửi cho khách</button>':'')+'<a class="btn g" href="'+CAT_URL+'" target="_blank" rel="noopener" style="text-decoration:none">👁 Xem catalog</a><button class="btn g" id="ctBack">Đóng</button></div>';
+  $("dlgWrap").classList.remove("hidden");$("ctBack").onclick=closeDlg;$("ctLink").onclick=function(){this.select()};
+  $("ctCopy").onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(CAT_URL):Promise.reject()).then(function(){toast("✅ Đã copy link. Mở Zalo, dán vào ô chat của khách")},function(){$("ctLink").select();toast("Nhấn giữ vào link để copy")})};
+  if($("ctShare"))$("ctShare").onclick=function(){navigator.share({title:"Catalog Ti-Billiards",url:CAT_URL}).catch(function(){})}}
 /* ---------- Nhà cung cấp: tiền hàng (theo Nhập kho) và các lần thanh toán ---------- */
 var TNCC=[],NCCI=[];
 function nccKey(t){return norm(String(t||"").trim())}
@@ -3124,7 +3135,7 @@ function refreshVtpCard(){var c=$("vtpCard");if(!c||c.contains(document.activeEl
 })();
 (function(){var h=document.querySelector("header");if(!h)return;var f=function(){document.documentElement.style.setProperty("--hdH",h.offsetHeight+"px")};f();window.addEventListener("resize",f);if(window.ResizeObserver)new ResizeObserver(f).observe(h)})();
 soStMove(S.view||"so");if($("gopKhBtn"))$("gopKhBtn").onclick=gkBat;if($("vtNnBtn"))$("vtNnBtn").onclick=vtNnDlg;
-Array.prototype.forEach.call(document.querySelectorAll("nav button"),function(b){b.onclick=function(){var v=b.getAttribute("data-v");if(v==="qr"){qrNhanhDlg();return}show(v)}});
+Array.prototype.forEach.call(document.querySelectorAll("nav button"),function(b){b.onclick=function(){var v=b.getAttribute("data-v");if(v==="qr"){qrNhanhDlg();return}if(v==="catalog"){catalogDlg();return}show(v)}});
 Array.prototype.forEach.call($("fSeller").children,function(b){b.onclick=function(){setSeller(b.textContent)}});
 $("addLine").onclick=newLine;
 $("fNo").onchange=function(){$("fPaidWrap").classList.toggle("hidden",!$("fNo").checked)};
@@ -3151,7 +3162,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "238"; var APP_DATE = "21/12/2026";
+var APP_VER = "239"; var APP_DATE = "24/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
