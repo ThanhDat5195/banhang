@@ -168,3 +168,5 @@ html body :is(.contact-page-shell,.contact-page-head,.contact-page-grid,.about-s
 @media(max-width:720px){body:has(.trang-gio,.contact-page) .floating-contact{display:none!important}}
 /* Ảnh bìa bản nhẹ */
 html .bn1-banner .banner-layer-color{background-image:url(../a/b/banner-gemini-color.webp)}html .bn1-banner .banner-layer-metal{background-image:url(../a/b/banner-gemini-metal.webp)}
+/* Điện thoại: một nút chat duy nhất, bấm vào hiện mọi cách liên hệ. Khi tệp i18n.js chưa chạy thì vẫn còn các nút cũ */
+@media(max-width:720px){.floating-contact:has(.nn-chat)>:not(.nn-chat){display:none!important}}
