@@ -180,3 +180,6 @@ html .bn1-banner .banner-layer-color{background-image:url(../a/b/banner-gemini-c
 .ti-xo-ds:not([hidden]){position:absolute;top:100%;left:0;right:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:70vh;overflow:auto;overscroll-behavior:contain;padding:10px 16px 14px;background:var(--the);border-bottom:1px solid var(--vien);box-shadow:0 18px 30px rgba(0,0,0,.6)}
 .ti-xo-ds button{min-height:46px;padding:6px 12px;border:0;border-radius:8px;background:var(--o);color:var(--chu);font:500 .92rem/1.25 var(--chu-thuong);text-align:left;cursor:pointer}.ti-xo-ds button[aria-current]{background:var(--nhan);color:var(--tren-nhan)}
 :is(.ti-xo,.ti-xo-ds button):focus-visible{outline:2px solid #fff;outline-offset:-2px}}
+/* Điện thoại nhỏ: nút ngôn ngữ dài không chạm logo; số món không đè chữ menu */
+@media(max-width:400px){html.nuoc-ngoai .site-header>.ti-ngu svg:first-child{display:none}}
+@media(max-width:720px){.header-tools .ti-gio-dau b{top:-5px;right:-6px;min-width:19px;height:19px;font-size:11px;line-height:19px}}

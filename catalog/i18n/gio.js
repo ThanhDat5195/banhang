@@ -49,7 +49,7 @@
     .ti-gio-dau b{position:absolute;top:-8px;right:-8px;min-width:21px;height:21px;padding:0 5px;border-radius:11px;box-sizing:border-box;background:#fff;color:#141416;font:700 12px/21px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}.ti-gio-dau b:empty{display:none}
     @media(min-width:721px){.ti-nut-gio{display:none!important}}
     @media(min-width:721px) and (max-width:1320px){.ti-gio-dau{height:36px}}
-    @media(max-width:720px){.site-header>.ti-gio-dau{position:absolute;top:12px;left:12px;height:44px;padding:0 12px;z-index:2}}
+    @media(max-width:720px){.header-tools{display:flex!important;align-items:center;gap:8px!important}.header-tools .header-search{flex:1 1 0;width:auto!important;min-width:0}.header-tools .ti-gio-dau{height:40px;padding:0 14px}}
     .ti-bay{position:fixed;z-index:9500;width:84px;height:84px;object-fit:cover;border-radius:12px;border:2px solid #fff;box-shadow:0 8px 26px rgba(0,0,0,.6);pointer-events:none}
     @media(prefers-reduced-motion:no-preference){.ti-gio-dau u::after{animation:ti-loe 4.5s ease-in-out infinite}.ti-rung svg{animation:ti-rung .6s}.ti-rung b{animation:ti-nay .5s}}
     @keyframes ti-loe{0%,65%{left:-45%}90%,100%{left:120%}}
@@ -67,7 +67,7 @@
   /* Điện thoại: nút giỏ hàng nổi, cùng cột và ngay trên nút chat */
   document.querySelector(".floating-contact")?.prepend(nutGio);
 
-  /* Nút giỏ hàng luôn hiện trên đầu trang, trên điện thoại nằm góc trái */
+  /* Nút giỏ hàng luôn hiện trên đầu trang, trên điện thoại nằm cùng hàng, bên phải ô tìm kiếm */
   const nutDau = document.createElement("button"), dau = document.querySelector(".site-header"), cong = document.querySelector(".header-tools");
   nutDau.type = "button";
   nutDau.className = "ti-gio-dau";
@@ -75,7 +75,7 @@
   nutDau.innerHTML = `<u></u>${XE}<span></span><b></b>`;
   nutDau.addEventListener("click", () => moGio());
   if (dau && cong) {
-    const hep = matchMedia("(max-width: 720px)"), dat = () => { if (hep.matches) dau.append(nutDau); else cong.prepend(nutDau); };
+    const hep = matchMedia("(max-width: 720px)"), dat = () => { if (hep.matches) cong.append(nutDau); else cong.prepend(nutDau); };
     hep.addEventListener("change", dat);
     dat();
   }
