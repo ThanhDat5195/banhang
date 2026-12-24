@@ -68,6 +68,7 @@ h1,h2,h3,.site-header .nav,.site-header .nav a,.product-tabs a,.service-item spa
 .about-page .about-columns h3{color:#fff;font-weight:700}.about-page .about-inner p{color:#cfcfd4}.about-page .about-columns article{background:var(--the);box-shadow:none}
 .news-card p{margin-bottom:16px;padding-bottom:0}
 /* Trang giỏ hàng */
+main:has(.trang-gio),.trang-gio{background:var(--nen)}
 .trang-gio{max-width:1240px;min-height:52vh;margin:0 auto;padding:20px clamp(14px,4vw,40px) 44px;box-sizing:border-box;color:#f4f4f5;font-family:var(--chu-thuong)}
 .trang-gio h1{margin:0;font-size:clamp(1.4rem,2.4vw,1.8rem);line-height:1.2}.trang-gio h2{margin:0 0 10px;font-size:1.2rem}
 .trang-gio .dau{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:12px}.trang-gio .dau a{color:#d6d6db;text-underline-offset:4px;text-decoration:underline}
@@ -139,3 +140,29 @@ html body #products .product-card{box-shadow:none!important}
 .footer-subscribe input,.footer-subscribe button{height:38px!important;min-height:0!important;font-size:.84rem!important}.footer-social a{width:32px!important;height:32px!important;font-size:.84rem!important}
 .footer-bottom,.footer-bottom *{font-size:.82rem!important}.footer-bottom{padding-block:9px!important}
 @media(max-width:720px){#products .product-card h3{min-height:2.6em!important}.site-footer .site-footer-inner{grid-template-columns:1fr 1fr!important}.footer-brand,.footer-newsletter{grid-column:1/-1}}
+
+/* Đầu trang: chữ đỏ, trừ nút giỏ hàng */
+:root{--chu-do:#ff4a5c}
+:is(.welcome-ticker,.welcome-ticker span,.welcome-ticker .ticker-brand,.top-brand-title,.top-address,.top-address span,.site-header .nav a,.header-search input,.header-search input::placeholder),:is(.top-line,.site-header) .ti-ngu{color:var(--chu-do)!important}
+.header-search input::placeholder{color:var(--chu-do)!important}
+.header-search svg,.location-icon,.location-icon *{stroke:var(--chu-do)!important}
+.site-header .nav a::after{background:var(--chu-do)}.site-header .nav a:hover,.site-header .nav a:focus-visible{color:#ff97a1!important}
+/* Canh thẳng: nền liền một màu, tiêu đề và nút cùng hàng, chân trang thẳng mép nội dung */
+.top-line :is(.welcome-ticker,.top-brand-title,.top-bar){background-color:transparent!important}
+.service-item{background:transparent!important}
+#products .category-product-section{align-items:center}#products .category-title{align-self:center!important;margin-block:0!important}#products .category-more{align-self:center!important}
+.site-footer ul{list-style:none!important;padding-left:0!important;margin-left:0!important}
+.footer-subscribe input{background:var(--o)!important;color:var(--chu)!important;border-color:transparent!important}.footer-subscribe input::placeholder{color:var(--phu)}
+/* Mọi trang cùng một mép trái phải với menu */
+:root{--le:clamp(18px,5vw,72px)}
+@media(min-width:721px){.contact-page,.about-section,.news-section,.trang-gio,.site-footer .site-footer-inner{padding-left:var(--le)!important;padding-right:var(--le)!important;width:100%!important;max-width:none!important;box-sizing:border-box}
+html body :is(.contact-page-shell,.contact-page-head,.contact-page-grid,.about-section .about-inner,.news-grid){width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
+.about-inner>p{max-width:1100px}}
+.contact-page h1,.news-section h1,.news-section>h2{font-size:clamp(1.5rem,2.4vw,1.9rem)!important;line-height:1.25!important}
+.contact-page,.about-section,.news-section{background:var(--nen)!important;padding-top:24px!important;padding-bottom:36px!important}
+.contact-page-shell{padding-top:0!important}:is(.contact-info-card,.contact-location-panel){border-color:var(--vien)!important;background:var(--the)!important}.about-page .about-inner :is(p:last-of-type,p:last-of-type *,p strong,[class*=closing],[class*=slogan]){color:var(--gia)!important}
+.site-header .nav a:is(.active,[aria-current=page]){color:var(--chu-do)!important}
+/* Tên sản phẩm đủ hai dòng, dễ đọc */
+@media(min-width:721px){#products .product-card h3{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:2.6em!important;white-space:normal!important;font-size:.875rem!important}#products .gia-lh .catalog-contact{font-size:.85rem!important}}
+/* Điện thoại: trang giỏ hàng và Liên hệ đã có sẵn nút chat, bỏ nút nổi để không che ô nhập */
+@media(max-width:720px){body:has(.trang-gio,.contact-page) .floating-contact{display:none!important}}
