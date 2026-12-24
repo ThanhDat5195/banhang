@@ -183,3 +183,19 @@ html .bn1-banner .banner-layer-color{background-image:url(../a/b/banner-gemini-c
 /* Điện thoại nhỏ: nút ngôn ngữ dài không chạm logo; số món không đè chữ menu */
 @media(max-width:400px){html.nuoc-ngoai .site-header>.ti-ngu svg:first-child{display:none}}
 @media(max-width:720px){.header-tools .ti-gio-dau b{top:-5px;right:-6px;min-width:19px;height:19px;font-size:11px;line-height:19px}}
+/* Điện thoại xoay ngang: chỉ thanh danh mục mỏng dính trên đầu, bốn món một hàng vừa một màn hình, hai nút nổi nhỏ */
+@media(max-width:1060px) and (max-height:500px) and (orientation:landscape){:root{--bar-top:0px!important}
+.top-line,.site-header{position:relative!important;top:auto!important}
+#products .catalog-sidebar{top:0!important;padding-top:4px!important;padding-bottom:4px!important}
+#products .catalog-menu a{min-height:34px!important;padding:0 13px!important;font-size:.88rem!important}.ti-xo{width:34px;height:34px}
+.ti-xo-ds:not([hidden]){max-height:calc(100vh - 62px)}
+#products .category-products{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px 10px!important}#products [data-products-grid]{gap:16px!important}
+html body #products .product-card>img{aspect-ratio:auto!important;height:min(18vw,calc(100vh - 212px))!important}
+#products .product-card h3{margin:6px 0 4px!important;font-size:.84rem!important}
+#products .gia-lh .catalog-contact,#products .ti-sl,#products .ti-them{height:34px!important;min-height:34px!important}#products .ti-sl :is(button,input){height:32px!important}#products .gia-lh .catalog-contact svg{display:none}
+#products .ti-them .dai{display:none}#products .ti-them .ngan{display:inline}#products .ti-hang{margin-top:5px}
+html .floating-contact:has(.nn-chat)>:not(.nn-chat,.ti-nut-gio){display:none!important}html .floating-contact :is(.nn-chat,.ti-nut-gio){display:grid!important;width:38px!important;height:38px!important}.floating-contact{right:6px!important;gap:10px!important;justify-items:center;align-items:center}.ti-nut-gio svg{width:20px;height:20px}
+body:has(.trang-gio,.contact-page) .floating-contact{display:none!important}
+#products .category-product-section{gap:6px!important}#products .category-more{height:32px!important;min-height:32px!important;padding:0 10px!important;font-size:.85rem!important}#products .category-title{font-size:1.05rem!important}
+.ti-hop:has(.ti-ds){width:min(680px,calc(100vw - 32px));padding:10px 16px}.ti-hop .ti-ds{grid-template-columns:1fr 1fr;gap:6px}.ti-hop .ti-ds a{min-height:46px;padding:3px 10px}}
+@media(min-width:641px) and (max-width:720px){#products .product-card h3{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal!important}}
