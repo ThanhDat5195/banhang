@@ -6,7 +6,7 @@
   if (window.tiNgonNgu) return;
   const GOC = new URL("./", document.currentScript ? document.currentScript.src : "https://app.tibilliards.com/catalog/i18n/").href;
   const NGU = { vi: ["Tiếng Việt", "VI"], en: ["English", "EN"], zh: ["中文", "中文"], ja: ["日本語", "日本語"], ko: ["한국어", "한국어"] };
-  const WA = "https://wa.me/84989036939", html = document.documentElement, trongKhung = window.parent !== window;
+  const WA = "https://wa.me/84989036939", TG = "https://t.me/+84989036939", html = document.documentElement, trongKhung = window.parent !== window;
   let ngu = "vi", bang = null, luot = 0;
   const kho = {}, nho = new Map();
 
@@ -125,13 +125,22 @@
   kieu.textContent = `
     .ti-ngu{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 10px;border:1px solid rgba(246,195,67,.55);border-radius:8px;background:#0c0c0d;color:#f6c343;font:700 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;box-sizing:border-box}
     .ti-ngu svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7}
-    .ti-ngu select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:16px;color:#111;background:#fff}
-    .ti-ngu:hover{border-color:#f6c343;color:#ffd76a}.ti-ngu:focus-within{outline:2px solid #fff;outline-offset:2px}
-    @media(min-width:721px) and (max-width:1320px){.header-tools .ti-ngu{height:34px;padding:0 8px;font-size:13px}.header-tools .header-search{flex:0 1 auto!important;width:clamp(64px,calc((100vw - 900px)*.4),150px)!important;min-width:0!important}}
-    @media(min-width:721px) and (max-width:1000px){.header-tools .header-search{display:none!important}}
+    .ti-ngu{cursor:pointer}.ti-ngu:hover,.ti-ngu[aria-expanded=true]{border-color:#f6c343;color:#ffd76a;background:#1a1608}.ti-ngu:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    .ti-ngu .mui{width:14px;height:14px;stroke-width:2.4;transition:transform .15s}.ti-ngu[aria-expanded=true] .mui{transform:rotate(180deg)}
+    .ti-bang{position:fixed;z-index:9000;width:232px;max-height:calc(100dvh - 80px);overflow:auto;box-sizing:border-box;padding:10px;border:1px solid rgba(246,195,67,.55);border-radius:14px;background:#111113;color:#f6f4ef;box-shadow:0 16px 44px rgba(0,0,0,.7);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    .ti-bang[hidden]{display:none}.ti-bang p{margin:4px 8px 8px;color:#b9b5ac;font-size:13px;font-weight:500}.ti-bang .ng+p{margin-top:12px;padding-top:12px;border-top:1px solid #303034}
+    .ti-bang button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+    .ti-bang .ng{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:5px 8px;border-radius:9px;text-align:left}.ti-bang .ng span{flex:1}
+    .ti-bang .ng i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid #4a4a50;box-sizing:border-box;font-size:12px;font-style:normal;font-weight:700;color:#f6c343}
+    .ti-bang .ng svg{width:20px;height:20px;fill:none;stroke:#f6c343;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+    .ti-bang .ng:hover{background:#242427}.ti-bang .ng[aria-pressed=true]{background:rgba(246,195,67,.14);color:#f6c343}.ti-bang .ng[aria-pressed=true] i{background:#f6c343;border-color:#f6c343;color:#141003}.ti-bang .ng[aria-pressed=true] svg{visibility:visible}
+    .ti-bang .tt{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:10px;background:#222225}.ti-bang .tt button{min-height:42px;border-radius:7px}.ti-bang .tt button:hover{background:#333338}.ti-bang .tt button[aria-pressed=true]{background:#f6c343;color:#141003}
+    .ti-bang button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+    @media(min-width:721px) and (max-width:1320px){.header-tools .ti-ngu{height:34px;padding:0 8px;font-size:13px}.header-tools .header-search{flex:0 1 auto!important;width:clamp(64px,calc((100vw - 950px)*.4),150px)!important;min-width:0!important}}
+    @media(min-width:721px) and (max-width:1100px){.header-tools .header-search{display:none!important}}
     @media(max-width:720px){.site-header>.ti-ngu{position:absolute;top:12px;right:12px;height:44px;z-index:2}}
     html:not(.nuoc-ngoai) .nn{display:none!important}html.nuoc-ngoai .vn{display:none!important}
-    .floating-contact .nn-wa{background:#1fae54!important}.floating-contact .nn-wc{background:#07b53b!important}
+    .floating-contact .nn-wa{background:#1fae54!important}.floating-contact .nn-wc{background:#07b53b!important}.floating-contact .nn-tg{background:#229ed9!important}
     .floating-contact .nn svg{width:56%;height:56%;fill:#fff!important;stroke:none!important}
     .ti-hop{border:1px solid rgba(246,195,67,.5);border-radius:14px;padding:18px;margin:auto;width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:#121213;color:#f6f4ef;text-align:center;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     .ti-hop::backdrop{background:rgba(0,0,0,.75)}
@@ -144,21 +153,59 @@
     .ti-ds b,.ti-ds small{display:block;line-height:1.3}.ti-ds small{color:#b9b5ac;font-size:14px;font-weight:400}.ti-hop .ti-ds+p{color:#b9b5ac;font-size:14px}
   `;
   document.head.append(kieu);
-  const chon = document.createElement("label");
+  const chon = document.createElement("button"), bangChon = document.createElement("div");
+  const coTien = () => !!document.querySelector("[data-products-grid]");
+  chon.type = "button";
   chon.className = "ti-ngu";
   chon.dataset.khongDich = "";
-  chon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.500 0 18M12 3c-5 5.500-5 12.500 0 18"/></svg><b>VI</b><select aria-label="Ngôn ngữ / Language">${Object.entries(NGU).map(([k, v]) => `<option value="${k}" lang="${k}">${v[0]}</option>`).join("")}${document.querySelector("[data-products-grid]") || document.readyState === "loading" ? `<optgroup label="Tiền tệ / Currency"><option value="$VND">VND (₫)</option><option value="$USD">USD ($)</option></optgroup>` : ""}</select>`;
-  chon.querySelector("select").addEventListener("change", (e) => {
-    const v = e.target.value;
-    if (v[0] !== "$") return doi(v, true);
-    e.target.value = ngu;
-    doiTien(v.slice(1));
-  });
-  const nhan = () => {
-    const co = !!document.querySelector("[data-products-grid]");
-    chon.querySelector("b").textContent = NGU[ngu][1] + (co && (ngu !== "vi" || tien !== "VND") ? " · " + tien : "");
-    if (!co) chon.querySelector("optgroup")?.remove();
+  chon.setAttribute("aria-label", "Ngôn ngữ / Language");
+  chon.setAttribute("aria-haspopup", "dialog");
+  chon.setAttribute("aria-expanded", "false");
+  chon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18"/></svg><b>VI</b><svg class="mui" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+  bangChon.className = "ti-bang";
+  bangChon.dataset.khongDich = "";
+  bangChon.hidden = true;
+  bangChon.setAttribute("role", "dialog");
+  bangChon.setAttribute("aria-label", "Ngôn ngữ / Language");
+  const HUY = { vi: "VI", en: "EN", zh: "中", ja: "日", ko: "한" };
+  const veBang = () => {
+    const c = (t) => dich(t, false);
+    bangChon.innerHTML = `<p>${c("Ngôn ngữ")}</p>${Object.entries(NGU).map(([k, v]) => `<button type="button" class="ng" data-l="${k}" lang="${k}" aria-pressed="${k === ngu}"><i>${HUY[k]}</i><span>${v[0]}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`).join("")}` +
+      (coTien() ? `<p>${c("Tiền tệ")}</p><div class="tt">${[["VND", "₫"], ["USD", "$"]].map(([k, d]) => `<button type="button" data-t="${k}" aria-pressed="${k === tien}">${d} ${k}</button>`).join("")}</div>` : "");
   };
+  const datBang = () => {
+    const o = chon.getBoundingClientRect(), rong = bangChon.offsetWidth;
+    bangChon.style.left = Math.max(10, Math.min(o.right - rong, html.clientWidth - rong - 10)) + "px";
+    bangChon.style.top = o.bottom + 8 + "px";
+  };
+  const moBang = (mo) => {
+    if (mo === !bangChon.hidden) return;
+    if (mo) { document.body.append(bangChon); veBang(); }
+    bangChon.hidden = !mo;
+    chon.setAttribute("aria-expanded", mo);
+    if (mo) { datBang(); bangChon.querySelector('[aria-pressed="true"]').focus({ preventScroll: true, focusVisible: false }); }
+  };
+  chon.addEventListener("click", () => moBang(bangChon.hidden));
+  bangChon.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    chon.focus({ preventScroll: true, focusVisible: false });
+    moBang(false);
+    if (b.dataset.l) doi(b.dataset.l, true); else doiTien(b.dataset.t);
+  });
+  document.addEventListener("pointerdown", (e) => { if (!bangChon.contains(e.target) && !chon.contains(e.target)) moBang(false); }, true);
+  addEventListener("blur", () => moBang(false));
+  addEventListener("scroll", () => { if (!bangChon.hidden) datBang(); }, { passive: true });
+  addEventListener("resize", () => { if (!bangChon.hidden) datBang(); });
+  addEventListener("keydown", (e) => {
+    if (bangChon.hidden) return;
+    if (e.key === "Escape") { moBang(false); chon.focus(); return; }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const ds = [...bangChon.querySelectorAll("button")], n = ds.indexOf(document.activeElement) + (e.key === "ArrowDown" ? 1 : -1);
+    ds[(n + ds.length) % ds.length].focus();
+  });
+  const nhan = () => { chon.querySelector("b").textContent = NGU[ngu][1] + (coTien() && (ngu !== "vi" || tien !== "VND") ? " · " + tien : ""); };
   async function doiTien(t) {
     if (t === "USD") await layTiGia();
     tien = t === "USD" && tiGia ? "USD" : "VND";
@@ -171,24 +218,28 @@
   const IC_WA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500a9.500 9.500 0 0 0-8.200 14.300L2.500 21.500l4.800-1.300A9.500 9.500 0 1 0 12 2.500Zm0 1.800a7.700 7.700 0 1 1-4 14.300l-.4-.2-2.500.7.7-2.500-.3-.4A7.700 7.700 0 0 1 12 4.300Zm-3.300 3.500c-.2 0-.5.1-.7.3-.3.300-.9.900-.9 2.100s.9 2.400 1 2.600c.1.200 1.800 2.800 4.400 3.800 2.200.9 2.600.7 3.100.6.500 0 1.500-.6 1.700-1.200.2-.6.2-1.100.2-1.200-.1-.1-.3-.2-.5-.3l-1.700-.8c-.3-.1-.4-.1-.6.1l-.8 1c-.1.200-.3.200-.5.1a6.300 6.300 0 0 1-3.100-2.700c-.2-.3 0-.4.1-.500l.4-.5.300-.400v-.4l-.8-1.900c-.2-.5-.4-.4-.6-.4Z"/></svg>`;
   const IC_WC = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.500c-4.100 0-7.500 2.800-7.500 6.300 0 2 1.100 3.700 2.800 4.900l-.7 2.200 2.500-1.300c.9.300 1.900.5 2.900.5h.5a5.500 5.500 0 0 1-.2-1.500c0-3.300 3.100-5.900 6.900-5.900h.4C15.900 5.600 12.800 3.500 9 3.500ZM6.500 6.700a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm5 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2ZM16.300 9.900c-3.500 0-6.200 2.300-6.200 5.100s2.700 5.100 6.200 5.100c.7 0 1.400-.1 2-.3l2 1.100-.5-1.800c1.600-.9 2.700-2.400 2.700-4.100 0-2.800-2.800-5.100-6.200-5.100Zm-2 2.600a.8.8 0 1 1 0 1.600.8.8 0 0 1 0-1.600Zm4 0a.8.800 0 1 1 0 1.600.8.8 0 0 1 0-1.600Z"/></svg>`;
 
+  const IC_TG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M21.4 3.6 2.9 10.7c-1 .4-1 1.3-.1 1.6l4.6 1.5 1.8 5.5c.2.7.9.8 1.4.3l2.6-2.5 4.6 3.4c.7.5 1.5.2 1.7-.7l3.1-14.9c.2-1-.4-1.6-1.2-1.3ZM9 13.3l8.3-5.3c.4-.2.7.1.4.4l-6.9 6.3-.3 3L9 13.3Z"/></svg>`;
+  const LINK = { WhatsApp: WA, Telegram: TG };
+
   const hop = (loai, tin) => {
     document.querySelector(".ti-hop")?.remove();
-    const d = document.createElement("dialog"), wa = loai === "WhatsApp";
+    const d = document.createElement("dialog"), link = LINK[loai];
     d.className = "ti-hop";
     d.setAttribute("aria-label", loai);
     d.innerHTML = `<button type="button" aria-label="Đóng">✕</button><h2>${loai}</h2><img src="${GOC + loai.toLowerCase()}.png" width="720" height="720" alt="${loai} QR">` +
-      (wa ? `<a href="${WA}${tin ? "?text=" + encodeURIComponent(tin) : ""}" target="_blank" rel="noopener">+84 989 036 939</a>` : `<p>Dùng WeChat quét mã này để nhắn cho shop.</p><p>Đang xem trên điện thoại: lưu ảnh, mở WeChat, chọn Quét rồi lấy ảnh vừa lưu.</p>`);
+      (link ? `<a href="${link}${tin ? "?text=" + encodeURIComponent(tin) : ""}" target="_blank" rel="noopener"${loai === "Telegram" ? ' style="background:#1c86ba"' : ""}>+84 989 036 939</a>` : `<p>Dùng WeChat quét mã này để nhắn cho shop.</p><p>Đang xem trên điện thoại: lưu ảnh, mở WeChat, chọn Quét rồi lấy ảnh vừa lưu.</p>`);
     d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("button")) d.close(); });
     d.addEventListener("close", () => d.remove());
     document.body.append(d);
     duyet(d);
     d.showModal();
   };
-  /* Điện thoại: mở thẳng ứng dụng WhatsApp. Máy tính: hiện mã QR kèm liên kết */
-  const whatsapp = (tin) => {
-    if (matchMedia("(pointer: coarse)").matches) window.open(WA + (tin ? "?text=" + encodeURIComponent(tin) : ""), "_blank", "noopener");
-    else hop("WhatsApp", tin);
+  /* Điện thoại: mở thẳng ứng dụng WhatsApp hoặc Telegram. Máy tính: hiện mã QR kèm liên kết */
+  const moApp = (loai, tin) => {
+    if (matchMedia("(pointer: coarse)").matches) window.open(LINK[loai] + (tin ? "?text=" + encodeURIComponent(tin) : ""), "_blank", "noopener");
+    else hop(loai, tin);
   };
+  const whatsapp = (tin) => moApp("WhatsApp", tin), telegram = (tin) => moApp("Telegram", tin);
 
   /* Nút "Liên Hệ" ở mỗi sản phẩm: bảng chọn ứng dụng chat, soạn sẵn câu hỏi kèm tên món */
   const IC_GOI = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8 9 3.2l2.1 4.8-1.4 1.2c.9 1.8 2.3 3.2 4.1 4.1l1.2-1.4 4.8 2.1-.6 2.4c-.3 1.1-1.3 1.8-2.4 1.700C9.8 17.600 6.4 14.200 5.9 7.200c-.1-1.100.6-2.100.7-3.400Z"/></svg>`;
@@ -210,10 +261,10 @@
     const ma = encodeURIComponent(tin);
     const GOI = ["Gọi điện", "0979 964 459", IC_GOI, "#1a9be8", "tel:" + (ngu === "vi" ? "0979964459" : "+84979964459")];
     const MES = ["Messenger", "Ti-Billiards", IC_MES, "#7a4df5", "https://m.me/ticues?text=" + ma];
-    const W = ["WhatsApp", "0989 036 939", IC_WA, "#1fae54", WA + "?text=" + ma, "wa"], C = ["WeChat", "Quét mã QR", IC_WC, "#07b53b", "#", "wc"];
+    const W = ["WhatsApp", "0989 036 939", IC_WA, "#1fae54", WA + "?text=" + ma, "wa"], C = ["WeChat", "Quét mã QR", IC_WC, "#07b53b", "#", "wc"], E = ["Telegram", "0989 036 939", IC_TG, "#229ed9", TG + "?text=" + ma, "tg"];
     const ds = ngu === "vi"
-      ? [GOI, ["Zalo", "0979 964 459", "<i>Zalo</i>", "#0a68ff", "https://zalo.me/0979964459"], ["Zalo phụ", "0989 036 939", "<i>Zalo</i>", "#0a68ff", "https://zalo.me/0989036939"], MES, W, C]
-      : [...(ngu === "zh" ? [C, W] : [W, C]), MES, ["Email", "ticues@gmail.com", IC_THU, "#c2410c", "mailto:ticues@gmail.com?subject=Ti-Billiards&body=" + ma], GOI];
+      ? [GOI, ["Zalo", "0979 964 459", "<i>Zalo</i>", "#0a68ff", "https://zalo.me/0979964459"], ["Zalo phụ", "0989 036 939", "<i>Zalo</i>", "#0a68ff", "https://zalo.me/0989036939"], MES, W, E, C]
+      : [...(ngu === "zh" ? [C, W, E] : [W, E, C]), MES, ["Email", "ticues@gmail.com", IC_THU, "#c2410c", "mailto:ticues@gmail.com?subject=Ti-Billiards&body=" + ma], GOI];
     document.querySelector(".ti-hop")?.remove();
     const d = document.createElement("dialog");
     d.className = "ti-hop";
@@ -226,7 +277,7 @@
       if (!a) return;
       chep(tin);
       if (a.dataset.k === "wc") { e.preventDefault(); d.close(); hop("WeChat"); }
-      else if (a.dataset.k === "wa" && !matchMedia("(pointer: coarse)").matches) { e.preventDefault(); d.close(); hop("WhatsApp", tin); }
+      else if (/^(wa|tg)$/.test(a.dataset.k) && !matchMedia("(pointer: coarse)").matches) { e.preventDefault(); d.close(); hop(a.dataset.k === "wa" ? "WhatsApp" : "Telegram", tin); }
     });
     d.addEventListener("close", () => d.remove());
     document.body.append(d);
@@ -250,10 +301,10 @@
       dat();
     } else if (!trongKhung) (document.querySelector("[data-ngon-ngu]") || document.querySelector("body > .nav"))?.append(chon);
 
-    /* Nút nổi: khách nước ngoài thấy WhatsApp, WeChat thay cho Zalo */
+    /* Nút nổi: khách nước ngoài thấy WhatsApp, Telegram, WeChat thay cho Zalo */
     const zalo = document.querySelector(".floating-contact .zalo");
     if (zalo) {
-      [["WeChat", "nn-wc", IC_WC, () => hop("WeChat")], ["WhatsApp", "nn-wa", IC_WA, () => whatsapp()]].forEach(([t, lop, ic, mo]) => {
+      [["WeChat", "nn-wc", IC_WC, () => hop("WeChat")], ["Telegram", "nn-tg", IC_TG, () => telegram()], ["WhatsApp", "nn-wa", IC_WA, () => whatsapp()]].forEach(([t, lop, ic, mo]) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = zalo.className + " nn " + lop;
@@ -264,10 +315,10 @@
       });
       zalo.classList.add("vn");
     }
-    /* Trang Liên hệ: thẻ Zalo đổi thành WhatsApp và WeChat */
+    /* Trang Liên hệ: thẻ Zalo đổi thành WhatsApp, Telegram và WeChat */
     const the = document.querySelector(".contact-info-card [data-zalo-open]")?.closest(".contact-info-card");
     if (the) {
-      [["WeChat", "Dat", "Mở QR WeChat", () => hop("WeChat")], ["WhatsApp", "+84 989 036 939", "Chat ngay", () => whatsapp()]].forEach(([t, so, chuNut, mo]) => {
+      [["WeChat", "Dat", "Mở QR WeChat", () => hop("WeChat")], ["Telegram", "+84 989 036 939", "Chat ngay", () => telegram()], ["WhatsApp", "+84 989 036 939", "Chat ngay", () => whatsapp()]].forEach(([t, so, chuNut, mo]) => {
         const c = document.createElement("article");
         c.className = "contact-info-card nn";
         c.innerHTML = `<span>${t}</span><strong>${so}</strong><button type="button">${chuNut}</button>`;
@@ -302,7 +353,6 @@
     html.lang = l === "zh" ? "zh-Hans" : l;
     html.classList.toggle("nuoc-ngoai", l !== "vi");
     nhan();
-    chon.querySelector("select").value = l;
     duyet(document.body);
     const t = document.querySelector("title");
     if (t && t.firstChild) { const cu = goc.get(t), src = cu && cu.ra === t.textContent ? cu.src : t.textContent, ra = dich(src, false); goc.set(t, { src, ra }); if (t.textContent !== ra) t.textContent = ra; }
@@ -324,7 +374,7 @@
     if (m === "vi" || !gio || /Ho_Chi_Minh|Saigon/.test(gio)) return "vi";
     return NGU[m] ? m : "en";
   };
-  window.tiNgonNgu = { dich: ten, cau: (s) => dich(s, false), doi: (l) => doi(l, true), hop, whatsapp, lienHe, chuGoc, gia: (v) => ngu === "vi" && tien === "VND" ? v.toLocaleString("vi-VN") + "đ" : gia(v + "đ", false), get tien() { return tien; }, get ngu() { return ngu; } };
+  window.tiNgonNgu = { dich: ten, cau: (s) => dich(s, false), doi: (l) => doi(l, true), hop, whatsapp, telegram, lienHe, chuGoc, gia: (v) => ngu === "vi" && tien === "VND" ? v.toLocaleString("vi-VN") + "đ" : gia(v + "đ", false), get tien() { return tien; }, get ngu() { return ngu; } };
 
   const chay = () => {
     dungNut();
@@ -336,7 +386,7 @@
     });
     if (trongKhung) window.parent.postMessage({ tiNgu: "?" }, "*");
     const l = trongKhung ? "vi" : dau();
-    if (l === "vi") { html.classList.remove("cho-dich"); chon.querySelector("select").value = "vi"; nhan(); try { if (sessionStorage.getItem("ti_tien") === "USD") doiTien("USD"); } catch (e) {} } else doi(l, false);
+    if (l === "vi") { html.classList.remove("cho-dich"); nhan(); try { if (sessionStorage.getItem("ti_tien") === "USD") doiTien("USD"); } catch (e) {} } else doi(l, false);
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", chay); else chay();
 })();

@@ -93,6 +93,7 @@ header [data-ngon-ngu]{margin-left:auto;flex:none}
 <dialog id="xem" aria-labelledby="xTen"><div class="tren"><span id="xTen"></span><button class="x" data-dong aria-label="Đóng">✕</button></div><div class="khung" id="xAnh"></div><div id="xNut"></div></dialog>
 <dialog id="gui" aria-labelledby="gT"><div class="tren"><span id="gT">Món bạn đã chọn</span><button class="x" data-dong aria-label="Đóng">✕</button></div><div class="than"><ul id="gDs"></ul>
 <button class="b v nn" id="gWa">Gửi qua WhatsApp</button>
+<button class="b p nn" id="gTg">Gửi qua Telegram</button>
 <button class="b p nn" id="gWc">Gửi qua WeChat</button>
 <a class="b v vn" id="gZalo" href="https://zalo.me/0979964459" target="_blank" rel="noopener">Gửi Zalo 0979 964 459</a>
 <a class="b p vn" id="gZalo2" href="https://zalo.me/0989036939" target="_blank" rel="noopener">Gửi Zalo 0989 036 939</a>
@@ -169,7 +170,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,a");if(!b
   else if("bo" in d)boHet();
   else if((b.id==="mo"||"mo" in d)&&cu){chon=cu;ve()}
   else if(b.id==="mo"||"mo" in d){$("gDs").innerHTML=daChon().map(p=>`<li><span>${esc(p.ten)}</span><b>x ${chon[p.t]}</b></li>`).join("");$("gui").showModal()}
-  else if(b.id==="gWa"){chep();NN().whatsapp(tin())}else if(b.id==="gWc"){chep();NN().hop("WeChat")}
+  else if(b.id==="gWa"){chep();NN().whatsapp(tin())}else if(b.id==="gTg"){chep();NN().telegram(tin())}else if(b.id==="gWc"){chep();NN().hop("WeChat")}
   else if(b.id==="gMes"){b.href="https://m.me/ticues?text="+encodeURIComponent(tin());chep()}else if(b.id==="gZalo"||b.id==="gZalo2"||b.id==="gChep")chep()});
 $("q").addEventListener("input",ve);
 gom(SAN);ve();
