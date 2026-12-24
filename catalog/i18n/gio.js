@@ -297,6 +297,11 @@
     };
     addEventListener("scroll", () => { if (!cho) { cho = true; requestAnimationFrame(theo); } }, { passive: true });
 
+    /* Xoay ngang: thanh trên cùng không dính nữa nên cuộn thêm đúng phần đó để mục vừa chọn sát đầu màn hình */
+    const thanhTren = document.querySelector(".top-line"), sat = (e) => { if (nho.matches && thanhTren && getComputedStyle(thanhTren).position === "relative" && e.target.closest("[data-category-filter], [data-category-more]")) scrollBy({ top: thanhTren.offsetHeight, behavior: "instant" }); };
+    mucLuc.addEventListener("click", sat);
+    luoi.addEventListener("click", sat);
+
     const nutXo = document.createElement("button"), dsXo = document.createElement("div");
     nutXo.type = "button";
     nutXo.className = "ti-xo";
