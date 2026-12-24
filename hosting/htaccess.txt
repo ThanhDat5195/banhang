@@ -1,0 +1,19 @@
+# BAT DAU: Tu chuyen http sang https. Xoa ca khoi nay la tro lai nhu cu.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=302,L]
+</IfModule>
+# KET THUC: Tu chuyen http sang https
+
+# BAT DAU: Link rieng tung mon (sp.php). Xoa ca khoi nay la tro lai nhu cu.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{QUERY_STRING} (^|&)sp=[A-Za-z0-9_-]
+RewriteRule ^(index\.html)?$ sp.php [L]
+RewriteRule ^sitemap\.xml$ sp.php?sitemap=1 [L]
+</IfModule>
+# KET THUC: Link rieng tung mon
+
