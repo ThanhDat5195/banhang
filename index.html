@@ -2716,12 +2716,12 @@ function billCanvas(o){var W=720,P=40,F="system-ui,-apple-system,Segoe UI,Roboto
 function laMayTinh(){return !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))}
 function billDlg(o){var dl=$("dlg"),cv=billCanvas(o),url=cv.toDataURL("image/png"),blob=null,fname="Bill-"+boDau(o.customer||"khach").replace(/[^A-Za-z0-9]+/g,"-")+"-"+String(o.date||"").replace(/\//g,"-")+".png";
   cv.toBlob(function(b){blob=b},"image/png");
-  dl.innerHTML='<h3><span>🧾 Bill gửi khách</span><span>'+money(o.total)+'</span></h3>'+
+  dl.innerHTML='<h3><span>🧾 Bill Gửi</span><span>'+money(o.total)+'</span></h3>'+
     '<div style="text-align:center;margin:10px 0;max-height:55vh;overflow:auto"><img src="'+url+'" alt="Bill" style="width:min(360px,86vw);height:auto;border:1px solid var(--line);border-radius:10px"></div>'+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="bShare" style="flex:1 1 100%;font-size:16px;padding:12px">'+(laMayTinh()?"📋 Chép ảnh bill (dán vào Zalo bằng Ctrl+V)":"📤 Gửi bill qua Zalo")+'</button><button class="btn g" id="bSave">⬇ Lưu ảnh</button><button class="btn g" id="bText">Gửi dạng chữ</button><button class="btn g" id="bBack">‹ Quay lại</button>'+(laMayTinh()&&navigator.share?'<button class="btn g" id="bChia">📤 Chia sẻ</button>':'')+'</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="bShare" style="flex:1 1 100%;font-size:16px;padding:12px">'+(laMayTinh()?"📋 Chép ảnh bill (dán vào Zalo bằng Ctrl+V)":"📤 Gửi bill qua Zalo")+'</button><button class="btn g" id="bSave">⬇ Lưu ảnh</button><button class="btn g" id="bText">Gửi dạng chữ</button><button class="btn g" id="bAnh">🖼 Gửi hình ảnh</button><button class="btn g" id="bBack">‹ Quay lại</button>'+(laMayTinh()&&navigator.share?'<button class="btn g" id="bChia">📤 Chia sẻ</button>':'')+'</div>'+
     '';
   $("bBack").onclick=function(){openOrder(o)};
-  $("bText").onclick=function(){shareOrder(o,this)};
+  $("bText").onclick=function(){shareOrder(o,this)};$("bAnh").onclick=function(){soanDlg(o)};
   function luu(){luuFile(fname,url,"Ảnh bill").then(function(t){if(t)toast("Đã lưu ảnh bill. Gửi ảnh này cho khách trên Zalo")},function(e){toast("⚠ "+(e&&e.message||e))})}
   $("bSave").onclick=luu;
   if($("bChia"))$("bChia").onclick=function(){if(!blob){toast("Đang tạo ảnh, bấm lại sau 1 giây");return}var f=new File([blob],fname,{type:"image/png"});
@@ -2731,6 +2731,44 @@ function billDlg(o){var dl=$("dlg"),cv=billCanvas(o),url=cv.toDataURL("image/png
     if(laMayTinh()&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){navigator.clipboard.write([new ClipboardItem({"image/png":blob})]).then(function(){toast("✅ Đã chép ảnh bill. Mở Zalo, vào ô chat của khách, bấm Ctrl+V rồi Enter")},luu);return}
     if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(e){if(e&&e.name!=="AbortError")luu()});return}
     if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){navigator.clipboard.write([new ClipboardItem({"image/png":blob})]).then(function(){toast("Đã chép ảnh bill. Mở Zalo, bấm Ctrl+V để dán gửi khách")},luu);return}
+    luu()}}
+/* ---------- Ảnh soạn hàng cho nhân viên: cả đơn trong một ảnh, 2 cột, trên mỗi ảnh món là tên và số lượng, không có giá. Quá 12 món thì chia thêm ảnh ---------- */
+var SOAN_MAX=12;
+function soanMon(o){var M={},L=[];o.lines.forEach(function(l){if(!l.sp)return;var k=norm(l.sp),p=findProd(l.sp),d=String(l.dvt||p&&p.dvt||"").trim(),x=M[k];if(!x){x=M[k]={ten:l.sp,sl:0,dvt:d,ghi:[],k:anhDs(p?p.ten:l.sp)[0]};L.push(x)}x.sl+=+l.sl||0;if(l.note)x.ghi.push(String(l.note).trim())});return L}
+function soanAnh(L,bao){var i=0,xong=0;function nap(d){return new Promise(function(ok){var im=new Image();im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=d})}
+  function lam(){if(i>=L.length)return Promise.resolve();var x=L[i++];return (x.k?anhLon(x.k).catch(function(){return ANH.n[x.k]&&ANH.n[x.k].d||""}):Promise.resolve("")).then(function(d){return d?nap(d):null}).then(function(im){x.im=im;bao(++xong)}).then(lam)}
+  return Promise.all([lam(),lam(),lam(),lam()])}
+function soanVe(o,L,tr,so,tong){var W=1080,P=24,G=20,C=L.length>1?2:1,cw=(W-2*P-(C-1)*G)/C,F="system-ui,-apple-system,Segoe UI,Roboto,sans-serif",c=document.createElement("canvas"),g=c.getContext("2d");
+  function ve(draw){var y=62;g.textAlign="left";g.font="bold 42px "+F;g.fillStyle="#111";billWrap(g,o.customer||"Khách lẻ",W-2*P).slice(0,2).forEach(function(t){if(draw)g.fillText(t,P,y);y+=50});
+    g.font="30px "+F;g.fillStyle="#475467";if(draw)g.fillText(o.date+" · "+tong+" món"+(so>1?" · ảnh "+(tr+1)+"/"+so:""),P,y);
+    if(o.note&&String(o.note).trim()){g.font="italic 30px "+F;billWrap(g,"Ghi chú: "+String(o.note).trim(),W-2*P).slice(0,4).forEach(function(t){y+=40;if(draw)g.fillText(t,P,y)})}
+    y+=26;
+    for(var i=0;i<L.length;i+=C){var H=L.slice(i,i+C),cao=0,co=H.some(function(x){return x.im}),ih=co?(C>1?cw:760):110;
+      H.forEach(function(x){g.font="bold 34px "+F;x.t=billWrap(g,x.ten,cw-28).slice(0,3);g.font="italic 27px "+F;x.gc=x.ghi.length?billWrap(g,x.ghi.join("; "),cw-28).slice(0,2):[];cao=Math.max(cao,x.t.length*42+x.gc.length*34+78)});
+      H.forEach(function(x,j){if(!draw)return;var X=P+j*(cw+G),t=y+44;g.fillStyle="#fff";g.fillRect(X,y,cw,cao+ih);
+        g.font="bold 34px "+F;g.fillStyle="#111";x.t.forEach(function(s){g.fillText(s,X+14,t);t+=42});g.font="italic 27px "+F;g.fillStyle="#b54708";x.gc.forEach(function(s){g.fillText(s,X+14,t-4);t+=34});
+        g.font="bold 50px "+F;g.fillStyle="#d92d20";g.fillText("SL: "+slHien(x.sl)+(x.dvt?" "+x.dvt:""),X+14,y+cao-18);
+        var iy=y+cao;g.fillStyle="#eef1f5";g.fillRect(X,iy,cw,ih);
+        if(x.im){var w=x.im.naturalWidth,h=x.im.naturalHeight,k=Math.min(cw/w,ih/h);g.drawImage(x.im,X+(cw-w*k)/2,iy+(ih-h*k)/2,w*k,h*k)}else{g.font="28px "+F;g.fillStyle="#98a2b3";g.textAlign="center";g.fillText("Chưa có ảnh",X+cw/2,iy+ih/2+10);g.textAlign="left"}
+        g.strokeStyle="#98a2b3";g.lineWidth=2;g.strokeRect(X,y,cw,cao+ih)});y+=cao+ih+G}
+    return y+4}
+  c.width=W;c.height=10;var H=Math.ceil(ve(false));c.width=W;c.height=H;g=c.getContext("2d");g.fillStyle="#f8fafc";g.fillRect(0,0,W,H);ve(true);return c}
+function soanDlg(o){var dl=$("dlg"),L=soanMon(o),A=[],luot=0,pc=laMayTinh(),goc="Soan-"+(boDau(o.customer||"khach").replace(/[^A-Za-z0-9]+/g,"-")||"khach")+"-"+String(o.date||"").replace(/\//g,"-");
+  if(!L.length){toast("Đơn chưa có món nào");return}
+  dl.innerHTML='<h3><span>🖼 Soạn hàng</span><span>'+L.length+' món</span></h3><div id="saX" style="text-align:center;margin:10px 0;max-height:60vh;overflow:auto"><div class="mute" id="saT" style="padding:30px 0">Đang lấy ảnh…</div></div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="saGui" style="flex:1 1 100%;font-size:16px;padding:12px" disabled>'+(pc?"📋 Chép ảnh":"📤 Gửi qua Zalo")+'</button><button class="btn g" id="saLuu" disabled>⬇ Lưu ảnh</button><button class="btn g" id="saVe">‹ Quay lại</button></div>';
+  var X=$("saX");$("saVe").onclick=function(){billDlg(o)};
+  function nhan(){$("saGui").textContent=pc?"📋 Chép ảnh"+(A.length>1?" "+(luot+1)+"/"+A.length:"")+" (dán vào Zalo bằng Ctrl+V)":"📤 Gửi qua Zalo"}
+  function luu(){var i=0;(function n(){if(i>=A.length){toast("✓ Đã lưu "+A.length+" ảnh",2500);return}var a=A[i++];luuFile(a.f.name,a.f,"Ảnh soạn hàng").then(function(t){if(t)n()},function(e){toast("⚠ "+(e&&e.message||e))})})()}
+  soanAnh(L,function(n){if(X.isConnected&&$("saT"))$("saT").textContent="Đang lấy ảnh "+n+"/"+L.length+"…"}).then(function(){if(!X.isConnected)return;
+    var so=Math.ceil(L.length/SOAN_MAX),V=[];for(var i=0;i<so;i++)V.push(soanVe(o,L.slice(i*SOAN_MAX,(i+1)*SOAN_MAX),i,so,L.length));
+    return Promise.all(V.map(function(c,i){return new Promise(function(ok){c.toBlob(function(b){ok({c:c,f:new File([b],goc+(so>1?"-"+(i+1):"")+".jpg",{type:"image/jpeg"})})},"image/jpeg",.88)})})).then(function(K){return pc?Promise.all(K.map(function(k){return new Promise(function(ok){k.c.toBlob(function(b){k.p=b;ok(k)},"image/png")})})):K}).then(function(K){if(!X.isConnected)return;A=K;
+      X.innerHTML="";K.forEach(function(k){k.c.style.cssText="width:min(420px,86vw);height:auto;border:1px solid var(--line);border-radius:10px;margin-bottom:8px";X.appendChild(k.c)});$("saGui").disabled=$("saLuu").disabled=false;nhan()})
+  }).catch(function(e){if($("saT"))$("saT").textContent="Chưa tạo được ảnh: "+(e&&e.message||e)});
+  $("saLuu").onclick=luu;
+  $("saGui").onclick=function(){var fs=A.map(function(a){return a.f});
+    if(pc&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){var n=luot;navigator.clipboard.write([new ClipboardItem({"image/png":A[n].p})]).then(function(){luot=(n+1)%A.length;if($("saGui"))nhan();toast(A.length>1?"✅ Đã chép ảnh "+(n+1)+"/"+A.length+". Dán vào Zalo"+(n+1<A.length?" rồi chép ảnh kế":""):"✅ Đã chép ảnh. Mở Zalo, bấm Ctrl+V rồi Enter",3500)},luu);return}
+    if(navigator.canShare&&navigator.canShare({files:fs})){navigator.share({files:fs}).catch(function(e){if(e&&e.name!=="AbortError")luu()});return}
     luu()}}
 function qrDlg(o,id){var L=tkTatCa(),t=L.filter(function(x){return x.id===id})[0]||tkMacDinh(o.seller);
   tkDung(t,function(){qrDlgCore(o)});
@@ -3383,7 +3421,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "253"; var APP_DATE = "24/12/2026";
+var APP_VER = "254"; var APP_DATE = "24/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
