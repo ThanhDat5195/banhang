@@ -33,8 +33,8 @@ h1,h2,h3,.site-header .nav,.site-header .nav a,.product-tabs a,.service-item spa
 #products .catalog-sidebar{border-color:var(--vien)!important}#products .catalog-sidebar h3{font-weight:700;color:#f6c343!important}
 #products .catalog-menu a{font-weight:500}
 #products .catalog-menu a:hover{background:#2a2a2f;color:#fff}#products .catalog-menu a.active{background:var(--do);border-color:var(--do);color:#fff}
-#products .category-more{background:var(--o)!important;border:1px solid var(--vien)!important;color:#fff!important;box-shadow:none!important;font-weight:600}
-#products .category-more:hover{border-color:var(--do-sang)!important}#products .category-more span{background:var(--do)!important;color:#fff!important}
+#products .category-more{background:var(--do)!important;border:1px solid #ff5a6b!important;color:#fff!important;box-shadow:0 0 12px rgba(236,34,57,.45)!important;font-weight:700}
+#products .category-more:hover{background:var(--do-sang)!important}#products .category-more span{background:#fff!important;color:var(--do)!important}
 #products .product-card h3{font-family:var(--chu-thuong)!important;font-weight:600}
 .catalog-price strong,[data-product-modal-price]{color:var(--gia)!important}
 /* Khung chi tiết */
@@ -50,9 +50,9 @@ h1,h2,h3,.site-header .nav,.site-header .nav a,.product-tabs a,.service-item spa
 #products .product-card h3{margin:8px 0 6px!important}
 @media(min-width:1061px){#products .catalog-layout{grid-template-columns:216px minmax(0,1fr)!important;gap:24px!important}
 #products .catalog-sidebar{padding:12px!important}#products .catalog-sidebar h3{margin-bottom:10px!important}#products .catalog-menu{gap:4px!important}#products .catalog-menu a{min-height:36px!important;padding:6px 10px!important;font-size:.92rem!important;line-height:1.25!important}
-#products .category-product-section{grid-template-columns:minmax(0,1fr) auto!important;gap:10px!important}
+#products .category-product-section{grid-template-columns:auto minmax(0,1fr)!important;gap:10px 16px!important}
 #products .category-products{grid-column:1/3!important;gap:18px 14px!important}
-#products .category-more{grid-area:1/2!important;flex-direction:row!important;align-self:center!important;width:auto!important;min-width:0!important;height:32px!important;min-height:32px!important;margin:0!important;padding:0 6px 0 12px!important;gap:8px!important;font-size:.88rem!important}
+#products .category-more{grid-area:1/2!important;justify-self:start!important;flex-direction:row!important;align-self:center!important;width:auto!important;min-width:0!important;height:32px!important;min-height:32px!important;margin:0!important;padding:0 6px 0 12px!important;gap:8px!important;font-size:.88rem!important}
 #products .category-more span{width:22px!important;height:22px!important;font-size:.85rem!important}}
 @media(min-width:1281px){#products .category-products{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
 @media(max-width:720px){.service-strip{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;padding:6px 8px!important;min-height:0!important}.service-item{min-height:0!important;padding:2px!important}.service-item .service-icon{width:44px!important;height:32px!important;background:none!important}.service-item span{max-width:none!important;font-size:.66rem!important;line-height:1.15!important;letter-spacing:0!important}
@@ -114,3 +114,11 @@ h1,h2,h3,.site-header .nav,.site-header .nav a,.product-tabs a,.service-item spa
 /* Thẻ sản phẩm: giá, Liên Hệ, số lượng và nút Thêm cùng một tông vàng nhạt */
 #products .gia-lh .catalog-price strong,#products .gia-lh .catalog-contact,#products .ti-sl :is(button,input){color:var(--vang-nhat)!important}
 #products .gia-lh .catalog-contact,#products .ti-sl{border-color:#a8976a!important}
+/* Chân trang gọn, chữ nhỏ */
+.site-footer .site-footer-inner{gap:18px 28px!important;padding-top:22px!important;padding-bottom:18px!important}
+.site-footer h2{font-size:1.15rem!important;line-height:1.25!important}
+.site-footer h3{margin:0 0 10px!important;padding-bottom:6px!important;font-size:.86rem!important}.site-footer .footer-brand h3{margin-top:6px!important}
+.site-footer p,.site-footer li,.site-footer p strong{font-size:.84rem!important;line-height:1.45!important}.site-footer p{margin-bottom:6px!important}
+.site-footer ul{gap:5px!important}
+.footer-subscribe input,.footer-subscribe button{height:38px!important;min-height:0!important;font-size:.84rem!important}.footer-social a{width:32px!important;height:32px!important;font-size:.84rem!important}
+.footer-bottom,.footer-bottom *{font-size:.82rem!important}.footer-bottom{padding-block:9px!important}
