@@ -39,8 +39,9 @@
     @container (max-width:234px){html:lang(ja) #products .gia-lh .catalog-contact{font-size:clamp(.7rem,7.2cqi,.88rem)!important}}
     .product-detail-actions .ti-hang{width:min(340px,100%);margin:0}.product-detail-actions .ti-them span{color:inherit;font:inherit}.product-detail-actions .ti-sl,.product-detail-actions .ti-them{height:46px;border-radius:8px}.product-detail-actions .ti-sl button,.product-detail-actions .ti-sl input{height:44px}.product-detail-actions .ti-them{font-size:1rem}
     @media(pointer:coarse){#products .ti-sl,#products .ti-them,#products .gia-lh .catalog-contact{height:40px;min-height:40px}.ti-sl button,.ti-sl input{height:38px}.ti-sl input{font-size:16px}}
-    .ti-nut-gio{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;min-height:50px;max-width:calc(100vw - 150px);padding:0 20px;border:0;border-radius:25px;background:#d9b66a;color:#17130a;box-shadow:0 6px 22px rgba(0,0,0,.55);font:700 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}
-    .ti-nut-gio[hidden],html.xem-catalog .ti-nut-gio{display:none!important}
+    .ti-nut-gio{position:relative;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:#d9b66a;color:#17130a;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer}.ti-nut-gio:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    .ti-nut-gio b{position:absolute;top:-6px;left:-6px;min-width:21px;height:21px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#fff;color:#141416;font:700 12px/21px system-ui,sans-serif;text-align:center}.ti-nut-gio b:empty{display:none}
+    html.xem-catalog .ti-nut-gio{display:none!important}
     .ti-gio-dau{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 24px;border:0;border-radius:9px;background:#d9b66a;color:#17130a;font:600 15px/1 "Chakra Petch",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;box-sizing:border-box;cursor:pointer;transition:transform .15s,background .15s}
     .ti-gio-dau:hover{transform:translateY(-1px);background:#e8cb8a}.ti-gio-dau:focus-visible{outline:2px solid #fff;outline-offset:2px}
     .ti-gio-dau svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -63,7 +64,8 @@
   nutGio.className = "ti-nut-gio";
   nutGio.dataset.khongDich = "";
   nutGio.addEventListener("click", () => moGio());
-  document.body.append(nutGio);
+  /* Điện thoại: nút giỏ hàng nổi, cùng cột và ngay trên nút chat */
+  document.querySelector(".floating-contact")?.prepend(nutGio);
 
   /* Nút giỏ hàng luôn hiện trên đầu trang, trên điện thoại nằm góc trái */
   const nutDau = document.createElement("button"), dau = document.querySelector(".site-header"), cong = document.querySelector(".header-tools");
@@ -135,8 +137,8 @@
     nutDau.setAttribute("aria-label", `${T("Giỏ hàng")} (${dem()})`);
     nutDau.querySelector("span").textContent = T("Giỏ hàng");
     nutDau.querySelector("b").textContent = gio.length ? (dem() > 99 ? "99+" : dem()) : "";
-    nutGio.hidden = !gio.length || !luoi;
-    nutGio.innerHTML = `${XE}<span>${esc(T("Giỏ hàng"))} (${dem()})</span>`;
+    nutGio.setAttribute("aria-label", `${T("Giỏ hàng")} (${dem()})`);
+    nutGio.innerHTML = `${XE}<b>${gio.length ? (dem() > 99 ? "99+" : dem()) : ""}</b>`;
   };
   const luu = () => { try { localStorage.setItem("ti_gio", JSON.stringify(gio)); } catch (e) {} ve(); };
   const them = (mon, n) => {
@@ -274,6 +276,51 @@
     oTrang.addEventListener("change", (e) => { if (e.target.dataset.i) { gio[+e.target.dataset.i].n = Math.min(999, Math.max(1, parseInt(e.target.value, 10) || 1)); luu(); } });
     oTrang.addEventListener("input", (e) => { if (e.target.name) { oLienHe(); khach[e.target.name] = e.target.value; try { sessionStorage.setItem("ti_khach", JSON.stringify(khach)); } catch (e) {} } });
     oTrang.addEventListener("submit", (e) => { e.preventDefault(); N.lienHe("", don()); });
+  }
+
+  /* Danh mục: ô sáng chạy theo mục đang xem khi cuộn; điện thoại có thêm nút xổ xuống hiện đủ danh sách */
+  const mucLuc = document.querySelector("[data-categories-menu]"), thanhMuc = mucLuc?.closest(".catalog-sidebar");
+  if (luoi && thanhMuc) {
+    const nho = matchMedia("(max-width: 1060px)");
+    let cho = false;
+    const theo = () => {
+      cho = false;
+      const muc = [...luoi.querySelectorAll("[data-category-section]")], link = [...mucLuc.querySelectorAll("a")];
+      if (muc.length < 2 || !link.length) return;
+      const day = nho.matches ? thanhMuc.getBoundingClientRect().bottom : dau?.getBoundingClientRect().bottom || 0;
+      let ten = link[0].dataset.categoryFilter;
+      muc.forEach((m, i) => { if (m.getBoundingClientRect().top <= day + (i ? innerHeight * .25 : 0)) ten = m.dataset.categorySection; });
+      const moi = link.find((x) => x.dataset.categoryFilter === ten);
+      if (!moi || moi.classList.contains("active")) return;
+      link.forEach((x) => x.classList.toggle("active", x === moi));
+      if (nho.matches) mucLuc.scrollTo({ left: moi.offsetLeft - mucLuc.offsetLeft - (mucLuc.clientWidth - moi.offsetWidth) / 2, behavior: "smooth" });
+    };
+    addEventListener("scroll", () => { if (!cho) { cho = true; requestAnimationFrame(theo); } }, { passive: true });
+
+    const nutXo = document.createElement("button"), dsXo = document.createElement("div");
+    nutXo.type = "button";
+    nutXo.className = "ti-xo";
+    nutXo.setAttribute("aria-label", "Danh mục sản phẩm");
+    nutXo.setAttribute("aria-expanded", "false");
+    nutXo.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+    dsXo.className = "ti-xo-ds";
+    dsXo.dataset.khongDich = "";
+    dsXo.hidden = true;
+    const xo = (mo) => {
+      if (mo) dsXo.innerHTML = [...mucLuc.querySelectorAll("a")].map((x, i) => `<button type="button" data-n="${i}"${x.classList.contains("active") ? ' aria-current="true"' : ""}>${esc(x.textContent)}</button>`).join("");
+      dsXo.hidden = !mo;
+      nutXo.setAttribute("aria-expanded", mo);
+    };
+    nutXo.addEventListener("click", () => xo(dsXo.hidden));
+    dsXo.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      xo(false);
+      mucLuc.querySelectorAll("a")[b.dataset.n]?.click();
+    });
+    document.addEventListener("pointerdown", (e) => { if (!dsXo.hidden && !dsXo.contains(e.target) && !nutXo.contains(e.target)) xo(false); }, true);
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && !dsXo.hidden) { xo(false); nutXo.focus(); } });
+    thanhMuc.append(nutXo, dsXo);
   }
 
   if (luoi) new MutationObserver(gan).observe(luoi, { childList: true });
