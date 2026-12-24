@@ -132,9 +132,9 @@
     .ti-bang button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
     .ti-bang .ng{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:5px 8px;border-radius:9px;text-align:left}.ti-bang .ng span{flex:1}
     .ti-bang .ng i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid #4a4a50;box-sizing:border-box;font-size:12px;font-style:normal;font-weight:700;color:#d6d6db}
-    .ti-bang .ng svg{width:20px;height:20px;fill:none;stroke:#ff5a6b;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
-    .ti-bang .ng:hover{background:#242427}.ti-bang .ng[aria-pressed=true]{background:rgba(217,20,43,.2);color:#fff}.ti-bang .ng[aria-pressed=true] i{background:#d9142b;border-color:#d9142b;color:#fff}.ti-bang .ng[aria-pressed=true] svg{visibility:visible}
-    .ti-bang .tt{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:10px;background:#222225}.ti-bang .tt button{min-height:42px;border-radius:7px}.ti-bang .tt button:hover{background:#333338}.ti-bang .tt button[aria-pressed=true]{background:#d9142b;color:#fff}
+    .ti-bang .ng svg{width:20px;height:20px;fill:none;stroke:#d9b66a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+    .ti-bang .ng:hover{background:#242427}.ti-bang .ng[aria-pressed=true]{background:rgba(217,182,106,.16);color:#fff}.ti-bang .ng[aria-pressed=true] i{background:#d9b66a;border-color:#d9b66a;color:#17130a}.ti-bang .ng[aria-pressed=true] svg{visibility:visible}
+    .ti-bang .tt{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:10px;background:#222225}.ti-bang .tt button{min-height:42px;border-radius:7px}.ti-bang .tt button:hover{background:#333338}.ti-bang .tt button[aria-pressed=true]{background:#d9b66a;color:#17130a}
     .ti-bang button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
     .header-tools .header-search{min-width:0}
     .top-bar>.ti-ngu{height:27px;margin-left:auto;margin-right:18px;padding:0 9px;border-radius:7px;font-size:13px}.top-bar>.ti-ngu svg:first-child{width:16px;height:16px}
