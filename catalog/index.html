@@ -67,18 +67,23 @@ dialog::backdrop{background:#000c}
 footer{border-top:1px solid var(--vien);margin-top:40px;color:var(--mo);font-size:15px}footer .w{padding-block:20px;display:grid;gap:6px}footer a{color:var(--vang)}
 html.nhung{scroll-padding-top:120px}.nhung body>header,.nhung body>footer{display:none}
 @media(prefers-reduced-motion:reduce){.thanh{transition:none}}
+html:not(.nuoc-ngoai) .nn{display:none}html.nuoc-ngoai .vn{display:none}
+header [data-ngon-ngu]{margin-left:auto;flex:none}
 </style>
+<script src="i18n/i18n.js" defer></script>
 </head>
 <body>
-<header><div class="w"><img src="logo.jpg" width="340" height="370" alt="Logo Ti-Billiards"><div><h1>Catalog Ti-Billiards</h1><p>Bấm Chọn ở món bạn cần, rồi gửi danh sách cho shop.</p></div></div></header>
+<header><div class="w"><img src="logo.jpg" width="340" height="370" alt="Logo Ti-Billiards"><div><h1>Catalog Ti-Billiards</h1><p>Bấm Chọn ở món bạn cần, rồi gửi danh sách cho shop.</p></div><span data-ngon-ngu></span></div></header>
 <div class="tim"><div class="w"><input id="q" type="search" placeholder="Tìm sản phẩm" aria-label="Tìm sản phẩm" autocomplete="off"><nav id="nhom" aria-label="Loại sản phẩm"></nav></div></div>
 <main class="w" id="ds"></main>
 <footer><div class="w"><span>Ti-Billiards, 190/1L Đường QH3, Ấp 68, Xã Đông Thạnh, TPHCM</span><span>Hotline <a href="tel:0979964459">0979 964 459</a> · <a href="tel:0989036939">0989 036 939</a> · <a href="https://tibilliards.com/">tibilliards.com</a></span></div></footer>
 <div class="thanh" id="thanh"><div class="w"><span id="dem" aria-live="polite"></span><span class="tp"><button class="b t" id="mo">Xem và gửi</button><button class="x" id="bo" aria-label="Bỏ chọn tất cả và tắt thanh này" title="Bỏ chọn tất cả">✕</button></span></div></div>
 <dialog id="xem" aria-labelledby="xTen"><div class="tren"><span id="xTen"></span><button class="x" data-dong aria-label="Đóng">✕</button></div><div class="khung" id="xAnh"></div><div id="xNut"></div></dialog>
 <dialog id="gui" aria-labelledby="gT"><div class="tren"><span id="gT">Món bạn đã chọn</span><button class="x" data-dong aria-label="Đóng">✕</button></div><div class="than"><ul id="gDs"></ul>
-<a class="b v" id="gZalo" href="https://zalo.me/0979964459" target="_blank" rel="noopener">Gửi Zalo 0979 964 459</a>
-<a class="b p" id="gZalo2" href="https://zalo.me/0989036939" target="_blank" rel="noopener">Gửi Zalo 0989 036 939</a>
+<button class="b v nn" id="gWa">Gửi qua WhatsApp</button>
+<button class="b p nn" id="gWc">Gửi qua WeChat</button>
+<a class="b v vn" id="gZalo" href="https://zalo.me/0979964459" target="_blank" rel="noopener">Gửi Zalo 0979 964 459</a>
+<a class="b p vn" id="gZalo2" href="https://zalo.me/0989036939" target="_blank" rel="noopener">Gửi Zalo 0989 036 939</a>
 <a class="b p" id="gMes" href="https://m.me/ticues" target="_blank" rel="noopener">Gửi qua Messenger</a>
 <button class="b p" id="gChep">Chỉ chép danh sách</button>
 <p id="gTin" role="status">Bấm Zalo là danh sách được chép sẵn. Vào ô chat của shop, nhấn giữ rồi chọn Dán.</p></div></dialog>
@@ -94,6 +99,8 @@ const HAI=["xà cừ","đầu cơ","cao su","khúc nối","con lăn","cốt nố
 const hoa=s=>s.charAt(0).toUpperCase()+s.slice(1).toLowerCase();
 const loai=t=>{const w=t.trim().split(/\s+/),h=w.slice(0,2).join(" ").toLowerCase();return HAI.includes(h)?hoa(h):w[0].toLowerCase()==="chụp"?"Chụp bảo vệ":hoa(w[0])};
 const dep=t=>{const s=t.trim().replace(/\s+/g," ").replace(/(\s|\()(Nhôm|Đồng|Nhựa|Ren|Bảo|Vệ|Gỗ)(?=\s|\)|$)/g,(m,a,b)=>a+b.toLowerCase()).replace(/\binox\b/g,"Inox").replace(/\bVp2\b/g,"VP2");return s.charAt(0).toUpperCase()+s.slice(1)};
+/* Ngôn ngữ khách chọn (i18n/i18n.js). NN() là null khi đang xem tiếng Việt */
+const NN=()=>window.tiNgonNgu&&tiNgonNgu.ngu!=="vi"?tiNgonNgu:null;
 let SP=[],chon={},nhom="",URLS={};
 try{chon=JSON.parse(localStorage.getItem("cat_chon"))||{}}catch(e){}
 const goc=k=>k.replace(/ #anh\d+$/,"");
@@ -115,7 +122,7 @@ const mat=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)retur
 const nut=t=>chon[t]?`<div class="nut sl"><button data-t="${esc(t)}" data-c="-1" aria-label="Bớt một">−</button><span>${chon[t]}</span><button data-t="${esc(t)}" data-c="1" aria-label="Thêm một">+</button></div>`:`<button class="nut chon" data-t="${esc(t)}" data-c="1">Chọn</button>`;
 function ve(){const q=bo($("q").value.trim()),ls=[...new Set(SP.map(p=>p.loai))];if(!ls.includes(nhom))nhom="";
   $("nhom").innerHTML=["",...ls].map(g=>`<button data-g="${esc(g)}" class="${g===nhom?"on":""}" aria-pressed="${g===nhom}">${esc(g||"Tất cả")}</button>`).join("");
-  const L=SP.filter(p=>(q||!nhom||p.loai===nhom)&&q.split(/\s+/).every(w=>bo(p.ten).includes(w)));
+  const L=SP.filter(p=>(q||!nhom||p.loai===nhom)&&q.split(/\s+/).every(w=>(bo(p.ten)+" "+bo(NN()?NN().dich(p.ten):"")).includes(w)));
   $("ds").innerHTML=L.length?`<div class="luoi">${L.map(p=>`<article class="sp${chon[p.t]?" co":""}" data-sp="${esc(p.t)}"><button class="anh" data-xem="${esc(p.t)}" aria-label="Xem ảnh ${esc(p.ten)}"><img alt="" ${p.a[0].f?`src="k/${p.a[0].f}.jpg" loading="lazy"`:`data-t="${esc(p.t)}"`}>${p.a.length>1?`<em>${p.a.length} ảnh</em>`:""}</button><h3>${esc(p.ten)}</h3><div class="n">${nut(p.t)}</div></article>`).join("")}</div>`:'<p class="trong">Không tìm thấy sản phẩm này. Bạn thử từ khác, hoặc gọi 0979 964 459 để hỏi shop.</p>';
   document.querySelectorAll("img[data-t]").forEach(i=>mat.observe(i));tong()}
 let cu=null,hen=0;
@@ -129,7 +136,8 @@ function doi(t,c){const n=Math.min(999,(chon[t]||0)+c);if(n>0)chon[t]=n;else del
 function xem(t){const p=SP.find(x=>x.t===t);if(!p)return;$("xTen").textContent=p.ten;$("xAnh").innerHTML="";
   p.a.forEach(a=>{const i=new Image();i.alt=p.ten;$("xAnh").append(i);if(a.f)i.src="k/"+a.f+"-lon.jpg";else lay(a).then(d=>i.src=d,()=>{i.alt="Chưa tải được ảnh"})});$("xNut").innerHTML=nut(t);$("xem").showModal();$("xAnh").scrollLeft=0}
 const daChon=()=>SP.filter(p=>chon[p.t]);
-const tin=()=>"Chào Ti-Billiards, mình cần:\n"+daChon().map((p,i)=>(i+1)+". "+p.ten+" - số lượng "+chon[p.t]).join("\n");
+/* Khách nước ngoài: gửi kèm tên tiếng Việt để shop đọc được */
+const tin=()=>NN()?NN().cau("Chào Ti-Billiards, mình cần:")+"\n"+daChon().map((p,i)=>{const d=NN().dich(p.ten);return (i+1)+". "+d+(d===p.ten?"":" ("+p.ten+")")+" x "+chon[p.t]}).join("\n"):"Chào Ti-Billiards, mình cần:\n"+daChon().map((p,i)=>(i+1)+". "+p.ten+" - số lượng "+chon[p.t]).join("\n");
 function chep(){const t=tin(),xong=()=>{$("gTin").className="ok";$("gTin").textContent="Đã chép danh sách. Vào ô chat của shop, nhấn giữ rồi chọn Dán."};
   /* chép ngay lúc bấm, trước khi trình duyệt chuyển sang Zalo */
   const a=document.createElement("textarea");a.value=t;a.readOnly=true;a.style.cssText="position:fixed;top:0;opacity:0";$("gui").append(a);a.focus({preventScroll:true});a.setSelectionRange(0,t.length);let k=false;try{k=document.execCommand("copy")}catch(e){}a.remove();
@@ -140,6 +148,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,a");if(!b
   else if("dong" in d)b.closest("dialog").close();
   else if(b.id==="mo"&&cu){chon=cu;ve()}
   else if(b.id==="mo"){$("gDs").innerHTML=daChon().map(p=>`<li><span>${esc(p.ten)}</span><b>x ${chon[p.t]}</b></li>`).join("");$("gui").showModal()}
+  else if(b.id==="gWa"){chep();NN().whatsapp(tin())}else if(b.id==="gWc"){chep();NN().hop("WeChat")}
   else if(b.id==="gMes"){b.href="https://m.me/ticues?text="+encodeURIComponent(tin());chep()}else if(b.id==="gZalo"||b.id==="gZalo2"||b.id==="gChep")chep()});
 $("q").addEventListener("input",ve);
 gom(SAN);ve();
