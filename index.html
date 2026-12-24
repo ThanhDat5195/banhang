@@ -1546,7 +1546,11 @@ function printOrder(o){var old=document.getElementById("inXem");if(old)old.remov
 var WSP={sp:null,nhom:[],quyen:[],luc:0,dang:0,cho:{},bay:{},tt:{}},WSP_WEB="https://tibilliards.com/";
 function wspCo(t){return WSP.quyen.indexOf(String(t||"").trim().toLowerCase())>=0}
 function wspNhan(r,im){WSP.sp=r.sp;WSP.nhom=r.nhom;wspChong();WSP.luc=Date.now();try{localStorage.setItem("wsp_ds",JSON.stringify({sp:r.sp,nhom:r.nhom}))}catch(e){}if(S.view==="wsp"&&!im)wspVe();if(S.view==="web")mkGoiY()}
-function wspAnh(a,nho){a=String(a||"");var m=nho&&a.match(/^assets\/([\w-]+\.(?:jpe?g|png|webp|gif))$/i);return m?WSP_WEB+"api/app-sanpham.php?nho="+m[1]:/^https:\/\//.test(a)?a:WSP_WEB+a.replace(/^\/+/,"")}
+/* Ảnh món web: ưu tiên bản nhẹ đã xoá logo Gemini (catalog/a, dùng chung với website). Món mới chưa có bản nhẹ thì tự lùi về ảnh trên hosting */
+function wspAnh(a,nho){var m=String(a||"").match(/^assets\/([\w-]+)\.\w+$/);return m?"catalog/a/"+(nho?"n/":"v/")+m[1]+".webp?v=2#"+encodeURIComponent(a):wspAnhGoc(a,nho)}
+function wspLui(im){var m=(im.getAttribute("src")||"").match(/^catalog\/a\/([nv])\/[^#]*#(.+)$/);if(!m)return false;im.src=wspAnhGoc(decodeURIComponent(m[2]),m[1]==="n");return true}
+document.addEventListener("error",function(e){if(e.target.tagName==="IMG")wspLui(e.target)},true);
+function wspAnhGoc(a,nho){a=String(a||"");var m=nho&&a.match(/^assets\/([\w-]+\.(?:jpe?g|png|webp|gif))$/i);return m?WSP_WEB+"api/app-sanpham.php?nho="+m[1]:/^https:\/\//.test(a)?a:WSP_WEB+a.replace(/^\/+/,"")}
 function wspKho(){if(!WSP.sp)try{var c=JSON.parse(localStorage.getItem("wsp_ds"));if(c&&c.sp){WSP.sp=c.sp;WSP.nhom=c.nhom||[]}}catch(e){}}
 function renderWsp(){wspKho();
   wspVe();if(Date.now()-WSP.luc>60000)wspTai()}
@@ -1605,7 +1609,7 @@ function wspNgan(L){var N={},C={};L.forEach(function(p){var m=p.ten.trim().split
 /* Bấm ảnh món trên web: xem ảnh lớn ngay trong app */
 function wspXem(ten,nho,lon){anhDong();var w=document.createElement("div");w.id="anhW";
   w.innerHTML='<div class="anhB"><div class="anhH"><b>'+esc(ten)+'</b><button type="button" class="anhX" title="Đóng">✕</button></div><div class="anhI"><img alt="" src="'+esc(nho)+'"><span class="anhL">Đang tải ảnh…</span></div></div>';
-  document.body.appendChild(w);var to=new Image(),chu=w.querySelector(".anhL");to.alt="";to.onload=function(){w.querySelector(".anhI").replaceChildren(to)};to.onerror=function(){chu.textContent="Chưa tải được ảnh lớn"};to.src=lon;
+  document.body.appendChild(w);var to=new Image(),chu=w.querySelector(".anhL");to.alt="";to.onload=function(){w.querySelector(".anhI").replaceChildren(to)};to.onerror=function(){if(!wspLui(to))chu.textContent="Chưa tải được ảnh lớn"};to.src=lon;
   w.off=ovMo(function(){w.remove()});w.onclick=function(e){if(e.target===w||e.target.closest(".anhX"))anhDong()}}
 function wspVe(){var L=WSP.sp,A=document.activeElement,gi=A&&A.dataset&&A.dataset.wgia,gv=gi&&A.value;$("wspThem").disabled=!L;$("wspDs").classList.toggle("hidden",!L);if(!L){$("wspSo").textContent="";return}
   var q=boDau($("wspTim").value).trim().split(/\s+/),an=L.filter(function(p){return p.an}).length,ten={};WSP.nhom.forEach(function(n){ten[n[0]]=n[1]});
@@ -1644,7 +1648,7 @@ function wspDlg(id,app){var moi="p-"+Date.now()/* gửi lại sau khi mất mạ
   $("wfTcT").onclick=function(){TC.push({nhom:TC.length?TC[TC.length-1].nhom:"",ten:"",anh:"",mau:"#f6c538"});tcVe();var e=$("wfTcDs").lastChild.querySelector('[data-tc="'+(TC.length>1?"ten":"nhom")+'"]');e.focus()};
   $("wfTcDs").oninput=function(e){var k=e.target.getAttribute("data-tc"),d=e.target.closest(".wfT");if(k&&d)TC[+d.dataset.i][k]=e.target.value};
   $("wfTcDs").onclick=function(e){var d=e.target.closest(".wfT");if(!d)return;var o=TC[+d.dataset.i];if(e.target.closest("[data-tcx]")){TC.splice(+d.dataset.i,1);tcVe()}else if(e.target.closest("[data-tca]")){chonCho=o;$("wfTep").click()}};
-  if(p)$("wfAn").onclick=async function(){var b=this;await wspAn(id,b);if(b.isConnected)closeDlg()};$("wfDong").onclick=closeDlg;$("wfAnh").onclick=function(){if(this.getAttribute("src"))wspXem($("wfTen").value.trim()||"Ảnh sản phẩm",this.src,anh||wspAnh(p.anh))};$("wfChon").onclick=function(){chonCho=null;$("wfTep").click()};
+  if(p)$("wfAn").onclick=async function(){var b=this;await wspAn(id,b);if(b.isConnected)closeDlg()};$("wfDong").onclick=closeDlg;$("wfAnh").onclick=function(){if(this.getAttribute("src"))wspXem($("wfTen").value.trim()||"Ảnh sản phẩm",this.getAttribute("src"),anh||wspAnh(p.anh))};$("wfChon").onclick=function(){chonCho=null;$("wfTep").click()};
   $("wfTep").onchange=function(){var f=this.files[0],o=chonCho;if(!f)return;this.value="";var u=URL.createObjectURL(f),im=new Image();
     im.onload=function(){var d=o?anhVe(im,1000,400000):anhVe(im,1200,900000);URL.revokeObjectURL(u);if(!d){bao("Ảnh này không xử lý được, chọn ảnh khác.","err");return}if(o){o.anh=d;if($("wfTcDs"))tcVe()}else{anh=d;if($("wfAnh"))$("wfAnh").src=d}};
     im.onerror=function(){URL.revokeObjectURL(u);bao("Không đọc được ảnh này. Thử ảnh JPG hoặc PNG.","err")};im.src=u};
@@ -3489,7 +3493,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "266"; var APP_DATE = "24/12/2026";
+var APP_VER = "267"; var APP_DATE = "24/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
