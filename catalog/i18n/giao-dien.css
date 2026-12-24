@@ -216,3 +216,5 @@ html .site-header .nav a{font-size:17px!important}
 @media(max-width:1199px){html .site-header .nav a{font-size:14px!important}}
 @media(min-width:721px) and (max-width:1000px){html .site-header .nav a{font-size:min(13.5px,1.55vw)!important}}
 @media(max-width:720px){html .site-header .nav a{font-size:min(15.2px,3.6vw)!important}}
+/* Trang giỏ hàng: máy tính đã có nút chat nổi bên phải nên bỏ hàng nút dưới lời mời hỏi thêm; điện thoại không có nút nổi ở trang này nên giữ */
+@media(min-width:1061px),(min-width:721px) and (min-height:501px){html .trang-gio .moi>div{display:none!important}}
