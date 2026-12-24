@@ -144,11 +144,11 @@ html body #products .product-card{box-shadow:none!important}
 @media(max-width:720px){#products .product-card h3{min-height:2.6em!important}.site-footer .site-footer-inner{grid-template-columns:1fr 1fr!important}.footer-brand,.footer-newsletter{grid-column:1/-1}}
 
 /* Đầu trang: chữ đỏ, trừ nút giỏ hàng */
-:root{--chu-do:#ff5722}
+:root{--chu-do:#ff1a1a}
 :is(.welcome-ticker,.welcome-ticker span,.welcome-ticker .ticker-brand,.top-brand-title,.top-address,.top-address span,.site-header .nav a,.header-search input,.header-search input::placeholder),:is(.top-line,.site-header) .ti-ngu{color:var(--chu-do)!important}
 .header-search input::placeholder{color:var(--chu-do)!important}
 .header-search svg,.location-icon,.location-icon *{stroke:var(--chu-do)!important}
-.site-header .nav a::after{background:var(--chu-do)}.site-header .nav a:hover,.site-header .nav a:focus-visible{color:#ff9670!important}
+.site-header .nav a::after{background:var(--chu-do)}.site-header .nav a:hover,.site-header .nav a:focus-visible{color:#ff6b6b!important}
 /* Canh thẳng: nền liền một màu, tiêu đề và nút cùng hàng, chân trang thẳng mép nội dung */
 .top-line :is(.welcome-ticker,.top-brand-title,.top-bar){background-color:transparent!important}
 .service-item{background:transparent!important}
