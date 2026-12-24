@@ -361,8 +361,8 @@ header{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}
 header h1{position:fixed;top:0;left:0;width:220px;justify-content:center;height:var(--hdH,62px);margin:0;padding:0 18px;border-right:1px solid #e5e7eb;border-bottom:1px solid #eef0f3;background:#fff;box-sizing:border-box;z-index:6}
 }
 @media(max-width:600px){nav{padding:7px 4px calc(7px + env(safe-area-inset-bottom));gap:0}nav button{font-size:10.5px}nav button b{width:40px;height:30px}nav button.nhapbtn b{width:46px}}
-@media(max-width:600px){nav:has(> button:nth-child(9)){overflow-x:auto;justify-content:flex-start;scrollbar-width:none}nav:has(> button:nth-child(9))::-webkit-scrollbar{display:none}nav:has(> button:nth-child(9)) button{flex:1 0 auto;min-width:0;padding-left:1px;padding-right:1px}}
-@media(max-width:430px){nav{padding-left:2px;padding-right:2px}nav button{font-size:9.5px;letter-spacing:-.02em}nav button b{width:34px;height:28px}nav button b svg{width:20px;height:20px}nav button.nhapbtn b{width:40px}}
+@media(max-width:600px){nav{overflow-x:auto;overscroll-behavior-x:contain;justify-content:flex-start;scrollbar-width:none;scroll-snap-type:x mandatory;padding-left:0!important;padding-right:0!important}nav::-webkit-scrollbar{display:none}nav>button{flex:0 0 20vw;max-width:none;min-width:0;padding-left:0;padding-right:0}body.nv nav>button{flex-basis:25vw}nav>.navgap{display:none}nav>.navgap~button{flex-basis:25vw}nav>.nhapbtn,nav>.navgap+button{scroll-snap-align:start;scroll-snap-stop:always}nav:after{content:"";flex:0 0 18px;height:4px;margin-left:-18px;position:sticky;right:calc(50vw - 9px);align-self:flex-end;transform:translateY(4px);background:radial-gradient(circle at 4px 2px,#fff 2px,transparent 2.5px),radial-gradient(circle at 14px 2px,rgba(255,255,255,.3) 2px,transparent 2.5px)}nav.t2:after{transform:translateY(4px) scaleX(-1)}}
+@media(max-width:430px){nav{padding-left:2px;padding-right:2px}nav button{font-size:10.5px;letter-spacing:0}nav button b{width:36px;height:28px}nav button b svg{width:21px;height:21px}nav button.nhapbtn b{width:42px}}
 .badge{top:3px;margin-left:8px;border:2px solid #fff;line-height:14px}
 .btn{border-radius:10px}
 .btn.p{background:var(--pri);box-shadow:0 1px 2px rgba(16,24,40,.08)}
@@ -3394,6 +3394,8 @@ soStMove(S.view||"so");if($("gopKhBtn"))$("gopKhBtn").onclick=gkBat;if($("vtNnBt
     if(pc.matches){nav.insertBefore(g,b.nextSibling);nav.insertBefore(wg,wb.nextSibling);nav.insertBefore(kg,kb.nextSibling);kho.forEach(function(x){nav.insertBefore(x,wb)})}
     else{document.body.appendChild(g);document.body.appendChild(kg);document.body.appendChild(wg);kho.forEach(function(x){kg.appendChild(x)})}}
   dat();if(pc.addEventListener)pc.addEventListener("change",dat);else pc.addListener(dat);
+  /* điện thoại: thanh dưới chia 2 trang, vuốt 1 lần là sang trang */
+  nav.addEventListener("scroll",function(){if(pc.matches)return;nav.classList.toggle("t2",nav.scrollLeft>nav.clientWidth/2);mo(b,g,false);mo(kb,kg,false);mo(wb,wg,false)},{passive:true});
   b.onclick=function(){mo(b,g,g.classList.contains("hidden"))};kb.onclick=function(){mo(kb,kg,kg.classList.contains("hidden"))};wb.onclick=function(){mo(wb,wg,wg.classList.contains("hidden"))};
   document.addEventListener("click",function(e){if(pc.matches)return;if(!b.contains(e.target))mo(b,g,false);if(!kb.contains(e.target))mo(kb,kg,false);if(!wb.contains(e.target))mo(wb,wg,false)});
 })();
@@ -3424,7 +3426,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "256"; var APP_DATE = "24/12/2026";
+var APP_VER = "258"; var APP_DATE = "24/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
