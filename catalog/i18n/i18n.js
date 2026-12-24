@@ -137,8 +137,8 @@
     .ti-bang .tt{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:10px;background:#222225}.ti-bang .tt button{min-height:42px;border-radius:7px}.ti-bang .tt button:hover{background:#333338}.ti-bang .tt button[aria-pressed=true]{background:#f6c343;color:#141003}
     .ti-bang button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
     .header-tools .header-search{min-width:0}
-    .top-bar>.ti-ngu{height:27px;margin-right:18px;padding:0 9px;border-radius:7px;font-size:13px}.top-bar>.ti-ngu svg:first-child{width:16px;height:16px}
-    .top-bar>.top-address{flex:0 1 auto;min-width:0}.top-bar>.top-address>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .top-bar>.ti-ngu{height:27px;margin-left:auto;margin-right:18px;padding:0 9px;border-radius:7px;font-size:13px}.top-bar>.ti-ngu svg:first-child{width:16px;height:16px}
+    .top-bar>.top-address{flex:0 1 auto;width:auto;min-width:0;margin-left:0}.top-bar>.top-address>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     @media(max-width:720px){.site-header>.ti-ngu{position:absolute;top:12px;right:12px;height:44px;z-index:2}}
     html:not(.nuoc-ngoai) .nn{display:none!important}html.nuoc-ngoai .vn{display:none!important}
     .floating-contact .nn-wa{background:#1fae54!important}.floating-contact .nn-wc{background:#07b53b!important}.floating-contact .nn-tg{background:#229ed9!important}
