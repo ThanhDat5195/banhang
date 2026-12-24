@@ -56,6 +56,8 @@ h1,h2,h3,.site-header .nav,.site-header .nav a,.product-tabs a,.service-item spa
 #products .category-more{grid-area:1/2!important;flex-direction:row!important;align-self:center!important;width:auto!important;min-width:0!important;height:32px!important;min-height:32px!important;margin:0!important;padding:0 6px 0 12px!important;gap:8px!important;font-size:.88rem!important}
 #products .category-more span{width:22px!important;height:22px!important;font-size:.85rem!important}}
 @media(min-width:1281px){#products .category-products{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+@media(max-width:720px){.service-strip{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;padding:6px 8px!important;min-height:0!important}.service-item{min-height:0!important;padding:2px!important}.service-item .service-icon{width:44px!important;height:32px!important;background:none!important}.service-item span{max-width:none!important;font-size:.66rem!important;line-height:1.15!important;letter-spacing:0!important}
+.product-tabs{height:46px!important;min-height:46px!important;padding-top:0!important;padding-bottom:0!important}}
 @media(max-width:640px){#products .category-products{gap:16px 10px!important}#products .category-product-section{gap:8px!important}}
 /* Các trang khác */
 .contact-info-card a,.contact-info-card button,.contact-map-link,.footer-subscribe button,.contact-form button,.news-card a:hover{background:var(--do)!important;color:#fff!important}
