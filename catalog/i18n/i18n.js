@@ -48,7 +48,6 @@
     [/^Xem ảnh (.+)$/, (m) => ten(m[1])],
     [/^(\d+) ảnh$/, (m) => ({ en: m[1] + " photos", zh: m[1] + " 张图", ja: "写真" + m[1] + "枚", ko: "사진 " + m[1] + "장" })[ngu]],
     [/^Đã chọn (\d+) món$/, (m) => ({ en: m[1] + " selected", zh: "已选 " + m[1] + " 件", ja: m[1] + "点を選択中", ko: m[1] + "개 선택됨" })[ngu]],
-    [/^(\d[\d.]*)\s*(?:đ|₫|VND)$/, (m) => m[1].replace(/\./g, ",") + " VND"],
     [/^Sản phẩm thuộc danh mục .+HotLine\.?$/, () => cauHay("Sản phẩm thuộc danh mục này. Ti-Billiards hỗ trợ tư vấn chi tiết, kiểm tra nhu cầu sử dụng và báo tình trạng sản phẩm qua HotLine") + "."],
   ];
   const cauHay = (s) => cau(s) ?? s;
@@ -70,13 +69,28 @@
   };
   const ten = (s) => dich(s, true);
 
+  /* Giá: shop chỉ nhập VND. Tiếng Việt hiện VND, tiếng nước ngoài hiện USD theo tỉ giá Vietcombank (mua chuyển khoản), khách đổi lại được */
+  const GIA = ".catalog-price strong, [data-product-modal-price]";
+  let tien = "VND", tiGia = 0;
+  const layTiGia = async () => {
+    if (tiGia || !/(^|\.)tibilliards\.com$/.test(location.hostname) || location.hostname.startsWith("app.")) return;
+    try { const u = +(await (await fetch("/api/ti-gia.php")).json()).usd; if (u > 15000 && u < 60000) tiGia = u; } catch (e) {}
+  };
+  const gia = (s, day) => {
+    const m = s.trim().match(/^(\d[\d.,]*)\s*(?:đ|₫|vnđ|vnd)?$/i), v = m ? +m[1].replace(/\D/g, "") : 0;
+    if (!v) return dich(s, false);
+    const vnd = v.toLocaleString("en-US") + " VND";
+    if (tien === "USD" && tiGia) return "$" + (Math.ceil(v / tiGia * 100 - 1e-6) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (day ? " (" + vnd + ")" : "");
+    return ngu === "vi" ? s : vnd;
+  };
+
   /* Thay chữ trên trang, nhớ chữ gốc để đổi lại */
   const goc = new WeakMap(), THUOC = ["placeholder", "aria-label", "title", "alt"], BO = "script, style, noscript, textarea, iframe, svg, [data-khong-dich]";
   const chu = (n) => {
     const cha = n.parentElement;
     if (!cha || cha.closest(BO)) return;
     const cu = goc.get(n), src = cu && cu.ra === n.nodeValue ? cu.src : n.nodeValue;
-    const ra = dich(src, !!cha.closest(TEN));
+    const ra = cha.closest(GIA) ? gia(src, cha.matches("[data-product-modal-price]")) : dich(src, !!cha.closest(TEN));
     goc.set(n, { src, ra });
     if (n.nodeValue !== ra) n.nodeValue = ra;
   };
@@ -102,7 +116,7 @@
     ds.forEach(chu);
   };
   const mat = new MutationObserver((ls) => {
-    if (ngu === "vi") return;
+    if (ngu === "vi" && tien === "VND") return;
     ls.forEach((l) => l.type === "characterData" ? chu(l.target) : l.addedNodes.forEach(duyet));
   });
 
@@ -131,8 +145,25 @@
   const chon = document.createElement("label");
   chon.className = "ti-ngu";
   chon.dataset.khongDich = "";
-  chon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.500 0 18M12 3c-5 5.500-5 12.500 0 18"/></svg><b>VI</b><select aria-label="Ngôn ngữ / Language">${Object.entries(NGU).map(([k, v]) => `<option value="${k}" lang="${k}">${v[0]}</option>`).join("")}</select>`;
-  chon.querySelector("select").addEventListener("change", (e) => doi(e.target.value, true));
+  chon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.500 0 18M12 3c-5 5.500-5 12.500 0 18"/></svg><b>VI</b><select aria-label="Ngôn ngữ / Language">${Object.entries(NGU).map(([k, v]) => `<option value="${k}" lang="${k}">${v[0]}</option>`).join("")}${document.querySelector("[data-products-grid]") || document.readyState === "loading" ? `<optgroup label="Tiền tệ / Currency"><option value="$VND">VND (₫)</option><option value="$USD">USD ($)</option></optgroup>` : ""}</select>`;
+  chon.querySelector("select").addEventListener("change", (e) => {
+    const v = e.target.value;
+    if (v[0] !== "$") return doi(v, true);
+    e.target.value = ngu;
+    doiTien(v.slice(1));
+  });
+  const nhan = () => {
+    const co = !!document.querySelector("[data-products-grid]");
+    chon.querySelector("b").textContent = NGU[ngu][1] + (co && (ngu !== "vi" || tien !== "VND") ? " · " + tien : "");
+    if (!co) chon.querySelector("optgroup")?.remove();
+  };
+  async function doiTien(t) {
+    if (t === "USD") await layTiGia();
+    tien = t === "USD" && tiGia ? "USD" : "VND";
+    try { sessionStorage.setItem("ti_tien", tien); } catch (e) {}
+    duyet(document.body);
+    nhan();
+  }
 
   const IC_WA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500a9.500 9.500 0 0 0-8.200 14.300L2.500 21.500l4.800-1.300A9.500 9.500 0 1 0 12 2.500Zm0 1.800a7.700 7.700 0 1 1-4 14.300l-.4-.2-2.500.7.7-2.500-.3-.4A7.700 7.700 0 0 1 12 4.300Zm-3.300 3.500c-.2 0-.5.1-.7.3-.3.300-.9.900-.9 2.100s.9 2.400 1 2.600c.1.200 1.800 2.800 4.400 3.800 2.200.9 2.600.7 3.100.6.500 0 1.500-.6 1.700-1.200.2-.6.2-1.100.2-1.200-.1-.1-.3-.2-.5-.3l-1.700-.8c-.3-.1-.4-.1-.6.1l-.8 1c-.1.200-.3.200-.5.1a6.300 6.300 0 0 1-3.100-2.700c-.2-.3 0-.4.1-.500l.4-.5.300-.400v-.4l-.8-1.900c-.2-.5-.4-.4-.6-.4Z"/></svg>`;
   const IC_WC = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.500c-4.100 0-7.500 2.800-7.500 6.300 0 2 1.100 3.700 2.800 4.900l-.7 2.200 2.500-1.300c.9.300 1.900.5 2.900.5h.5a5.500 5.500 0 0 1-.2-1.500c0-3.300 3.100-5.900 6.900-5.900h.4C15.900 5.600 12.800 3.500 9 3.500ZM6.500 6.700a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm5 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2ZM16.300 9.900c-3.500 0-6.200 2.300-6.200 5.100s2.700 5.100 6.200 5.100c.7 0 1.400-.1 2-.3l2 1.100-.5-1.800c1.600-.9 2.700-2.400 2.700-4.100 0-2.800-2.800-5.100-6.200-5.100Zm-2 2.600a.8.8 0 1 1 0 1.600.8.8 0 0 1 0-1.600Zm4 0a.8.800 0 1 1 0 1.600.8.8 0 0 1 0-1.600Z"/></svg>`;
@@ -247,7 +278,7 @@
   const baoKhung = () => document.querySelectorAll("iframe[src*='app.tibilliards.com/catalog']").forEach((f) => f.contentWindow?.postMessage({ tiNgu: ngu }, "https://app.tibilliards.com"));
   async function doi(l, luu) {
     if (!NGU[l]) l = "vi";
-    const lan = ++luot;
+    const lan = ++luot, cho = l !== "vi" ? layTiGia() : null;
     if (l !== "vi" && !kho[l]) {
       try {
         const r = await fetch(GOC + l + ".json");
@@ -256,13 +287,18 @@
       } catch (e) { l = ngu; }
       if (lan !== luot) return;
     }
+    await cho;
+    if (lan !== luot) return;
     ngu = l;
+    let tc = "";
+    if (luu) try { sessionStorage.removeItem("ti_tien"); } catch (e) {} else try { tc = sessionStorage.getItem("ti_tien"); } catch (e) {}
+    tien = (tc || (l === "vi" ? "VND" : "USD")) === "USD" && tiGia ? "USD" : "VND";
     bang = kho[l] || null;
     nho.clear();
     if (luu) try { localStorage.setItem("ti_lang", l); } catch (e) {}
     html.lang = l === "zh" ? "zh-Hans" : l;
     html.classList.toggle("nuoc-ngoai", l !== "vi");
-    chon.querySelector("b").textContent = NGU[l][1];
+    nhan();
     chon.querySelector("select").value = l;
     duyet(document.body);
     const t = document.querySelector("title");
@@ -296,7 +332,7 @@
     });
     if (trongKhung) window.parent.postMessage({ tiNgu: "?" }, "*");
     const l = trongKhung ? "vi" : dau();
-    if (l === "vi") { html.classList.remove("cho-dich"); chon.querySelector("select").value = "vi"; } else doi(l, false);
+    if (l === "vi") { html.classList.remove("cho-dich"); chon.querySelector("select").value = "vi"; nhan(); try { if (sessionStorage.getItem("ti_tien") === "USD") doiTien("USD"); } catch (e) {} } else doi(l, false);
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", chay); else chay();
 })();
