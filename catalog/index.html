@@ -40,9 +40,9 @@ nav button.on{background:var(--vang);border-color:var(--vang);color:#141003}
 @media(min-width:700px){.luoi{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}}
 .sp{background:var(--o);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px var(--vien)}
 .sp.co{box-shadow:0 0 0 2px var(--vang)}
-.anh{display:block;width:100%;aspect-ratio:1;padding:0;background:#26262a;position:relative}
-.anh img{width:100%;height:100%;object-fit:cover;display:block}
-.anh em{position:absolute;right:8px;bottom:8px;background:#000b;border-radius:6px;padding:1px 8px;font:600 13px/1.6 B}
+.anh{display:block;width:100%;aspect-ratio:1;padding:0;background:#26262a;position:relative;overflow:hidden;flex:none}
+.anh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.anh em{z-index:1;position:absolute;right:8px;bottom:8px;background:#000b;border-radius:6px;padding:1px 8px;font:600 13px/1.6 B}
 .sp h3{font-size:15px;font-weight:600;line-height:1.35;padding:10px 12px;flex:1}
 .nut{margin:0 10px 10px;height:44px;border-radius:9px;display:flex;align-items:center;justify-content:space-between}
 .chon{width:calc(100% - 20px);justify-content:center;border:1px solid var(--vang);color:var(--vang);font-weight:600}
