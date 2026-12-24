@@ -521,6 +521,9 @@
     document.querySelectorAll('nav[aria-label="Dieu huong chinh"]').forEach((e) => e.setAttribute("aria-label", "Điều hướng chính"));
   };
 
+  /* ?xem=chuyendong: chủ shop xem thử hình chuyển động trong khung chi tiết; khách chưa thấy */
+  if (/[?&]xem=chuyendong\b/.test(location.search)) html.classList.add("xem-chuyen-dong");
+
   const chay = () => {
     suaChu();
     dungNut();
