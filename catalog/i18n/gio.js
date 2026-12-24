@@ -19,24 +19,26 @@
 
   const kieu = document.createElement("style");
   kieu.textContent = `
-    #products .gia-lh{container-type:inline-size;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;width:100%}
-    #products .gia-lh .catalog-price{flex:1 1 auto;margin:0;text-align:left;font-size:1.05rem;font-style:normal;white-space:nowrap}#products .gia-lh .catalog-price strong{color:#f2c14e}
-    #products .gia-lh .catalog-contact{flex:1 1 auto;width:auto;min-width:0;max-width:none;min-height:36px;margin:0;padding:4px 10px;box-sizing:border-box;border:1px solid #5a5a62;background:transparent;color:#fff;font-size:.92rem;font-weight:600;white-space:nowrap}
-    #products .gia-lh .catalog-price+.catalog-contact{flex:0 1 auto}#products .gia-lh .catalog-contact:hover{background:#2a2a2f}
+    #products .gia-lh{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px;width:100%}
+    #products .gia-lh .catalog-price{margin:0;text-align:center;font-size:clamp(.72rem,7.6cqi,1.05rem);font-style:normal;white-space:nowrap}#products .gia-lh .catalog-price strong{color:#f2c14e}
+    #products .gia-lh .catalog-contact{grid-column:2;width:auto;min-width:0;max-width:none;min-height:36px;margin:0;padding:4px 10px;box-sizing:border-box;border:1px solid #5a5a62;background:transparent;color:#f2c14e;font-size:.92rem;font-weight:600;white-space:nowrap}
+    #products .gia-lh .catalog-contact:hover{background:#2a2a2f}
     #products .gia-lh .catalog-contact svg{width:17px;height:17px;stroke:currentColor}
     .ti-them svg,.ti-nut-gio svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     .ti-hang[hidden],.ti-het[hidden]{display:none!important}.ti-het{display:grid;place-items:center;width:100%;min-height:36px;margin:6px 0 0;border:1px dashed #6a6a72;border-radius:5px;box-sizing:border-box;color:#c9c9cf;font-size:.92rem;font-weight:600}.product-detail-actions .ti-het{width:min(340px,100%);min-height:46px;margin:0;border-radius:8px}
-    .ti-hang{display:flex;gap:6px;width:100%;margin:6px 0 0;container-type:inline-size}
-    .ti-sl{flex:none;display:flex;align-items:center;height:36px;box-sizing:border-box;border:1px solid #55555a;border-radius:5px;background:#111113}
-    .ti-sl button{width:27px;height:34px;padding:0;border:0;background:none;color:#f6f4ef;font:600 18px/1 system-ui,sans-serif;cursor:pointer}.ti-sl button:hover{color:#ff6b7c}
-    .ti-sl input{width:24px;height:34px;margin:0;padding:0;border:0;background:none;color:#fff;font:700 15px/1 system-ui,sans-serif;text-align:center;border-radius:0}
-    .ti-them{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;height:36px;padding:0 6px;box-sizing:border-box;border:0;border-radius:5px;background:#f1da98;color:#141416;font-family:inherit;font-size:.9rem;font-weight:700;line-height:1.1;white-space:nowrap;cursor:pointer}
+    .ti-hang{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;width:100%;margin:6px 0 0;container-type:inline-size}
+    .ti-sl{min-width:0;display:flex;justify-content:space-between;align-items:center;height:36px;box-sizing:border-box;border:1px solid #55555a;border-radius:5px;background:#111113}
+    .ti-sl button{flex:1 1 27px;min-width:0;height:34px;padding:0;border:0;background:none;color:#f6f4ef;font:600 18px/1 system-ui,sans-serif;cursor:pointer}.ti-sl button:hover{color:#ff6b7c}
+    .ti-sl input{flex:0 1 26px;width:26px;min-width:0;height:34px;margin:0;padding:0;border:0;background:none;color:#fff;font:700 15px/1 system-ui,sans-serif;text-align:center;border-radius:0}
+    .ti-them{position:relative;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;height:36px;padding:0 6px;box-sizing:border-box;border:0;border-radius:5px;background:#f1da98;color:#141416;font-family:inherit;font-size:.9rem;font-weight:700;line-height:1.1;white-space:nowrap;cursor:pointer}
     .ti-them:hover{background:#f9e7b6}.ti-them:focus-visible,.ti-sl :focus-visible{outline:2px solid #fff;outline-offset:1px}
     .ti-them .ngan{display:none}.ti-them i{position:absolute;top:-7px;right:-5px;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:#fff;color:#141416;font:700 12px/19px system-ui,sans-serif;text-align:center}.ti-them i:empty{display:none}
-    @container (max-width:234px){#products .gia-lh .catalog-price+.catalog-contact svg{display:none}.ti-them:not(.xong) svg{display:none}}
-    @container (max-width:196px){.ti-them:not(.xong) svg{display:block}.ti-them .dai{display:none}.ti-them .ngan{display:inline}#products .gia-lh .catalog-price{font-size:.95rem}#products .gia-lh .catalog-price+.catalog-contact{padding-inline:8px;font-size:.86rem}}
-    @container (max-width:164px){.ti-them{gap:3px;padding:0 3px;font-size:.86rem}.ti-them svg{width:17px;height:17px}#products .gia-lh .catalog-price{font-size:.88rem}#products .gia-lh .catalog-price+.catalog-contact{padding-inline:6px;font-size:.8rem}}
-    .product-detail-actions .ti-hang{width:min(340px,100%);margin:0}.product-detail-actions .ti-them span{color:inherit;font:inherit}.product-detail-actions .ti-sl,.product-detail-actions .ti-them{height:46px;border-radius:8px}.product-detail-actions .ti-sl button,.product-detail-actions .ti-sl input{height:44px}.product-detail-actions .ti-sl button{width:36px}.product-detail-actions .ti-them{font-size:1rem}
+    @container (max-width:290px){.ti-them .dai{display:none}.ti-them .ngan{display:inline}}
+    @container (max-width:234px){#products .gia-lh .catalog-contact{padding-inline:4px;font-size:.88rem}#products .gia-lh .catalog-contact svg{display:none}}
+    @container (max-width:164px){.ti-them{gap:3px;padding:0 3px;font-size:.86rem}.ti-them svg{width:17px;height:17px}#products .gia-lh .catalog-contact{padding-inline:2px;font-size:.8rem}}
+    html.nuoc-ngoai #products .gia-lh .catalog-price{font-size:clamp(.8rem,9cqi,1.05rem)}
+    @container (max-width:234px){html:lang(ja) #products .gia-lh .catalog-contact{font-size:clamp(.7rem,7.2cqi,.88rem)}}
+    .product-detail-actions .ti-hang{width:min(340px,100%);margin:0}.product-detail-actions .ti-them span{color:inherit;font:inherit}.product-detail-actions .ti-sl,.product-detail-actions .ti-them{height:46px;border-radius:8px}.product-detail-actions .ti-sl button,.product-detail-actions .ti-sl input{height:44px}.product-detail-actions .ti-them{font-size:1rem}
     @media(pointer:coarse){#products .ti-sl,#products .ti-them,#products .gia-lh .catalog-contact{height:40px;min-height:40px}.ti-sl button,.ti-sl input{height:38px}.ti-sl input{font-size:16px}}
     .ti-nut-gio{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;min-height:50px;max-width:calc(100vw - 150px);padding:0 20px;border:0;border-radius:25px;background:#d9142b;color:#fff;box-shadow:0 6px 22px rgba(0,0,0,.55);font:700 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}
     .ti-nut-gio[hidden],html.xem-catalog .ti-nut-gio{display:none!important}
