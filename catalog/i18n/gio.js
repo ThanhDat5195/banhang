@@ -24,6 +24,13 @@
     .product-detail-actions .ti-them{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 18px;border:1px solid #f6c343;border-radius:8px;background:transparent;color:#f6c343;font-family:inherit;font-size:1rem;font-weight:700;line-height:1.2;cursor:pointer}
     .ti-nut-gio{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;min-height:50px;max-width:calc(100vw - 150px);padding:0 20px;border:0;border-radius:25px;background:#d9142b;color:#fff;box-shadow:0 6px 22px rgba(0,0,0,.55);font:700 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}
     .ti-nut-gio[hidden],html.xem-catalog .ti-nut-gio{display:none!important}
+    .ti-gio-dau{position:relative;flex:0 0 auto;display:inline-grid;place-items:center;width:40px;height:38px;padding:0;border:1px solid rgba(246,195,67,.55);border-radius:8px;background:#0c0c0d;color:#f6c343;box-sizing:border-box;cursor:pointer}
+    .ti-gio-dau:hover{border-color:#f6c343;color:#ffd76a;background:#1a1608}.ti-gio-dau:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    .ti-gio-dau svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .ti-gio-dau b{position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;box-sizing:border-box;background:#d9142b;color:#fff;font:700 12px/20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}.ti-gio-dau b:empty{display:none}
+    @media(min-width:721px) and (max-width:1320px){.ti-gio-dau{width:36px;height:34px}}
+    @media(max-width:720px){.site-header>.ti-gio-dau{position:absolute;top:12px;left:12px;width:48px;height:44px;z-index:2}}
+    .ti-hop.gio .trong{margin:8px 0 16px;text-align:center;color:#d8d4cb}
     .ti-hop.gio{width:min(480px,calc(100vw - 24px));max-height:92dvh;overflow:auto;text-align:left}.ti-hop.gio h2{text-align:center}
     .ti-hop.gio ul{list-style:none;margin:0;padding:0}.ti-hop.gio li{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid #303034}
     .ti-hop.gio li img{grid-row:1/3;width:60px;height:60px;object-fit:cover;border-radius:8px}.ti-hop.gio li b{grid-column:2/4;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.ti-hop.gio li em{font-style:normal;color:#f6c343;font-weight:700;font-size:15px}
@@ -43,6 +50,19 @@
   nutGio.addEventListener("click", () => moGio());
   document.body.append(nutGio);
 
+  /* Nút giỏ hàng luôn hiện cạnh nút ngôn ngữ, trên điện thoại nằm góc trái */
+  const nutDau = document.createElement("button"), dau = document.querySelector(".site-header"), cong = document.querySelector(".header-tools");
+  nutDau.type = "button";
+  nutDau.className = "ti-gio-dau";
+  nutDau.dataset.khongDich = "";
+  nutDau.innerHTML = XE + "<b></b>";
+  nutDau.addEventListener("click", () => moGio());
+  if (dau && cong) {
+    const hep = matchMedia("(max-width: 720px)"), dat = () => { if (hep.matches) dau.append(nutDau); else if (cong.querySelector(".ti-ngu")) cong.querySelector(".ti-ngu").after(nutDau); else cong.prepend(nutDau); };
+    hep.addEventListener("change", dat);
+    dat();
+  }
+
   const nhan = (b, n) => { const c = `${XE}<span>${esc(n ? T("Trong giỏ") + ": " + n : T("Thêm vào giỏ"))}</span>`; if (b.dataset.v !== c) { b.dataset.v = c; b.innerHTML = c; b.classList.toggle("co", n > 0); } };
   const tenThe = (t) => N.chuGoc(t.querySelector("h3")).trim();
   const taoNut = () => { const b = document.createElement("button"); b.type = "button"; b.className = "ti-them"; b.dataset.khongDich = ""; return b; };
@@ -59,6 +79,9 @@
   const ve = () => {
     gan();
     if (nutChiTiet) { nutChiTiet.dataset.v = ""; nhan(nutChiTiet, 0); }
+    nutDau.setAttribute("aria-label", `${T("Giỏ hàng")} (${dem()})`);
+    nutDau.title = T("Giỏ hàng");
+    nutDau.querySelector("b").textContent = gio.length ? (dem() > 99 ? "99+" : dem()) : "";
     nutGio.hidden = !gio.length;
     nutGio.innerHTML = `${XE}<span>${esc(T("Giỏ hàng"))} (${dem()})</span>`;
   };
@@ -101,8 +124,8 @@
     d.dataset.khongDich = "";
     const veHop = () => {
       const cuon = d.scrollTop;
-      if (!gio.length) return d.close();
       d.setAttribute("aria-label", T("Giỏ hàng"));
+      if (!gio.length) { d.innerHTML = `<button type="button" data-dong aria-label="${esc(T("Đóng"))}">✕</button><h2>${esc(T("Giỏ hàng"))}</h2><p class="trong">${esc(T("Giỏ hàng đang trống. Bấm Thêm vào giỏ ở sản phẩm bạn muốn mua."))}</p>`; return; }
       d.innerHTML = `<button type="button" data-dong aria-label="${esc(T("Đóng"))}">✕</button><h2>${esc(T("Giỏ hàng"))} (${dem()})</h2><ul>${gio.map((m, i) => `<li><img alt="" src="${esc(m.anh)}"><b>${esc(tenMon(m))}</b><em>${esc(m.gia ? N.gia(m.gia * m.n) : T("Giá liên hệ"))}</em><span class="sl"><button type="button" data-i="${i}" data-c="-1" aria-label="${esc(T("Bớt một"))}">−</button><span>${m.n}</span><button type="button" data-i="${i}" data-c="1" aria-label="${esc(T("Thêm một"))}">+</button></span></li>`).join("")}</ul>` +
         (tong() ? `<p class="tong"><span>${esc(T("Tổng tiền"))}</span><span>${esc(N.gia(tong()))}</span></p><small>(${esc(T("chưa gồm món chưa có giá và phí giao hàng"))})</small>` : "") +
         `<textarea maxlength="500" placeholder="${esc(T("Tên, số điện thoại, địa chỉ hoặc ghi chú (không bắt buộc)"))}" aria-label="${esc(T("Ghi chú"))}"></textarea><button type="button" class="gui">${esc(T("Gửi đơn qua chat"))}</button><button type="button" class="xoa">${esc(T("Xóa giỏ"))}</button>`;
