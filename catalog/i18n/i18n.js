@@ -13,11 +13,11 @@
   const ANH = new Set("banner-mach3-01-original banner-mach3-02-original banner-mach3-03-original banner-mach3-04-original banner-mach3-05-original banner-mach3-06-original option-20260619-010705-48ef4061 product-1781454764-5621 product-1781455798-3193 product-1781511084-5346 product-1781514706-2679 product-1781515433-3241 product-1781515692-6379 product-1781673710-1723 product-1781674078-5437 product-1781674744-4036 product-1781678057-4393 product-1781678564-6211 product-1781678885-7361 product-1781761721-7518 product-1781764033-6494 product-1781771579-8422 product-1781771915-3650 product-1781773838-4836 product-1782106575-2455 product-1782107108-7713 product-1782108772-9202 product-1782109309-1507 product-1782109823-7674 product-1782110158-9597 product-1782110445-2131 product-1782110727-3547 product-1782110954-9253 product-1782111277-7200 product-1782111580-8756 product-1782111897-5327 product-1782112479-8671 product-1782112751-7260 product-1782113055-3148 product-1782113203-8459 product-1782113386-8128 product-1782113680-2035 product-1782114550-1128 product-1782114799-5176 product-1782115198-6913 product-1782115368-4471 product-1782115532-1013 product-1782115720-2419 product-1782115801-8704 product-1782115945-3655 product-1782197894-8019 product-1782198864-2060 product-1782199358-8228 product-1782199482-9225 product-1782199623-7361 product-1782199836-7443 product-1782201225-2649 product-1782201593-5004 product-1782201897-8347 product-1782202183-3375 product-1782202336-6489 product-1782202508-7017 product-1783063367-4655 product-1783063617-3511 product-1783063657-9943 product-1783672992-2150 product-1783673148-8833 product-1787107561-7831 product-1787107886-8868 product-1787107929-5923 product-1787108624-5062 product-1787108954-7238 product-1787109237-2642 product-1787109331-5813 product-1787109957-6519 product-1787110072-7954 product-1787110135-1563 product-1787110269-4135 product-1787110675-8433 product-1787113243-2189 product-1787114328-2640 product-1787114573-6190 product-1787904277-8371 product-1787904412-9963 product-1787904489-6366 product-1787904566-4217 product-1787904644-4192 product-1787904737-1694 product-1787904779-6717 product-1787904885-8166 product-1787904933-4021 product-1787905014-9196 ti-billiards-logo".split(" "));
   const doiAnh = (e) => {
     const g = e.getAttribute("src"), m = g && g.match(/^(?:https:\/\/(?:www\.)?tibilliards\.com)?\/?assets\/([\w-]+)\.\w+$/);
-    if (!m || !ANH.has(m[1]) || (e.complete && e.naturalWidth)) return;
+    if (!m || !ANH.has(m[1])) return;
     const to = e.matches("[data-product-modal-image]");
     if (!to) e.loading = "lazy";
     e.onerror = () => { e.onerror = null; ANH.delete(m[1]); e.src = g; };
-    e.src = GOC + "../a/" + (to ? "v/" : "n/") + m[1] + ".webp";
+    e.src = GOC + "../a/" + (to ? "v/" : "n/") + m[1] + ".webp?v=2";
   };
   const doiHet = (g) => { if (g.nodeType !== 1) return; if (g.matches("img")) doiAnh(g); else g.querySelectorAll("img").forEach(doiAnh); };
   new MutationObserver((ls) => ls.forEach((l) => l.type === "attributes" ? l.target.matches("img") && doiAnh(l.target) : l.addedNodes.forEach(doiHet))).observe(html, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
@@ -500,6 +500,18 @@
   let dangDoi = null;
   let dangMo = "vi";
   window.tiNgonNgu = { bieuTuong: { WhatsApp: IC_WA, Telegram: IC_TG, WeChat: IC_WC, Messenger: IC_MES }, dich: ten, cau: (s) => dich(s, false), doi: (l) => doi(l, true), hop, whatsapp, telegram, lienHe, loiChao, tieng: () => TIENG[ngu] || "", chuGoc, gia: (v) => ngu === "vi" && tien === "VND" ? v.toLocaleString("vi-VN") + "đ" : gia(v + "đ", false), get tien() { return tien; }, get ngu() { return ngu; } };
+
+  /* Bấm logo hoặc tên shop: đang ở trang chủ thì làm như mục Trang chủ (bỏ lọc, về đầu trang); trang khác đã có liên kết sẵn */
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.('a.brand[href="#home"], a.top-brand-title[href="#home"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    const tat = document.querySelector('[data-categories-menu] a');
+    if (tat && !tat.classList.contains("active")) tat.click();
+    const trangChu = document.querySelector('.nav a[href="#home"]');
+    if (trangChu) trangChu.click();
+    scrollTo({ top: 0, behavior: "smooth" });
+  });
 
   const chay = () => {
     dungNut();
