@@ -480,7 +480,7 @@
       const [camOn, tua, nhac, chat, tiep, khoi] = HOI_NGU[ngu], [nChat, nTiep] = d.querySelectorAll("footer button");
       d.setAttribute("aria-label", tua);
       d.lang = html.lang;
-      d.querySelector("h2").textContent = camOn;
+      d.querySelector("h2").innerHTML = camOn.replace(/Ti-Billiards\S*/, '<span style="white-space:nowrap">$&</span>');
       d.querySelector("h3").textContent = tua;
       d.querySelector("label span").textContent = khoi;
       d.querySelector("p").textContent = nhac;
