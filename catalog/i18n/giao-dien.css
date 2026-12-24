@@ -19,6 +19,10 @@ h1,h2,h3,.site-header .nav,.site-header .nav a,.product-tabs a,.service-item spa
 .welcome-ticker,.welcome-ticker span,.top-address,.top-address span{font-style:normal!important;font-weight:500!important;color:#c9c9cf!important}
 .welcome-ticker .ticker-brand,.top-brand-title{font-weight:700!important;color:#fff!important;letter-spacing:.04em}
 .location-icon,.location-icon *{stroke:var(--do-sang)!important}
+.top-line{background:#b80d22!important;border-color:#8f0819!important}.top-line :is(.welcome-ticker,.top-brand-title,.top-bar){background:none!important}
+.top-line :is(.welcome-ticker,.welcome-ticker span,.top-address,.top-address span){color:#fff!important}
+.top-line .location-icon,.top-line .location-icon *{stroke:#fff!important}
+.top-line .ti-ngu{border-color:rgba(255,255,255,.45)!important;background:rgba(0,0,0,.28)!important}.top-line .ti-ngu:hover{background:rgba(0,0,0,.45)!important}
 /* Menu */
 .site-header .nav a{position:relative;font-weight:600;letter-spacing:.035em;color:#d6d6db!important}
 .site-header .nav a:hover,.site-header .nav a:focus-visible,.site-header .nav a.active,.site-header .nav a[aria-current=page]{color:#fff!important}
