@@ -383,7 +383,7 @@
   const baoKhung = () => document.querySelectorAll("iframe[src*='app.tibilliards.com/catalog']").forEach((f) => f.contentWindow?.postMessage({ tiNgu: ngu }, "https://app.tibilliards.com"));
   async function doi(l, luu) {
     if (!NGU[l]) l = "vi";
-    if (luu) tuDoan = false;
+    if (luu) { tuDoan = false; daBam = true; }
     const lan = ++luot, cho = l !== "vi" ? layTiGia() : null;
     if (l !== "vi" && !kho[l]) {
       try {
@@ -418,19 +418,21 @@
      Mở trang thì đoán ngay bằng múi giờ của máy; sau đó hỏi nước theo địa chỉ IP, khác thì đổi lại (theoIp) */
   const TIENG_NUOC = { VN: "vi", CN: "zh", TW: "zh", HK: "zh", MO: "zh", JP: "ja", KR: "ko" };
   const MUI_GIO = [[/Ho_Chi_Minh|Saigon/, "VN"], [/Shanghai|Chongqing|Harbin|Urumqi|Kashgar|PRC/, "CN"], [/Taipei|ROC/, "TW"], [/Hong_?Kong/i, "HK"], [/Maca[ou]/, "MO"], [/Tokyo|Japan/, "JP"], [/Seoul|ROK/, "KR"]];
-  let tuDoan = false;
-  /* Máy cài tiếng Việt thì ở đâu cũng mở tiếng Việt; nước chưa có tiếng riêng thì theo máy, không có nữa thì tiếng Anh */
-  const theoNuoc = (nuoc) => {
+  const BOT = /bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent);
+  let tuDoan = false, daBam = false;
+  /* Nước chưa có tiếng riêng thì theo tiếng của máy, không có nữa thì tiếng Anh. Mới đoán theo múi giờ (chưa chắc) thì máy tiếng Việt cứ để tiếng Việt */
+  const theoNuoc = (nuoc, chac) => {
     const m = (navigator.language || "vi").slice(0, 2).toLowerCase();
-    return m === "vi" ? "vi" : TIENG_NUOC[nuoc] || (NGU[m] ? m : "en");
+    if (m === "vi" && !chac) return "vi";
+    return TIENG_NUOC[nuoc] || (NGU[m] && m !== "vi" ? m : "en");
   };
   const dau = () => {
     const q = new URLSearchParams(location.search).get("lang");
     if (q && NGU[q]) { try { localStorage.setItem("ti_lang", q); } catch (e) {} return q; }
     try { const s = localStorage.getItem("ti_lang"); if (NGU[s]) return s; } catch (e) {}
-    if (/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) return "vi";
+    if (BOT) return "vi";
     tuDoan = true;
-    return theoNuoc(nuocDaBiet() || nuocMay());
+    return nuocDaBiet() ? theoNuoc(nuocDaBiet(), true) : theoNuoc(nuocMay());
   };
   const nuocDaBiet = () => { try { return sessionStorage.getItem("ti_nuoc") || ""; } catch (e) { return ""; } };
   const nuocMay = () => {
@@ -438,22 +440,26 @@
     try { gio = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
     return gio ? (MUI_GIO.find(([r]) => r.test(gio)) || [0, "?"])[1] : "VN";
   };
-  /* Khách ở nước ngoài mà chưa từng chọn: đổi tiếng theo nước rồi hỏi một lần. Máy tiếng Việt, giờ Việt Nam thì khỏi hỏi */
+  /* IP nước ngoài: khách chưa chọn tiếng thì đổi theo nước, rồi hiện hộp chọn, mỗi nước một lần (ti_hoi), kể cả máy tiếng Việt hay đã chọn tiếng từ trước.
+     Tải lại trang thì hỏi lại IP, vì khách có thể vừa đổi mạng */
   const theoIp = async () => {
-    if (/^vi/i.test(navigator.language || "vi") && nuocMay() === "VN") return;
-    let nuoc = nuocDaBiet();
-    if (!nuoc) try {
-      const r = await fetch("https://api.country.is/", { signal: AbortSignal.timeout(4000), credentials: "omit", referrerPolicy: "no-referrer" });
+    let nuoc = nuocDaBiet(), chac = !!nuoc;
+    if (!nuoc || performance.getEntriesByType("navigation")[0]?.type === "reload") try {
+      const r = await fetch("https://api.country.is/", { signal: AbortSignal.timeout(4000), credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
       const n = r.ok ? (await r.json()).country : "";
-      if (/^[A-Z]{2}$/.test(n || "")) { nuoc = n; try { sessionStorage.setItem("ti_nuoc", n); } catch (e) {} }
+      if (/^[A-Z]{2}$/.test(n || "")) { nuoc = n; chac = true; try { sessionStorage.setItem("ti_nuoc", n); } catch (e) {} }
     } catch (e) {}
     nuoc = nuoc || nuocMay();
-    if (!tuDoan) return;
-    const l = theoNuoc(nuoc);
-    if (l !== dangMo) { dangMo = l; dangDoi = doi(l, false); }
+    if (tuDoan) {
+      const l = theoNuoc(nuoc, chac);
+      if (l !== dangMo) { dangMo = l; dangDoi = doi(l, false); }
+    }
     await dangDoi;
-    if (tuDoan && nuoc !== "VN") hoiNgu();
+    if (nuoc === "VN") return;
+    try { if (localStorage.getItem("ti_hoi") === nuoc) return; } catch (e) {}
+    if (daBam) nhoHoi(nuoc); else hoiNgu(nuoc);
   };
+  const nhoHoi = (nuoc) => { try { localStorage.setItem("ti_hoi", nuoc); if (!localStorage.getItem("ti_lang")) localStorage.setItem("ti_lang", ngu); } catch (e) {} };
   /* Tựa, lời nhắn về thanh toán và giao hàng, nút liên hệ, nút xem tiếp */
   const HOI_NGU = {
     vi: ["Chọn ngôn ngữ", "Về thanh toán và giao hàng, vui lòng liên hệ trực tiếp với chúng tôi để được hỗ trợ tốt nhất.", "Liên hệ", "Xem tiếp"],
@@ -462,7 +468,7 @@
     ja: ["言語を選択", "お支払いと配送については、直接お問い合わせください。丁寧にご案内いたします。", "お問い合わせ", "続ける"],
     ko: ["언어 선택", "결제와 배송은 저희에게 직접 문의해 주세요. 최선을 다해 도와드리겠습니다.", "문의하기", "계속 보기"],
   };
-  const hoiNgu = () => {
+  const hoiNgu = (nuoc) => {
     if (document.querySelector("dialog[open]")) return;
     moBang(false);
     const d = document.createElement("dialog"), thuTu = [ngu, ...Object.keys(NGU).filter((k) => k !== ngu)];
@@ -490,7 +496,7 @@
       removeEventListener("ti-doi-ngu", ghi);
       d.remove();
       tuDoan = false;
-      try { if (!localStorage.getItem("ti_lang")) localStorage.setItem("ti_lang", ngu); } catch (e) {}
+      if (nuoc) nhoHoi(nuoc);
     });
     addEventListener("ti-doi-ngu", ghi);
     ghi();
@@ -537,7 +543,7 @@
     const l = dangMo = trongKhung ? "vi" : dau();
     if (l === "vi") { html.classList.remove("cho-dich"); nhan(); try { if (sessionStorage.getItem("ti_tien") === "USD") doiTien("USD"); } catch (e) {} } else dangDoi = doi(l, false);
     /* ?xem=popup: chủ shop xem thử hộp chọn ngôn ngữ dù đang ở Việt Nam */
-    if (!trongKhung && /[?&]xem=popup\b/.test(location.search)) Promise.resolve(dangDoi).then(hoiNgu); else if (tuDoan) theoIp();
+    if (!trongKhung && /[?&]xem=popup\b/.test(location.search)) Promise.resolve(dangDoi).then(() => hoiNgu()); else if (!trongKhung && !BOT) theoIp();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", chay); else chay();
 })();
