@@ -127,6 +127,8 @@
     .ti-ngu svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7}
     .ti-ngu select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:16px;color:#111;background:#fff}
     .ti-ngu:hover{border-color:#f6c343;color:#ffd76a}.ti-ngu:focus-within{outline:2px solid #fff;outline-offset:2px}
+    @media(min-width:721px) and (max-width:1320px){.header-tools .ti-ngu{height:34px;padding:0 8px;font-size:13px}.header-tools .header-search{flex:0 1 auto!important;width:clamp(64px,calc((100vw - 900px)*.4),150px)!important;min-width:0!important}}
+    @media(min-width:721px) and (max-width:1000px){.header-tools .header-search{display:none!important}}
     @media(max-width:720px){.site-header>.ti-ngu{position:absolute;top:12px;right:12px;height:44px;z-index:2}}
     html:not(.nuoc-ngoai) .nn{display:none!important}html.nuoc-ngoai .vn{display:none!important}
     .floating-contact .nn-wa{background:#1fae54!important}.floating-contact .nn-wc{background:#07b53b!important}
@@ -163,6 +165,7 @@
     try { sessionStorage.setItem("ti_tien", tien); } catch (e) {}
     duyet(document.body);
     nhan();
+    window.dispatchEvent(new CustomEvent("ti-doi-ngu", { detail: ngu }));
   }
 
   const IC_WA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500a9.500 9.500 0 0 0-8.200 14.300L2.500 21.500l4.800-1.300A9.500 9.500 0 1 0 12 2.500Zm0 1.800a7.700 7.700 0 1 1-4 14.300l-.4-.2-2.500.7.7-2.500-.3-.4A7.700 7.700 0 0 1 12 4.300Zm-3.300 3.500c-.2 0-.5.1-.7.3-.3.300-.9.900-.9 2.100s.9 2.400 1 2.600c.1.200 1.800 2.800 4.400 3.800 2.200.9 2.600.7 3.100.6.500 0 1.500-.6 1.700-1.200.2-.6.2-1.100.2-1.200-.1-.1-.3-.2-.5-.3l-1.700-.8c-.3-.1-.4-.1-.6.1l-.8 1c-.1.200-.3.200-.5.1a6.300 6.300 0 0 1-3.100-2.700c-.2-.3 0-.4.1-.500l.4-.5.300-.400v-.4l-.8-1.900c-.2-.5-.4-.4-.6-.4Z"/></svg>`;
@@ -201,9 +204,9 @@
     a.remove();
     if (!ok) navigator.clipboard?.writeText(t).catch(() => {});
   };
-  const lienHe = (tenGoc) => {
+  const lienHe = (tenGoc, don) => {
     const n = tenGoc ? ten(tenGoc) : "", kem = n && n !== tenGoc ? `${n} (${tenGoc})` : n;
-    const tin = dich("Chào Ti-Billiards, mình muốn hỏi về", false) + (kem ? ": " + kem : " Ti-Billiards");
+    const tin = don || dich("Chào Ti-Billiards, mình muốn hỏi về", false) + (kem ? ": " + kem : " Ti-Billiards");
     const ma = encodeURIComponent(tin);
     const GOI = ["Gọi điện", "0979 964 459", IC_GOI, "#1a9be8", "tel:" + (ngu === "vi" ? "0979964459" : "+84979964459")];
     const MES = ["Messenger", "Ti-Billiards", IC_MES, "#7a4df5", "https://m.me/ticues?text=" + ma];
@@ -215,8 +218,8 @@
     const d = document.createElement("dialog");
     d.className = "ti-hop";
     d.setAttribute("aria-label", "Liên hệ");
-    d.innerHTML = `<button type="button" aria-label="Đóng">✕</button><h2>Liên hệ</h2><p class="sp"></p><div class="ti-ds">${ds.map(([t, so, ic, mau, link, k]) => `<a href="${link}" data-k="${k || ""}" ${/^http/.test(link) ? 'target="_blank" rel="noopener"' : ""}><span class="ic" style="background:${mau}">${ic}</span><span><b>${t}</b><small>${so}</small></span></a>`).join("")}</div><p>Câu hỏi kèm tên sản phẩm được chép sẵn, chỉ cần dán vào ô chat.</p>`;
-    d.querySelector(".sp").textContent = tenGoc || "";
+    d.innerHTML = `<button type="button" aria-label="Đóng">✕</button><h2>${don ? "Gửi đơn hàng" : "Liên hệ"}</h2><p class="sp"></p><div class="ti-ds">${ds.map(([t, so, ic, mau, link, k]) => `<a href="${link}" data-k="${k || ""}" ${/^http/.test(link) ? 'target="_blank" rel="noopener"' : ""}><span class="ic" style="background:${mau}">${ic}</span><span><b>${t}</b><small>${so}</small></span></a>`).join("")}</div><p>${don ? "Đơn hàng được chép sẵn, chỉ cần dán vào ô chat." : "Câu hỏi kèm tên sản phẩm được chép sẵn, chỉ cần dán vào ô chat."}</p>`;
+    if (tenGoc) d.querySelector(".sp").textContent = tenGoc; else d.querySelector(".sp").remove();
     d.addEventListener("click", (e) => {
       const a = e.target.closest("a");
       if (e.target === d || e.target.closest("button")) return d.close();
@@ -321,10 +324,11 @@
     if (m === "vi" || !gio || /Ho_Chi_Minh|Saigon/.test(gio)) return "vi";
     return NGU[m] ? m : "en";
   };
-  window.tiNgonNgu = { dich: ten, cau: (s) => dich(s, false), doi: (l) => doi(l, true), hop, whatsapp, lienHe, get ngu() { return ngu; } };
+  window.tiNgonNgu = { dich: ten, cau: (s) => dich(s, false), doi: (l) => doi(l, true), hop, whatsapp, lienHe, chuGoc, gia: (v) => ngu === "vi" && tien === "VND" ? v.toLocaleString("vi-VN") + "đ" : gia(v + "đ", false), get tien() { return tien; }, get ngu() { return ngu; } };
 
   const chay = () => {
     dungNut();
+    if (document.querySelector("[data-products-grid]")) { const g = document.createElement("script"); g.src = GOC + "gio.js"; document.head.append(g); }
     mat.observe(document.body, { childList: true, subtree: true, characterData: true });
     addEventListener("message", (e) => {
       if (trongKhung && /^https:\/\/(www\.)?tibilliards\.com$/.test(e.origin) && e.data && NGU[e.data.tiNgu]) doi(e.data.tiNgu, false);
