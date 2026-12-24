@@ -123,32 +123,32 @@
   /* Nút chọn ngôn ngữ */
   const kieu = document.createElement("style");
   kieu.textContent = `
-    .ti-ngu{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 10px;border:1px solid rgba(246,195,67,.55);border-radius:8px;background:#0c0c0d;color:#f6c343;font:700 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;box-sizing:border-box}
+    .ti-ngu{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 10px;border:1px solid #4a4a52;border-radius:8px;background:#151517;color:#fff;font:600 14px/1 "Saira",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;box-sizing:border-box}.ti-ngu b{font-weight:600}
     .ti-ngu svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7}
-    .ti-ngu{cursor:pointer}.ti-ngu:hover,.ti-ngu[aria-expanded=true]{border-color:#f6c343;color:#ffd76a;background:#1a1608}.ti-ngu:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    .ti-ngu{cursor:pointer}.ti-ngu:hover,.ti-ngu[aria-expanded=true]{border-color:#8a8a92;background:#26262a}.ti-ngu:focus-visible{outline:2px solid #fff;outline-offset:2px}
     .ti-ngu .mui{width:14px;height:14px;stroke-width:2.4;transition:transform .15s}.ti-ngu[aria-expanded=true] .mui{transform:rotate(180deg)}
-    .ti-bang{position:fixed;z-index:9000;width:232px;max-height:calc(100dvh - 80px);overflow:auto;box-sizing:border-box;padding:10px;border:1px solid rgba(246,195,67,.55);border-radius:14px;background:#111113;color:#f6f4ef;box-shadow:0 16px 44px rgba(0,0,0,.7);font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    .ti-bang{position:fixed;z-index:9000;width:232px;max-height:calc(100dvh - 80px);overflow:auto;box-sizing:border-box;padding:10px;border:1px solid #4a4a52;border-radius:14px;background:#111113;color:#f6f4ef;box-shadow:0 16px 44px rgba(0,0,0,.7);font:600 15px/1.2 "Saira",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     .ti-bang[hidden]{display:none}.ti-bang p{margin:4px 8px 8px;color:#b9b5ac;font-size:13px;font-weight:500}.ti-bang .ng+p{margin-top:12px;padding-top:12px;border-top:1px solid #303034}
     .ti-bang button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
     .ti-bang .ng{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:5px 8px;border-radius:9px;text-align:left}.ti-bang .ng span{flex:1}
-    .ti-bang .ng i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid #4a4a50;box-sizing:border-box;font-size:12px;font-style:normal;font-weight:700;color:#f6c343}
-    .ti-bang .ng svg{width:20px;height:20px;fill:none;stroke:#f6c343;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
-    .ti-bang .ng:hover{background:#242427}.ti-bang .ng[aria-pressed=true]{background:rgba(246,195,67,.14);color:#f6c343}.ti-bang .ng[aria-pressed=true] i{background:#f6c343;border-color:#f6c343;color:#141003}.ti-bang .ng[aria-pressed=true] svg{visibility:visible}
-    .ti-bang .tt{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:10px;background:#222225}.ti-bang .tt button{min-height:42px;border-radius:7px}.ti-bang .tt button:hover{background:#333338}.ti-bang .tt button[aria-pressed=true]{background:#f6c343;color:#141003}
+    .ti-bang .ng i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid #4a4a50;box-sizing:border-box;font-size:12px;font-style:normal;font-weight:700;color:#d6d6db}
+    .ti-bang .ng svg{width:20px;height:20px;fill:none;stroke:#ff5a6b;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+    .ti-bang .ng:hover{background:#242427}.ti-bang .ng[aria-pressed=true]{background:rgba(217,20,43,.2);color:#fff}.ti-bang .ng[aria-pressed=true] i{background:#d9142b;border-color:#d9142b;color:#fff}.ti-bang .ng[aria-pressed=true] svg{visibility:visible}
+    .ti-bang .tt{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:10px;background:#222225}.ti-bang .tt button{min-height:42px;border-radius:7px}.ti-bang .tt button:hover{background:#333338}.ti-bang .tt button[aria-pressed=true]{background:#d9142b;color:#fff}
     .ti-bang button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
     .header-tools .header-search{min-width:0}
     .top-bar>.ti-ngu{height:27px;margin-left:auto;margin-right:18px;padding:0 9px;border-radius:7px;font-size:13px}.top-bar>.ti-ngu svg:first-child{width:16px;height:16px}
     .top-bar>.top-address{flex:0 1 auto;width:auto;min-width:0;margin-left:0}.top-bar>.top-address>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     @media(max-width:720px){.site-header>.ti-ngu{position:absolute;top:12px;right:12px;height:44px;z-index:2}}
     html:not(.nuoc-ngoai) .nn{display:none!important}html.nuoc-ngoai .vn{display:none!important}
-    .floating-contact .nn-wa{background:#1fae54!important}.floating-contact .nn-wc{background:#07b53b!important}.floating-contact .nn-tg{background:#229ed9!important}
+    
     /* Điện thoại, khách nước ngoài: gộp các nút chat thành một nút mở bảng chọn để không che sản phẩm */
-    .floating-contact .nn-chat{background:#1fae54!important}@media(min-width:721px){.floating-contact .nn-chat{display:none!important}}
+    @media(min-width:721px){.floating-contact .nn-chat{display:none!important}}
     @media(max-width:720px){html.nuoc-ngoai .floating-contact :is(.nn-wa,.nn-tg,.nn-wc,.messenger){display:none!important}}
     .floating-contact .nn svg{width:56%;height:56%;fill:#fff!important;stroke:none!important}
-    .ti-hop{border:1px solid rgba(246,195,67,.5);border-radius:14px;padding:18px;margin:auto;width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:#121213;color:#f6f4ef;text-align:center;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    .ti-hop{border:1px solid #4a4a52;border-radius:14px;padding:18px;margin:auto;width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:#121213;color:#f6f4ef;text-align:center;font:16px/1.45 "Saira",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     .ti-hop::backdrop{background:rgba(0,0,0,.75)}
-    .ti-hop h2{margin:4px 44px 12px;font-size:20px;line-height:1.3;color:#f6c343}.ti-hop img{display:block;width:100%;height:auto;border-radius:10px;background:#fff}.ti-hop p{margin:12px 0 0}.ti-hop p+p{margin-top:8px;color:#b9b5ac;font-size:14px}
+    .ti-hop h2{margin:4px 44px 12px;font-size:20px;line-height:1.3;color:#fff}.ti-hop img{display:block;width:100%;height:auto;border-radius:10px;background:#fff}.ti-hop p{margin:12px 0 0}.ti-hop p+p{margin-top:8px;color:#b9b5ac;font-size:14px}
     .ti-hop button{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:22px;cursor:pointer}
     .ti-hop a{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:14px;border-radius:9px;background:#1fae54;color:#fff;font-weight:700;text-decoration:none}
     .ti-hop p.sp{margin:-6px 0 12px;color:#f6f4ef;font-size:16px;font-weight:600}
@@ -158,7 +158,7 @@
   `;
   document.head.append(kieu);
   const chon = document.createElement("button"), bangChon = document.createElement("div");
-  const coTien = () => !!document.querySelector("[data-products-grid]");
+  const coTien = () => !!document.querySelector("[data-products-grid], [data-trang-gio]");
   chon.type = "button";
   chon.className = "ti-ngu";
   chon.dataset.khongDich = "";
@@ -385,7 +385,7 @@
     if (m === "vi" || !gio || /Ho_Chi_Minh|Saigon/.test(gio)) return "vi";
     return NGU[m] ? m : "en";
   };
-  window.tiNgonNgu = { dich: ten, cau: (s) => dich(s, false), doi: (l) => doi(l, true), hop, whatsapp, telegram, lienHe, chuGoc, gia: (v) => ngu === "vi" && tien === "VND" ? v.toLocaleString("vi-VN") + "đ" : gia(v + "đ", false), get tien() { return tien; }, get ngu() { return ngu; } };
+  window.tiNgonNgu = { bieuTuong: { WhatsApp: IC_WA, Telegram: IC_TG, WeChat: IC_WC, Messenger: IC_MES }, dich: ten, cau: (s) => dich(s, false), doi: (l) => doi(l, true), hop, whatsapp, telegram, lienHe, chuGoc, gia: (v) => ngu === "vi" && tien === "VND" ? v.toLocaleString("vi-VN") + "đ" : gia(v + "đ", false), get tien() { return tien; }, get ngu() { return ngu; } };
 
   const chay = () => {
     dungNut();
