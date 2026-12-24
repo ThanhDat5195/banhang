@@ -121,7 +121,9 @@ function ve(){const q=bo($("q").value.trim()),ls=[...new Set(SP.map(p=>p.loai))]
 let cu=null,hen=0;
 function tong(){const k=Object.keys(chon).length;if(k&&cu){cu=null;clearTimeout(hen)}$("thanh").classList.toggle("hien",k>0||!!cu);$("bo").hidden=!!cu;$("mo").textContent=cu?"Chọn lại":"Xem và gửi";$("dem").textContent=cu?"Đã bỏ chọn":"Đã chọn "+k+" món";try{localStorage.setItem("cat_chon",JSON.stringify(chon))}catch(e){}}
 /* Dấu ✕ trên thanh đỏ: bỏ chọn hết, có 4 giây để lấy lại */
-$("bo").onclick=()=>{cu=chon;chon={};ve();clearTimeout(hen);hen=setTimeout(()=>{cu=null;$("thanh").classList.remove("hien")},4000)};
+$("bo").onclick=()=>{cu=chon;chon={};ve();clearTimeout(hen);hen=setTimeout(anBo,1500)};
+function anBo(){if(!cu)return;clearTimeout(hen);cu=null;$("thanh").classList.remove("hien")}
+["wheel","touchmove","pointerdown"].forEach(n=>addEventListener(n,e=>{if(!e.target.closest||!e.target.closest("#thanh"))anBo()},{passive:true}));
 function doi(t,c){const n=Math.min(999,(chon[t]||0)+c);if(n>0)chon[t]=n;else delete chon[t];
   document.querySelectorAll(".sp").forEach(e=>{if(e.dataset.sp===t){e.classList.toggle("co",!!chon[t]);e.querySelector(".n").innerHTML=nut(t)}});if($("xem").open)$("xNut").innerHTML=nut(t);tong()}
 function xem(t){const p=SP.find(x=>x.t===t);if(!p)return;$("xTen").textContent=p.ten;$("xAnh").innerHTML="";
