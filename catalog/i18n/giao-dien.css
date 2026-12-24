@@ -169,4 +169,17 @@ html body :is(.contact-page-shell,.contact-page-head,.contact-page-grid,.about-s
 /* Ảnh bìa bản nhẹ */
 html .bn1-banner .banner-layer-color{background-image:url(../a/b/banner-gemini-color.webp)}html .bn1-banner .banner-layer-metal{background-image:url(../a/b/banner-gemini-metal.webp)}
 /* Điện thoại: một nút chat duy nhất, bấm vào hiện mọi cách liên hệ. Khi tệp i18n.js chưa chạy thì vẫn còn các nút cũ */
-@media(max-width:720px){.floating-contact:has(.nn-chat)>:not(.nn-chat){display:none!important}}
+@media(max-width:720px){.floating-contact:has(.nn-chat)>:not(.nn-chat,.ti-nut-gio){display:none!important}
+.floating-contact{gap:12px!important;justify-items:center;align-items:center}.floating-contact .nn-chat{width:46px!important;height:46px!important}.ti-nut-gio svg{width:23px;height:23px}}
+@media(min-width:641px) and (max-width:1060px){#products .category-more{width:auto!important;justify-self:end!important}}
+/* Điện thoại: thanh danh mục dính trên đầu, bên phải có nút xổ xuống */
+.ti-xo,.ti-xo-ds{display:none}
+@media(max-width:1060px){#products .catalog-sidebar:has(.ti-xo){display:flex!important;align-items:center;gap:8px;padding-right:16px!important;overflow:visible!important}
+#products .catalog-sidebar:has(.ti-xo) .catalog-menu{flex:1 1 0;min-width:0;padding-right:0}
+.ti-xo{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--o);color:var(--nhan);cursor:pointer}.ti-xo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}.ti-xo[aria-expanded=true] svg{transform:rotate(180deg)}
+.ti-xo-ds:not([hidden]){position:absolute;top:100%;left:0;right:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:70vh;overflow:auto;overscroll-behavior:contain;padding:10px 16px 14px;background:var(--the);border-bottom:1px solid var(--vien);box-shadow:0 18px 30px rgba(0,0,0,.6)}
+.ti-xo-ds button{min-height:46px;padding:6px 12px;border:0;border-radius:8px;background:var(--o);color:var(--chu);font:500 .92rem/1.25 var(--chu-thuong);text-align:left;cursor:pointer}.ti-xo-ds button[aria-current]{background:var(--nhan);color:var(--tren-nhan)}
+:is(.ti-xo,.ti-xo-ds button):focus-visible{outline:2px solid #fff;outline-offset:-2px}}
+/* Điện thoại nhỏ: nút ngôn ngữ dài không chạm logo; số món không đè chữ menu */
+@media(max-width:400px){html.nuoc-ngoai .site-header>.ti-ngu svg:first-child{display:none}}
+@media(max-width:720px){.header-tools .ti-gio-dau b{top:-5px;right:-6px;min-width:19px;height:19px;font-size:11px;line-height:19px}}
