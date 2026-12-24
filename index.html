@@ -418,7 +418,7 @@ body.nv nav [data-v=web],body.nv #tiGroup [data-v=web]{display:none!important}
 body.nv:not(.wsp) #tiGroup [data-v=wsp],body.nv #wspQ{display:none!important}
 .wspHd{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.wspHd h3{margin:0}.wspHd div{margin-left:auto;display:flex;gap:8px}.wspHd .btn{width:auto;padding:8px 13px;font-size:14px;text-decoration:none}
 .wspL{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}.wspR{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;min-width:0}
-.wspR img,.wspA{width:54px;height:54px;border-radius:10px;object-fit:cover;background:rgba(148,163,184,.2);flex:none}.wspR .t{flex:1;min-width:0;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}.wspR .t b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.wspR .btn{width:auto;flex:none;padding:7px 10px;font-size:13.5px}.wspR .btn+.btn{margin-left:-4px}
+.wspR img,.wspA{width:54px;height:54px;border-radius:10px;object-fit:cover;background:rgba(148,163,184,.2);flex:none}.wspR .t{flex:1;min-width:0;container-type:inline-size;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}.wspR .t b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.wspR .btn{width:auto;flex:none;padding:7px 10px;font-size:13.5px}.wspR .btn+.btn{margin-left:-4px}.wspR .tg{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.wspR .gia{font-weight:700;color:#dc2626;white-space:nowrap}html.dark .wspR .gia{color:#fbbf24}.wspR .gia.lh{font-weight:500;color:var(--mute)!important}@container(min-width:200px){.wspR .tg{flex-direction:row;align-items:center;gap:10px}.wspR .tg b{flex:1;min-width:0;-webkit-line-clamp:4}}
 .wspR.an img,.wspR.an .t b{opacity:.5}.wspG{font-weight:700;margin:20px 0 8px;text-transform:uppercase;font-size:14.5px;color:var(--pri)}.wspG:first-child{margin-top:0}html.dark .wspG{color:#93c5fd}.nvrow [data-nvweb]{width:auto;font-weight:600;box-shadow:none}
 .wspF label{display:block;margin:12px 0 4px}.wspF .wfGia{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:end}.wspF .wfTick{display:flex;align-items:center;gap:9px;margin:0;min-height:44px;font-size:15px;cursor:pointer}.wspF input[type=checkbox]{width:20px;height:20px;margin:0;flex:none}.wfT{display:grid;grid-template-columns:54px 1fr 1fr;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}.wfT .btn{width:auto;padding:7px 9px;font-size:13px}.wfT .wfTa{padding:0;border:1px dashed var(--mute);width:54px;height:54px;border-radius:10px;overflow:hidden;background:none;color:var(--ink);font-size:20px;cursor:pointer}.wfT .wfTa img{width:100%;height:100%;object-fit:cover;display:block}.wfT .wfTd{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14px}.wfT input[type=color]{width:46px;height:34px;padding:2px}.wfT .wfTx{margin-left:auto}.wspF .wspA{width:96px;height:96px}
 @media(max-width:700px){.wspHd div{margin-left:0;width:100%}.wspHd .btn{flex:1;text-align:center}.wspL{grid-template-columns:1fr;gap:8px}.wspR{padding:7px 8px}.wspR .btn{min-height:40px}}
@@ -1489,12 +1489,13 @@ async function wspTai(){if(WSP.dang)return;WSP.dang=1;var m=$("wspMsg");if(!WSP.
   try{wspNhan(await srv("webSp",{op:"ds"}));m.innerHTML=""}
   catch(e){m.innerHTML='<div class="msg err">Chưa lấy được danh sách mới: '+esc(e&&e.message||e)+' <button class="btn g" id="wspLai" style="width:auto;margin-left:6px">Thử lại</button></div>';$("wspLai").onclick=wspTai}
   finally{WSP.dang=0}}
+function wspGia(g){return g&&!/^li[eê]n h[eệ]$/i.test(g)?g:""}
 function wspVe(){var L=WSP.sp;$("wspThem").disabled=!L;$("wspDs").classList.toggle("hidden",!L);if(!L){$("wspSo").textContent="";return}
   var q=boDau($("wspTim").value).trim().split(/\s+/),an=L.filter(function(p){return p.an}).length,ten={};WSP.nhom.forEach(function(n){ten[n[0]]=n[1]});
   $("wspSo").textContent="Đang hiện "+(L.length-an)+" sản phẩm trên web"+(an?", đang ẩn "+an:"")+".";
   var loc=L.filter(function(p){var t=boDau(p.ten+" "+(ten[p.nhom]||""));return q.every(function(w){return t.indexOf(w)>=0})});
   var ve=WSP.nhom.concat([[0,"Chưa có nhóm (không hiện trên web)"]]).map(function(n){var o=loc.filter(function(p){return n[0]?p.nhom===n[0]:!ten[p.nhom]});
-    return o.length?'<div class="wspG">'+esc(n[1])+'</div><div class="wspL">'+o.map(function(p){return '<div class="wspR'+(p.an?' an':'')+'"><img loading="lazy" alt="" src="'+esc(wspAnh(p.anh,1))+'"><div class="t"><b title="'+esc(p.ten)+'">'+esc(p.ten)+'</b>'+(p.an?' <span class="pill off">Đang ẩn</span>':'')+'</div><button class="btn g" data-wsua="'+esc(p.id)+'">Sửa</button><button class="btn g" data-wan="'+esc(p.id)+'">'+(p.an?'Hiện':'Ẩn')+'</button></div>'}).join("")+'</div>':""}).join("");
+    return o.length?'<div class="wspG">'+esc(n[1])+'</div><div class="wspL">'+o.map(function(p){return '<div class="wspR'+(p.an?' an':'')+'"><img loading="lazy" alt="" src="'+esc(wspAnh(p.anh,1))+'"><div class="t"><div class="tg"><b title="'+esc(p.ten)+'">'+esc(p.ten)+'</b>'+(wspGia(p.gia)?'<span class="gia">'+esc(p.gia)+'</span>':'<span class="gia lh">Liên hệ</span>')+'</div>'+(p.an?' <span class="pill off">Đang ẩn</span>':'')+'</div><button class="btn g" data-wsua="'+esc(p.id)+'">Sửa</button><button class="btn g" data-wan="'+esc(p.id)+'">'+(p.an?'Hiện':'Ẩn')+'</button></div>'}).join("")+'</div>':""}).join("");
   $("wspDs").innerHTML=ve||'<div class="mute">Không tìm thấy sản phẩm nào.</div>'}
 async function wspAn(id,b){var p=WSP.sp.filter(function(x){return x.id===id})[0];if(!p)return;var an=p.an?0:1;b.disabled=true;b.textContent="Đang lưu…";
   try{wspNhan(await srv("webSp",{op:"an",id:id,an:an}));toast(an?"✓ Đã ẩn khỏi web: "+p.ten:"✓ Đã hiện lại trên web: "+p.ten,3500)}
@@ -1504,7 +1505,7 @@ async function wspQuyen(t,bat,b){b.disabled=true;var m=$("nvMsg");
   catch(e){m.className="msg err";m.textContent="Lỗi: "+(e&&e.message||e)}renderNV()}
 function wspDlg(id){var moi="p-"+Date.now()/* gửi lại sau khi mất mạng không tạo món trùng */,p=id&&WSP.sp.filter(function(x){return x.id===id})[0]||null,anh="",dl=$("dlg");
   /* Các ô giống form "Chỉnh sửa sản phẩm" trên trang quản trị web */
-  var gia=p&&p.gia&&!/^li[eê]n h[eệ]$/i.test(p.gia)?p.gia:"",TC=(p&&p.tuychon||[]).map(function(o){return {nhom:o.nhom,ten:o.ten,anh:o.anh,mau:o.mau}}),chonCho=null;
+  var gia=wspGia(p&&p.gia),TC=(p&&p.tuychon||[]).map(function(o){return {nhom:o.nhom,ten:o.ten,anh:o.anh,mau:o.mau}}),chonCho=null;
   dl.innerHTML='<h3><span>'+(p?"Chỉnh sửa sản phẩm":"Thêm sản phẩm lên web")+'</span></h3><div class="wspF">'+
     '<label for="wfTen">Tên sản phẩm</label><input id="wfTen" maxlength="200" autocomplete="off" placeholder="Nhập tên sản phẩm" value="'+esc(p?p.ten:"")+'">'+
     '<label for="wfGia">Giá</label><div class="wfGia"><input id="wfGia" maxlength="40" inputmode="numeric" autocomplete="off" placeholder="Ví dụ: 48.000.000đ" value="'+esc(gia)+'"'+(gia?'':' disabled')+'><label class="wfTick"><input type="checkbox" id="wfLh"'+(gia?'':' checked')+'>Liên hệ</label></div>'+
@@ -3328,7 +3329,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "246"; var APP_DATE = "24/12/2026";
+var APP_VER = "247"; var APP_DATE = "24/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
