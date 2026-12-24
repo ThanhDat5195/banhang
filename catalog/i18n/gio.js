@@ -34,9 +34,9 @@
     .ti-them:hover{background:#f9e7b6}.ti-them:focus-visible,.ti-sl :focus-visible{outline:2px solid #fff;outline-offset:1px}
     .ti-them .ngan{display:none}.ti-them i{position:absolute;top:-7px;right:-5px;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:#fff;color:#141416;font:700 12px/19px system-ui,sans-serif;text-align:center}.ti-them i:empty{display:none}
     @container (max-width:290px){.ti-them .dai{display:none}.ti-them .ngan{display:inline}}
-    @container (max-width:234px){#products .gia-lh .catalog-contact{padding-inline:4px;font-size:.88rem}#products .gia-lh .catalog-contact svg{display:none}}
-    @container (max-width:164px){.ti-them{gap:3px;padding:0 3px;font-size:.86rem}.ti-them svg{width:17px;height:17px}#products .gia-lh .catalog-contact{padding-inline:2px;font-size:.8rem}}
-    @container (max-width:234px){html:lang(ja) #products .gia-lh .catalog-contact{font-size:clamp(.7rem,7.2cqi,.88rem)}}
+    @container (max-width:234px){#products .gia-lh .catalog-contact{padding-inline:4px;font-size:.88rem!important}#products .gia-lh .catalog-contact svg{display:none}}
+    @container (max-width:164px){.ti-them{gap:3px;padding:0 3px;font-size:.86rem}.ti-them svg{width:17px;height:17px}#products .gia-lh .catalog-contact{padding-inline:2px;font-size:.8rem!important}}
+    @container (max-width:234px){html:lang(ja) #products .gia-lh .catalog-contact{font-size:clamp(.7rem,7.2cqi,.88rem)!important}}
     .product-detail-actions .ti-hang{width:min(340px,100%);margin:0}.product-detail-actions .ti-them span{color:inherit;font:inherit}.product-detail-actions .ti-sl,.product-detail-actions .ti-them{height:46px;border-radius:8px}.product-detail-actions .ti-sl button,.product-detail-actions .ti-sl input{height:44px}.product-detail-actions .ti-them{font-size:1rem}
     @media(pointer:coarse){#products .ti-sl,#products .ti-them,#products .gia-lh .catalog-contact{height:40px;min-height:40px}.ti-sl button,.ti-sl input{height:38px}.ti-sl input{font-size:16px}}
     .ti-nut-gio{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;min-height:50px;max-width:calc(100vw - 150px);padding:0 20px;border:0;border-radius:25px;background:#d9142b;color:#fff;box-shadow:0 6px 22px rgba(0,0,0,.55);font:700 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}
