@@ -35,8 +35,7 @@ header p{color:var(--mo);margin-top:4px;font-size:15px}
 nav{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 nav button{flex:none;height:44px;padding:0 15px;border-radius:22px;border:1px solid var(--vien);font-weight:600;font-size:15px;white-space:nowrap}
 nav button.on{background:var(--vang);border-color:var(--vang);color:#141003}
-h2{font-size:22px;color:var(--vang);margin:28px 0 12px;letter-spacing:-.01em}
-.luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,46%),1fr));gap:12px}
+.luoi{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,46%),1fr));gap:12px}
 @media(min-width:700px){.luoi{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}}
 .sp{background:var(--o);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px var(--vien)}
 .sp.co{box-shadow:0 0 0 2px var(--vang)}
@@ -113,7 +112,7 @@ const nut=t=>chon[t]?`<div class="nut sl"><button data-t="${esc(t)}" data-c="-1"
 function ve(){const q=bo($("q").value.trim()),ls=[...new Set(SP.map(p=>p.loai))];if(!ls.includes(nhom))nhom="";
   $("nhom").innerHTML=["",...ls].map(g=>`<button data-g="${esc(g)}" class="${g===nhom?"on":""}" aria-pressed="${g===nhom}">${esc(g||"Tất cả")}</button>`).join("");
   const L=SP.filter(p=>(q||!nhom||p.loai===nhom)&&q.split(/\s+/).every(w=>bo(p.ten).includes(w)));
-  $("ds").innerHTML=L.length?ls.filter(g=>L.some(p=>p.loai===g)).map(g=>`<section><h2>${esc(g)}</h2><div class="luoi">${L.filter(p=>p.loai===g).map(p=>`<article class="sp${chon[p.t]?" co":""}" data-sp="${esc(p.t)}"><button class="anh" data-xem="${esc(p.t)}" aria-label="Xem ảnh ${esc(p.ten)}"><img alt="" ${p.a[0].f?`src="k/${p.a[0].f}.jpg" loading="lazy"`:`data-t="${esc(p.t)}"`}>${p.a.length>1?`<em>${p.a.length} ảnh</em>`:""}</button><h3>${esc(p.ten)}</h3><div class="n">${nut(p.t)}</div></article>`).join("")}</div></section>`).join(""):'<p class="trong">Không tìm thấy sản phẩm này. Bạn thử từ khác, hoặc gọi 0989 036 939 để hỏi shop.</p>';
+  $("ds").innerHTML=L.length?`<div class="luoi">${L.map(p=>`<article class="sp${chon[p.t]?" co":""}" data-sp="${esc(p.t)}"><button class="anh" data-xem="${esc(p.t)}" aria-label="Xem ảnh ${esc(p.ten)}"><img alt="" ${p.a[0].f?`src="k/${p.a[0].f}.jpg" loading="lazy"`:`data-t="${esc(p.t)}"`}>${p.a.length>1?`<em>${p.a.length} ảnh</em>`:""}</button><h3>${esc(p.ten)}</h3><div class="n">${nut(p.t)}</div></article>`).join("")}</div>`:'<p class="trong">Không tìm thấy sản phẩm này. Bạn thử từ khác, hoặc gọi 0989 036 939 để hỏi shop.</p>';
   document.querySelectorAll("img[data-t]").forEach(i=>mat.observe(i));tong()}
 function tong(){const k=Object.keys(chon).length;$("thanh").classList.toggle("hien",k>0);$("dem").textContent="Đã chọn "+k+" món";try{localStorage.setItem("cat_chon",JSON.stringify(chon))}catch(e){}}
 function doi(t,c){const n=Math.min(999,(chon[t]||0)+c);if(n>0)chon[t]=n;else delete chon[t];
