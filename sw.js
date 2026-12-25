@@ -1,6 +1,6 @@
 // Lưu sẵn giao diện app để mở được khi không có mạng.
 // Khi sửa app, tăng số phiên bản này để máy tải bản mới.
-var VER = 'banhang-v277';
+var VER = 'banhang-v278';
 var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
@@ -31,7 +31,8 @@ self.addEventListener('fetch', function (e) {
 // Bấm vào thông báo tin nhắn: mở lại app
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
-  var dw = e.notification.tag === 'bh-dweb';
+  var dw = String(e.notification.tag).indexOf('bh-dweb') === 0;
+  if (dw) e.waitUntil(dwDong());
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
     for (var i = 0; i < cs.length; i++) { if ('focus' in cs[i]) { if (dw) cs[i].postMessage({ mo: 'dweb' }); return cs[i].focus(); } }
     return self.clients.openWindow(dw ? './#dweb' : './');
@@ -39,6 +40,20 @@ self.addEventListener('notificationclick', function (e) {
 });
 // Thông báo đẩy: không chứa nội dung tin, chỉ báo có tin mới và tăng số trên biểu tượng app
 var BAO_N = null;
+// Số đơn web mới, cộng với số tin chưa đọc thành số trên biểu tượng app
+var DW_N = null;
+function dwDocSo() { return DW_N !== null ? Promise.resolve(DW_N) : nhacDoc('./__dw_n').then(function (x) { return (DW_N = x && x.n || 0); }); }
+function dwGhiSo(n) { DW_N = n; baoHien(); return caches.open('bh-bao').then(function (c) { return c.put('./__dw_n', new Response(JSON.stringify({ n: n }))); }).catch(function () {}); }
+function baoHien() {
+  return Promise.all([baoDoc(), dwDocSo()]).then(function (s) {
+    var n = s[0] + s[1];
+    if (self.navigator.setAppBadge) return n ? self.navigator.setAppBadge(n) : self.navigator.clearAppBadge();
+  }).catch(function () {});
+}
+// Mỗi đơn một thông báo, để máy Android đếm được số đơn; xem rồi thì dọn hết
+function dwDong() {
+  return self.registration.getNotifications().then(function (L) { L.forEach(function (x) { if (String(x.tag).indexOf('bh-dweb') === 0) x.close(); }); }).catch(function () {});
+}
 function baoDoc() {
   if (BAO_N !== null) return Promise.resolve(BAO_N);
   return caches.open('bh-bao').then(function (c) { return c.match('./__bao_n'); })
@@ -47,7 +62,7 @@ function baoDoc() {
 }
 function baoGhi(n) {
   BAO_N = n;
-  try { if (self.navigator.setAppBadge) { if (n) self.navigator.setAppBadge(n); else self.navigator.clearAppBadge(); } } catch (e) {}
+  baoHien();
   return caches.open('bh-bao').then(function (c) { return c.put('./__bao_n', new Response(String(n))); }).catch(function () {});
 }
 // Nhắc lịch trước 1 ngày: máy chủ chỉ báo "có nhắc" (không kèm nội dung); nội dung lấy từ bộ nhớ trên máy
@@ -79,17 +94,20 @@ function dwThu() {
   return nhacDoc('./__lich').then(function (L) {
     if (!L || !L.u) return false;
     var hoi = fetch(L.u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'webDonLuc' }), redirect: 'follow' }).then(function (r) { return r.json(); });
-    var het = new Promise(function (ok) { setTimeout(function () { ok(null); }, 6000); });
+    var het = new Promise(function (ok) { setTimeout(function () { ok(null); }, 15000); });
     return Promise.race([hoi, het]).catch(function () { return null; }).then(function (r) {
       r = r && (r.data || r);
-      if (!r || !r.luc || Date.now() - r.luc > 15 * 60000) return false;
+      if (!r) return 'chuaRo'; // mạng chậm, chưa biết là đơn hay tin nhắn
+      if (!r.luc || Date.now() - r.luc > 12 * 3600000) return false; // điện thoại ngủ có lúc nhận thông báo rất trễ
       return nhacDoc('./__dw_da').then(function (da) {
         if (da && da.luc >= r.luc) return false;
         return caches.open('bh-bao').then(function (c) { return c.put('./__dw_da', new Response(JSON.stringify({ luc: r.luc }))); }).then(function () {
           return self.clients.matchAll({ type: 'window', includeUncontrolled: true });
         }).then(function (cs) {
           cs.forEach(function (c) { try { c.postMessage({ bao: 'moi' }); } catch (x) {} });
-          return self.registration.showNotification('🛒 Đơn đặt web', { body: 'Có đơn đặt từ web. Bấm để xem.', tag: 'bh-dweb', renotify: true, icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [200, 100, 200] });
+          return dwDocSo().then(function (n) { return dwGhiSo(n + 1); });
+        }).then(function () {
+          return self.registration.showNotification('🛒 Đơn đặt web', { body: 'Có đơn đặt từ web. Bấm để xem.', tag: 'bh-dweb-' + r.luc, renotify: true, icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [200, 100, 200] });
         }).then(function () { return true; });
       });
     });
@@ -97,7 +115,7 @@ function dwThu() {
 }
 self.addEventListener('push', function (e) {
   var apple = /iPhone|iPad|iPod|Macintosh/.test(self.navigator.userAgent || '');
-  e.waitUntil(Promise.all([nhacThu().catch(function () { return false; }), dwThu()]).then(function (la) { if (la[0] || la[1]) return; return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+  e.waitUntil(Promise.all([nhacThu().catch(function () { return false; }), dwThu()]).then(function (la) { if (la[0] || la[1] === true) return; return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
     var dangXem = cs.some(function (c) { return c.visibilityState === 'visible'; });
     cs.forEach(function (c) { try { c.postMessage({ bao: 'moi' }); } catch (x) {} });
     if (dangXem && !apple) return;
@@ -105,7 +123,7 @@ self.addEventListener('push', function (e) {
       n = dangXem ? n : n + 1;
       return baoGhi(n).then(function () {
         return self.registration.showNotification('Ann-Store', {
-          body: n > 1 ? 'Bạn có ' + n + ' tin nhắn mới' : 'Bạn có tin nhắn mới',
+          body: la[1] === 'chuaRo' ? 'Có đơn web hoặc tin nhắn mới. Bấm để xem.' : n > 1 ? 'Bạn có ' + n + ' tin nhắn mới' : 'Bạn có tin nhắn mới',
           tag: 'bh-chat', renotify: true, icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [120, 60, 120]
         });
       });
@@ -114,5 +132,7 @@ self.addEventListener('push', function (e) {
 });
 self.addEventListener('message', function (e) {
   var d = e.data || {};
+  if (typeof d.dwSo === 'number') e.waitUntil(dwGhiSo(d.dwSo).then(function () { if (!d.dwSo) return dwDong(); }));
+  if (d.dwXem) e.waitUntil(dwDong());
   if (typeof d.baoSo === 'number') e.waitUntil ? e.waitUntil(baoGhi(d.baoSo)) : baoGhi(d.baoSo);
 });

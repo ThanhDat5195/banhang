@@ -424,10 +424,10 @@ body.nv nav [data-v=web],body.nv #webGroup [data-v=web],body.nv #webGroup [data-
 .dwR{display:grid;grid-template:"n k m g v a"/42px minmax(0,1.2fr) minmax(0,1fr) 92px 180px 154px;align-items:center;gap:4px 18px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.5}.dwR:first-child{padding-top:0}.dwR:last-child{border:0;padding-bottom:0}.dwR>div{min-width:0;overflow-wrap:anywhere}
 .dwN{grid-area:n;white-space:nowrap;font-size:12.5px;line-height:1.35}.dwN b{display:block;font-size:14px}.dwK{grid-area:k}.dwM{grid-area:m}.dwP{grid-area:g;text-align:right;white-space:nowrap}.dwP b{display:block;font-size:15px}.dwV{grid-area:v}.dwA{grid-area:a;display:flex;align-items:center;gap:4px}
 .dwR .ten{font-weight:600;font-size:15px}.dwR.moi .ten:before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#e03131;vertical-align:middle}.dwS{font-weight:400;font-size:12.5px}.dwL{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}.dwApp{display:inline-block;margin-right:6px;padding:0 7px;border-radius:6px;color:#fff;font-size:12px;font-weight:700;line-height:19px;white-space:nowrap}
-.dwV input,.dwT{box-sizing:border-box;height:36px;margin:0;font-size:13.5px;font-weight:600;border-radius:9px}.dwV input{width:100%;padding:0 10px}.dwV input::placeholder{font-weight:400}.dwT{width:126px;padding:0 8px}.dwT[data-tt="Mới"]{color:#e03131}.dwT[data-tt="Đã gửi"]{color:var(--pri)}.dwT[data-tt="Xong"]{color:var(--ok)}.dwR.xong{opacity:.62}
+.dwV input,.dwT{box-sizing:border-box;height:36px;margin:0;font-size:13.5px;font-weight:600;border-radius:9px}.dwV input{width:100%;padding:0 10px}.dwV input::placeholder{font-weight:400}.dwT{width:126px;padding:0 8px}.dwT[data-tt="Mới"]{color:#e03131}.dwT[data-tt="Đã gửi"]{color:var(--pri)}.dwT[data-tt="Xong"]{color:var(--ok)}.dwR.xong{opacity:.62}.dwBn{display:flex;align-items:center;gap:10px}.dwBn span{flex:1;min-width:0}.dwBn .btn{width:auto;padding:8px 18px}
 .dwX{display:grid;place-items:center;width:32px;height:36px;margin-right:-8px;padding:0;border:0;background:none;color:var(--mute);cursor:pointer}.dwX:hover{color:#e03131}.dwX svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:1200px){.dwR{grid-template:"n k m g" "n k v a"/42px minmax(0,1.1fr) minmax(0,1fr) 154px}}
-@media(max-width:700px){.dwHd h3{display:none}#dwTong{margin-right:auto}#dwTim{order:1;flex:1 0 100%;max-width:none}.dwHd .chips{order:2}.dwR{grid-template:"n t t g" "n l l l" "n m m m" "n v a a"/42px minmax(0,1fr) auto auto;align-items:start;gap:3px 8px}.dwK{display:contents}.dwR .ten{grid-area:t}.dwCt{grid-area:l;min-width:0}.dwV,.dwA{margin-top:5px}}
+@media(max-width:700px){.dwHd{gap:8px}.dwHd .btn{padding:6px 10px}.dwHd h3{display:none}#dwTong{margin-right:auto}#dwTim{order:1;flex:1 0 100%;max-width:none}.dwHd .chips{order:2}.dwR{grid-template:"n t t g" "n l l l" "n m m m" "n v a a"/42px minmax(0,1fr) auto auto;align-items:start;gap:3px 8px}.dwK{display:contents}.dwR .ten{grid-area:t}.dwCt{grid-area:l;min-width:0}.dwV,.dwA{margin-top:5px}}
 nav .navPop .badge{position:static;margin-left:auto;border:0}
 /* Mục Sản phẩm web: thêm, sửa, ẩn sản phẩm trên tibilliards.com. Nhân viên chỉ thấy khi chủ bật quyền */
 body.nv:not(.wsp) #webBtn,body.nv:not(.wsp) #webGroup{display:none!important}
@@ -590,7 +590,7 @@ gdApDung();if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").a
     <div id="mkGy"></div><div id="wbMsg"></div><div id="wbNd"></div>
   </section>
   <section id="v-dweb" class="hidden">
-    <div class="card dwHd"><h3>🛒 Đơn đặt web</h3><span id="dwTong" class="mute"></span><input id="dwTim" type="search" placeholder="🔍 Mã đơn, SĐT, email…" aria-label="Tìm đơn theo mã đơn, số điện thoại, email, tên hoặc mã vận đơn" autocomplete="off" spellcheck="false"><button class="btn g" id="dwMgg" aria-label="Mã giảm giá">🏷 Mã<span> giảm giá</span></button><a class="btn g hidden" id="dwFile" target="_blank" rel="noopener">Sheet ↗</a><div class="chips hidden" id="dwTh"></div></div>
+    <div class="card dwHd"><h3>🛒 Đơn đặt web</h3><span id="dwTong" class="mute"></span><input id="dwTim" type="search" placeholder="🔍 Mã đơn, SĐT, email…" aria-label="Tìm đơn theo mã đơn, số điện thoại, email, tên hoặc mã vận đơn" autocomplete="off" spellcheck="false"><button class="btn g" id="dwMgg" aria-label="Mã giảm giá">🏷 Mã<span> giảm giá</span></button><a class="btn g hidden" id="dwFile" target="_blank" rel="noopener">Sheet ↗</a><div class="chips hidden" id="dwTh"></div></div><div id="dwBaoO"></div>
     <div id="dwMsg"></div><div class="card" id="dwDs"></div>
   </section>
   <section id="v-wsp" class="hidden">
@@ -1337,11 +1337,17 @@ function dwSo(){var n=isNV()?0:DW.tom.moi||0;[$("webBtn"),document.querySelector
 /* Máy chủ kèm {luc, moi} trong mỗi lần tải dữ liệu và hỏi tin: có đơn mới hơn lần trước thì chuông, báo và tải lại */
 function dwTom(t){if(!t||isNV())return;var cu=null;try{cu=localStorage.getItem("dw_luc")}catch(e){}
   var doi=t.moi!==DW.tom.moi||t.luc!==DW.tom.luc;DW.tom=t;if(doi){dwSo();drawChatBadge()}
-  if(t.luc>(+cu||0)){try{localStorage.setItem("dw_luc",t.luc)}catch(e){}if(t.moi&&(cu!==null||Date.now()-t.luc<6e5)){baoChuong();if(document.hidden)dwHe();else toast("🛒 Có đơn đặt từ web",6000)}}
+  if(t.luc>(+cu||0)){try{localStorage.setItem("dw_luc",t.luc)}catch(e){}if(t.moi&&(cu!==null||Date.now()-t.luc<6e5)){baoChuong();if(document.hidden)dwHe(t.luc);else toast("🛒 Có đơn đặt từ web",6000)}}
   if(doi&&S.view==="dweb")dwTai()}
-async function dwHe(){try{if(!("Notification" in window)||Notification.permission!=="granted")return;var o={body:"Có đơn đặt từ web. Bấm để xem.",tag:"bh-dweb",renotify:true,icon:"icon-192.png",badge:"icon-192.png"};
+async function dwHe(luc){try{if(!("Notification" in window)||Notification.permission!=="granted")return;var o={body:"Có đơn đặt từ web. Bấm để xem.",tag:"bh-dweb-"+luc,renotify:true,icon:"icon-192.png",badge:"icon-192.png"};
   var reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.showNotification("🛒 Đơn đặt web",o);else new Notification("🛒 Đơn đặt web",o)}catch(e){}}
-function renderDw(){if(!DW.ds)try{var c=JSON.parse(localStorage.getItem("dw_ds"));if(c&&c.ds&&!isNV()){DW.ds=c.ds;DW.th=c.th;DW.ths=c.ths;DW.file=c.file}}catch(e){}dwVe();dwTai()}
+/* Máy này chưa bật thông báo thì hiện nút bật ngay ở đây; bật xong máy chủ gửi thử một thông báo */
+async function dwBaoNut(){var o=$("dwBaoO");if(!o)return;if(isNV()||MODE==="demo"||(!baoHoTro()&&!baoIOS())){o.innerHTML="";return}
+  if(baoHoTro()&&Notification.permission==="granted"&&await baoSub()){o.innerHTML="";return}
+  var chan=baoHoTro()&&Notification.permission==="denied",ios=!baoHoTro();
+  o.innerHTML='<div class="msg info dwBn">🔔 <span>'+(ios?'Muốn iPhone báo đơn mới: mở bằng Safari, bấm Chia sẻ ⬆, chọn <b>Thêm vào MH chính</b>, rồi mở app từ biểu tượng đó.':chan?'Máy đang chặn thông báo của app. Vào Cài đặt máy › Thông báo, cho phép app.':'Máy này chưa bật báo đơn mới')+'</span>'+(ios||chan?'':'<button class="btn p">Bật</button>')+'</div>';
+  var b=o.querySelector("button");if(b)b.onclick=async function(){b.disabled=true;try{if(await Notification.requestPermission()==="granted"){await baoDangKy(true);toast("✓ Đã bật, chờ vài giây sẽ có thông báo thử",6000)}}catch(e){toast("⚠ Chưa bật được: "+(e&&e.message||e),6000)}dwBaoNut()}}
+function renderDw(){dwBaoNut();try{navigator.serviceWorker.controller.postMessage({dwXem:1})}catch(e){}if(!DW.ds)try{var c=JSON.parse(localStorage.getItem("dw_ds"));if(c&&c.ds&&!isNV()){DW.ds=c.ds;DW.th=c.th;DW.ths=c.ths;DW.file=c.file}}catch(e){}dwVe();dwTai()}
 async function dwTai(){if(isNV())return;if(DW.dang){DW.lai=1;return}DW.dang=1;if(!DW.ds)$("dwMsg").innerHTML='<div class="msg info">Đang lấy đơn…</div>';
   try{var r=await srv("donWeb",{op:"ds",thang:DW.chon||""});
     r.ds.forEach(function(x){if(x.ma in DW.bam)x.tt=DW.bam[x.ma]});DW.ds=r.ds;DW.th=r.th;DW.ths=r.ths;DW.file=r.file;try{localStorage.setItem("dw_ds",JSON.stringify({ds:r.ds,th:r.th,ths:r.ths,file:r.file}))}catch(e){}$("dwMsg").innerHTML="";dwTom(r.dw);dwVe()}
@@ -2436,7 +2442,7 @@ function chatTo(){return isNV()?"Gửi cho chủ":"Gửi cho "+otherName()}
 function rowToMsg(r){return{t:+r[0]||0,from:String(r[1]||""),text:String(r[2]||""),ref:String(r[3]||""),id:String(r[4]||""),refKey:String(r[5]||""),room:String(r[6]||"")}}
 function chatSeen(){try{return JSON.parse(localStorage.getItem("bh_chat_seen"))||{}}catch(e){return {}}}
 function unreadIn(room){var seen=chatSeen(),me=myName();return CHAT.filter(function(m){return (room===undefined||m.room===room)&&m.from!==me&&m.t>(seen[m.room]||0)}).length}
-function drawChatBadge(){var n=unreadIn(),b=$("chatBadge");baoBadge(n+(isNV()?0:DW.tom.moi||0));baoSoSW(n);if(b){b.textContent=n>9?"9+":n;b.classList.toggle("hidden",!n)}
+function drawChatBadge(){var n=unreadIn(),b=$("chatBadge");baoBadge(n+(isNV()?0:DW.tom.moi||0));baoSoSW(n,isNV()?0:DW.tom.moi||0);if(b){b.textContent=n>9?"9+":n;b.classList.toggle("hidden",!n)}
   document.title=(n?"("+n+") ":"")+"Ann-Store"}
 function mergeChat(list){var have={};CHAT.forEach(function(m){have[m.id||m.t+m.from+m.text]=1});var me=myName(),fresh=[];
   list.forEach(function(m){var k=m.id||m.t+m.from+m.text;if(have[k])return;have[k]=1;CHAT.push(m);if(m.from!==me)fresh.push(m)});
@@ -2562,7 +2568,7 @@ function b64uBytes(s){s=String(s).replace(/-/g,"+").replace(/_/g,"/");while(s.le
 function baoIOS(){return /iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
 function baoDaCai(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
 function baoHoTro(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
-function baoSoSW(n){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage({baoSo:n})}catch(e){}}
+function baoSoSW(n,dw){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage({baoSo:n,dwSo:dw})}catch(e){}}
 async function baoSub(){try{if(!baoHoTro())return null;var reg=await navigator.serviceWorker.getRegistration();return reg&&reg.pushManager?await reg.pushManager.getSubscription():null}catch(e){return null}}
 async function baoDangKy(thu){
   if(!BAO.vapid)throw new Error("Chưa lấy được khoá thông báo. Bấm ↻ tải lại rồi thử lại.");
@@ -2572,8 +2578,9 @@ async function baoDangKy(thu){
   var ep=sub.toJSON().endpoint;await srv("dangKyBao",{sub:{endpoint:ep},ten:myName(),thu:thu?1:0});
   try{localStorage.setItem("bh_bao_ep",ep+"|"+Date.now())}catch(e){}
   return sub}
-async function baoTuDong(){try{if(!baoHoTro()||Notification.permission!=="granted"||!BAO.vapid||MODE==="demo")return;var sub=await baoSub();if(!sub)return;
-  var o=String(localStorage.getItem("bh_bao_ep")||"").split("|");if(o[0]===sub.endpoint&&Date.now()-Number(o[1]||0)<3*864e5)return;await baoDangKy(false)}catch(e){}}
+async function baoTuDong(){try{if(!baoHoTro()||Notification.permission!=="granted"||!BAO.vapid||MODE==="demo")return;var sub=await baoSub(),o=String(localStorage.getItem("bh_bao_ep")||"").split("|");
+  /* Máy từng bật mà trình duyệt đã bỏ đăng ký thì tự đăng ký lại */
+  if(!sub&&!o[0])return;if(sub&&o[0]===sub.endpoint&&Date.now()-Number(o[1]||0)<864e5)return;await baoDangKy(false)}catch(e){}}
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.mo==="dweb"){if(!isNV())show("dweb");return}if(e.data&&e.data.bao==="moi"){try{CHAT_LASTPOLL=0;pollChat()}catch(x){}}});
 function baoCardHTML(){var c=baoCfg(),q=("Notification" in window)?Notification.permission:"none";
   var st=q==="denied"?'<span class="pill off">Máy đang chặn thông báo của app</span>':'<span id="baoSt"></span>';
@@ -3594,7 +3601,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "277"; var APP_DATE = "25/12/2026";
+var APP_VER = "278"; var APP_DATE = "25/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
