@@ -38,7 +38,7 @@
     .product-detail-actions{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;align-self:stretch!important;gap:14px!important;width:100%}
     .product-detail-content h2[data-product-modal-name]{align-self:stretch;margin:0;padding-right:44px;text-align:left}
     .ti-mua{display:grid;gap:12px;align-self:stretch;text-align:left}.ti-mua [hidden]{display:none!important}
-    .ti-mua .gia{color:#e3c581;font-size:1.75rem;font-weight:700;line-height:1.1}.ti-mua .gia.lh{font-size:1.2rem;font-weight:600}
+    .ti-mua .gia{color:#e3c581;font-size:1.75rem;font-weight:700;line-height:1.1}.ti-mua .gia s{margin-left:4px;color:#a5a5ad;font-size:1.05rem;font-weight:500}.ti-mua .gia em{display:inline-block;margin-left:4px;padding:3px 8px;border-radius:11px;background:#d92d20;color:#fff;font-size:.85rem;font-style:normal;vertical-align:.3em}.ti-mua .gia.lh{font-size:1.2rem;font-weight:600}
     .ti-tt{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:0 14px;box-sizing:border-box;border-radius:8px;background:#1f1f22;color:#f6f4ef;font-size:.95rem}.ti-tt::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#22c55e}.ti-tt.het::before{background:#ef4444}
     .ti-kc{display:grid;gap:6px;color:#fff;font-size:.95rem;font-weight:600}
     .ti-kc select{width:100%;height:44px;margin:0;padding:0 40px 0 14px;box-sizing:border-box;border:1px solid #55555a;border-radius:8px;background:#111113 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2e2e6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center/18px no-repeat;color:#fff;font-family:inherit;font-size:16px;font-weight:500;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;cursor:pointer}.ti-kc option{background:#1f1f22;color:#fff}.ti-kc option:disabled{color:#85858d}.ti-kc select:hover{border-color:#d9b66a}.ti-kc select:focus-visible{outline:2px solid #fff;outline-offset:1px}
@@ -159,6 +159,18 @@
     }
     let nut = t.querySelector(".ti-ct");
     if (!nut) { nut = document.createElement("span"); nut.className = "ti-ct"; nut.dataset.khongDich = ""; t.append(nut); }
+    /* Trong mục SALE: huy hiệu đỏ ở góc trái, giá sale đậm và giá gốc gạch ngang (mẫu chủ shop gửi 26/12/2026). Thẻ ở các nhóm khác vẫn không hiện giá */
+    if (t.dataset.goc && t.closest('[data-category-section="SALE"]')) {
+      let o = t.querySelector(".ti-gs");
+      if (!o) {
+        const h = document.createElement("i");
+        h.className = "ti-sale"; h.dataset.khongDich = ""; h.innerHTML = "<b>SALE</b>";
+        t.prepend(h);
+        o = document.createElement("p"); o.className = "ti-gs"; o.dataset.khongDich = ""; nut.before(o);
+      }
+      const gia = N.gia(so(t.dataset.gia)), nhieuGia = new Set(dsCo(t).map((x) => x.price)).size > 1, ma = `<b>${esc(nhieuGia ? T("Từ {gia}").replace("{gia}", gia) : gia)}</b> <s>${esc(N.gia(so(t.dataset.goc)))}</s>`;
+      if (o.dataset.v !== ma) { o.dataset.v = ma; o.innerHTML = ma; }
+    }
     const het = hetMon(t), chu = T(het ? "Hết hàng" : "Chi tiết");
     nut.classList.toggle("het", het);
     if (nut.textContent !== chu) nut.textContent = chu;
@@ -184,7 +196,10 @@
     veCo(mua.querySelector(".ti-kc"), ten, ds);
     /* Giá theo cỡ đang chọn; món không có cỡ thì theo giá của món */
     const gia = so(ds.length ? coChon(ten, ds).price : N.chuGoc(oGia)), o = mua.querySelector(".gia"), tt = mua.querySelector(".ti-tt");
+    /* Đang sale: kèm giá gốc gạch ngang và số % giảm */
+    const the = [...luoi.querySelectorAll(".product-card")].find((t) => tenThe(t) === ten), goc = so(ds.length ? coChon(ten, ds).goc : the?.dataset.goc);
     o.textContent = gia ? N.gia(gia) : T("Giá liên hệ");
+    if (gia && goc > gia) o.insertAdjacentHTML("beforeend", ` <s>${esc(N.gia(goc))}</s> <em>−${esc(the?.dataset.giam || Math.round(100 - gia / goc * 100))}%</em>`);
     o.classList.toggle("lh", !gia);
     hangChiTiet.hidden = het;
     tt.classList.toggle("het", het);
@@ -481,7 +496,7 @@
         m.het = !!(p.soldOut || cua?.soldOut);
         /* Món có nhiều cỡ: giá theo cỡ đã chọn. Cỡ không còn bán hoặc bỏ vào giỏ từ trước khi có cỡ thì để giá liên hệ */
         if (cac.length) m.gia = so(cua?.price);
-        else if (!m.loai) m.gia = +String(p.price || "").replace(/\D/g, "") || 0;
+        else m.gia = +String(p.price || "").replace(/\D/g, "") || 0;
       });
       luu();
     }).catch(() => {});
