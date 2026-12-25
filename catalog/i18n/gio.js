@@ -34,15 +34,14 @@
     .ti-them{position:relative;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;height:36px;padding:0 6px;box-sizing:border-box;border:0;border-radius:5px;background:#d9b66a;color:#17130a;font-family:inherit;font-size:.9rem;font-weight:700;line-height:1.1;white-space:nowrap;cursor:pointer}
     .ti-them:hover{background:#e8cb8a}.ti-them:focus-visible,.ti-sl :focus-visible{outline:2px solid #fff;outline-offset:1px}
     
-    /* Khung chi tiết: kích thước, giá và số lượng, hai nút đặt hàng; mọi dòng chia đều và thẳng mép nhau */
+    /* Khung chi tiết: kích thước, giá và số lượng, nút thêm vào giỏ; mọi dòng chia đều và thẳng mép nhau */
     .ti-kc{display:grid;grid-template-columns:repeat(var(--cot,3),minmax(0,1fr));gap:8px;width:min(420px,100%);margin:0 auto}.ti-kc[hidden]{display:none}
     .ti-kc button{min-width:0;height:40px;padding:0 4px;box-sizing:border-box;border:1px solid #4a4a52;border-radius:8px;background:none;color:#e2e2e6;font-family:inherit;font-size:.92rem;font-weight:500;line-height:1.1;cursor:pointer}
     .ti-kc button:hover{border-color:#d9b66a}.ti-kc button[aria-pressed=true]{border-color:#d9b66a;background:rgba(217,182,106,.16);color:#fff;font-weight:600}.ti-kc button:disabled{border-style:dashed;color:#85858d;text-decoration:line-through;cursor:default}.ti-kc button:focus-visible{outline:2px solid #fff;outline-offset:1px}
     .product-detail-actions{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;align-self:stretch!important;gap:10px!important;width:100%}
     .product-detail-actions .ti-hang{gap:8px;width:min(420px,100%);margin:0}.ti-hang .gia{align-self:center;color:#e3c581;font-size:1.35rem;font-weight:700;white-space:nowrap}.ti-hang .gia.lh{font-size:1rem;font-weight:500;color:#c9c9cf}
-    .product-detail-actions .ti-sl,.ti-hang .ti-them,.ti-hang .ti-dat{height:44px;border-radius:8px}.product-detail-actions .ti-sl button,.product-detail-actions .ti-sl input{height:42px}
-    .ti-hang .ti-them{border:1px solid #d9b66a;background:none;color:#e8cb8a;font-size:.95rem}.ti-hang .ti-them:hover{background:rgba(217,182,106,.14)}.ti-hang .ti-them span{color:inherit;font:inherit}
-    .ti-dat{min-width:0;padding:0 6px;border:0;background:#d9b66a;color:#17130a;font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer}.ti-dat:hover{background:#e8cb8a}.ti-dat:focus-visible{outline:2px solid #fff;outline-offset:1px}
+    .product-detail-actions .ti-sl,.ti-hang .ti-them{height:44px;border-radius:8px}.product-detail-actions .ti-sl button,.product-detail-actions .ti-sl input{height:42px}
+    .ti-hang .ti-them{grid-column:1/-1;font-size:1rem}.ti-hang .ti-them span{color:inherit;font:inherit}
     @media(pointer:coarse){.ti-sl button,.ti-sl input{height:38px}.ti-sl input{font-size:16px}}
     .ti-nut-gio{position:relative;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:#d9b66a;color:#17130a;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer}.ti-nut-gio:focus-visible{outline:2px solid #fff;outline-offset:2px}
     .ti-nut-gio b{position:absolute;top:-6px;left:-6px;min-width:21px;height:21px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#fff;color:#141416;font:700 12px/21px system-ui,sans-serif;text-align:center}.ti-nut-gio b:empty{display:none}
@@ -115,7 +114,7 @@
     const h = document.createElement("div");
     h.className = "ti-hang";
     h.dataset.khongDich = "";
-    h.innerHTML = `<b class="gia"></b><span class="ti-sl"><button type="button" data-c="-1">−</button><input inputmode="numeric" maxlength="3" value="1"><button type="button" data-c="1">+</button></span><button type="button" class="ti-them"></button><button type="button" class="ti-dat"></button>`;
+    h.innerHTML = `<b class="gia"></b><span class="ti-sl"><button type="button" data-c="-1">−</button><input inputmode="numeric" maxlength="3" value="1"><button type="button" data-c="1">+</button></span><button type="button" class="ti-them"></button>`;
     return h;
   };
   const soLuong = (h) => Math.min(999, Math.max(1, parseInt(h.querySelector("input").value, 10) || 1));
@@ -125,7 +124,6 @@
     b.dataset.v = c;
     b.innerHTML = `${XE}<span>${esc(T("Thêm vào giỏ"))}</span><i>${n || ""}</i>`;
     b.setAttribute("aria-label", T("Thêm vào giỏ") + (n ? ` (${T("Trong giỏ")}: ${n})` : ""));
-    h.querySelector(".ti-dat").textContent = T("Đặt hàng");
     const [bot, tang] = h.querySelectorAll("[data-c]");
     bot.setAttribute("aria-label", T("Bớt một"));
     tang.setAttribute("aria-label", T("Thêm một"));
@@ -230,12 +228,6 @@
     const loai = (co1 ? [co1.label] : []).concat([...document.querySelectorAll("[data-product-modal-variants] button.active")].map((x) => N.chuGoc(x.querySelector("span")) || x.textContent.trim())).join(", ");
     const mon = { ten, loai, gia: so(co1 ? co1.price : N.chuGoc(document.querySelector("[data-product-modal-price]"))), anh: anh?.src || "" };
     o.value = 1;
-    if (nut.matches(".ti-dat")) {
-      /* Đặt hàng: tới thẳng giỏ hàng. Món vừa bấm Thêm vào giỏ rồi thì không cộng thêm lần nữa */
-      const cu = gio.find((m) => m.ten === ten && m.loai === loai);
-      if (!cu || cu.n < n) them(mon, n - (cu?.n || 0));
-      return moGio();
-    }
     nut.classList.add("xong");
     nut.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>${esc(T("Đã thêm"))}</span>`;
     setTimeout(() => { nut.classList.remove("xong"); nut.dataset.v = ""; ve(); }, 1200);
