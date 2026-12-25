@@ -49,7 +49,15 @@
     .ti-gio-dau b{position:absolute;top:-8px;right:-8px;min-width:21px;height:21px;padding:0 5px;border-radius:11px;box-sizing:border-box;background:#fff;color:#141416;font:700 12px/21px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}.ti-gio-dau b:empty{display:none}
     @media(min-width:721px){.ti-nut-gio{display:none!important}}
     .ti-tra form{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:8px}.ti-tra input{min-width:0;height:46px;padding:0 12px;box-sizing:border-box;border:1px solid #4a4a52;border-radius:9px;background:#1f1f22;color:#fff;font-family:inherit;font-size:16px}.ti-tra form button{grid-column:1/-1;height:46px;border:0;border-radius:9px;background:#d9b66a;color:#141416;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}.ti-tra form button:disabled{opacity:.6}
-    .ti-tra .kq:not(:empty){margin-top:14px}.ti-tra .kq b{display:block;color:#4ade80;font-size:19px}.ti-tra .kq b.huy{color:#ff8a8a}.ti-tra .kq small{color:#b9b5ac;font-size:14px}.ti-tra .kq p{margin:6px 0 0}.trang-gio .dau [data-tra-don]{margin-left:auto}.ti-link-don{color:inherit;text-decoration:underline;text-underline-offset:3px}
+    .ti-tra .kq:not(:empty){margin-top:14px}.ti-tra .kq p{margin:6px 0 0}.ti-tra.co{width:min(820px,calc(100vw - 32px))}
+    .ti-don{border:1px solid #3a3a40;border-radius:12px;background:#19191c;text-align:left;overflow:hidden}.ti-don>div{padding:14px 18px}.ti-don>div+div{border-top:1px solid #2d2d32}.ti-don small{color:#b9b5ac;font-size:14px}
+    .ti-don .dau{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}.ti-don .dau strong{margin-right:12px;color:#fff;font-size:19px;letter-spacing:.02em}.ti-don .dau b{padding:5px 14px;border-radius:16px;background:#123d24;color:#6ee79a;font-size:14.5px;line-height:1.4}.ti-don .dau b.cho{background:#43340f;color:#f2cf7e}.ti-don .dau b.huy{background:#461a1a;color:#ff9d9d}
+    .ti-don ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:4px 0 0;padding:0;list-style:none}.ti-don ol li{position:relative;padding:34px 4px 0;color:#94949c;font-size:14px;line-height:1.3;text-align:center;overflow-wrap:break-word}.ti-don ol li::before{content:"";position:absolute;z-index:1;top:0;left:50%;width:26px;height:26px;margin-left:-13px;box-sizing:border-box;border:2px solid #4a4a52;border-radius:50%;background:#19191c}.ti-don ol li+li::after{content:"";position:absolute;top:12px;right:50%;width:100%;height:2px;background:#4a4a52}
+    .ti-don ol .qua{color:#fff}.ti-don ol .qua::before{border-color:#16a34a;background:#16a34a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/16px no-repeat}.ti-don ol .qua+.qua::after{background:#16a34a}.ti-don ol [aria-current]{font-weight:700}
+    .ti-don .mon{display:flex;justify-content:space-between;gap:16px;color:#f6f4ef;overflow-wrap:anywhere}.ti-don .mon+.mon{margin-top:8px}.ti-don .mon em{flex:none;color:#d9b66a;font-style:normal;font-weight:700}
+    .ti-don .vd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.ti-don .vd strong{color:#fff;font-size:18px;letter-spacing:.04em;overflow-wrap:anywhere;user-select:all}.ti-don .vd button{display:grid;place-items:center;width:40px;height:40px;margin:-6px 0 -6px auto;padding:0;border:1px solid #4a4a52;border-radius:9px;background:none;color:#fff;cursor:pointer}.ti-don .vd svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    @media(min-width:640px){.ti-tra.co form{grid-template-columns:minmax(0,1fr) 130px 130px}.ti-tra.co form button{grid-column:auto}}@media(max-width:480px){.ti-don>div{padding:12px}.ti-don .dau{column-gap:8px}.ti-don .dau strong{margin-right:8px}.ti-don .dau b{padding:5px 11px}.ti-don ol li{font-size:12.5px}}
+    .trang-gio .dau [data-tra-don]{margin-left:auto}.ti-link-don{color:inherit;text-decoration:underline;text-underline-offset:3px}
     @media(min-width:721px) and (max-width:1320px){.ti-gio-dau{height:36px}}
     @media(max-width:720px){.header-tools{display:flex!important;align-items:center;gap:7px!important}.header-tools .header-search{flex:1 1 0;width:auto!important;min-width:0}.header-tools .ti-gio-dau{height:40px;padding:0 10px;gap:6px}.header-search input{padding-right:0!important;text-overflow:ellipsis}}
     .ti-don-dau{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 14px;border:1px solid #4a4a52;border-radius:9px;background:#1f1f22;color:#fff;font:600 14px/1.15 "Chakra Petch",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;box-sizing:border-box;cursor:pointer;transition:border-color .15s}
@@ -274,6 +282,15 @@
       if (xepMon(gio) === xepMon(cu.don.mon)) { gio = []; try { localStorage.setItem("ti_gio", "[]"); } catch (e) {} }
     }
   }
+  /* Thẻ kết quả tra đơn: mã, ngày, tình trạng, 4 bước giao hàng (đơn hủy thì không có), món, mã vận đơn */
+  const theDon = (x, so, tt) => {
+    const buoc = Math.max(0, ["Mới", "Xác nhận", "Đã gửi", "Xong"].indexOf(x.tt)), huy = x.tt === "Huỷ";
+    const ngay = new Date(x.luc).toLocaleDateString(N.ngu === "vi" ? "vi-VN" : N.ngu, { day: "numeric", month: "short", year: "numeric" });
+    return `<div class="ti-don"><div class="dau"><span><strong>#${esc(so)}</strong><small>${esc(ngay)}</small></span><b class="${huy ? "huy" : buoc ? "" : "cho"}">${esc(tt)}</b></div>`
+      + (huy ? "" : `<div><ol>${["Đã đặt hàng", "Đã xác nhận", "Đã gửi hàng", "Hoàn thành"].map((t, i) => `<li${i <= buoc ? ' class="qua"' : ""}${i === buoc ? ' aria-current="step"' : ""}>${esc(T(t))}</li>`).join("")}</ol></div>`)
+      + `<div>${x.mon.map((m) => `<div class="mon"><span>${esc(tenMon(m))}</span><em>× ${m.n}</em></div>`).join("")}</div>`
+      + (x.vd ? `<div class="vd"><small>${esc(T("Mã vận đơn"))}</small><strong>${esc(x.vd)}</strong><button type="button" data-chep="${esc(x.vd)}" aria-label="${esc(T("Sao chép"))}" title="${esc(T("Sao chép"))}"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>` : "") + "</div>";
+  };
   /* Khách tự xem tình trạng đơn: phải đúng cả email hoặc số điện thoại đã đặt và mã đơn, để người lạ không tra được */
   const traDon = () => {
     document.querySelector(".ti-hop")?.remove();
@@ -283,7 +300,11 @@
     d.innerHTML = `<button type="button" aria-label="${esc(T("Đóng"))}">✕</button><h2>${esc(T("Kiểm tra đơn hàng"))}</h2><form><input name="lh" required maxlength="80" autocomplete="off" placeholder="${esc(T("Email hoặc số điện thoại"))}" aria-label="${esc(T("Email hoặc số điện thoại"))}"><input name="so" required inputmode="numeric" pattern="\\d{4}" maxlength="4" autocomplete="off" placeholder="${esc(T("Mã đơn"))}" aria-label="${esc(T("Mã đơn"))}"><button>${esc(T("Xem"))}</button></form><div class="kq" role="status"></div>`;
     const f = d.querySelector("form"), kq = d.querySelector(".kq");
     if (cu) { f.elements.lh.value = cu.don.lh; f.elements.so.value = soDon(cu.don.id); }
-    d.addEventListener("click", (e) => { if (e.target === d || e.target.closest(".ti-tra > button")) d.close(); });
+    d.addEventListener("click", (e) => {
+      if (e.target === d || e.target.closest(".ti-tra > button")) return d.close();
+      const chep = e.target.closest("[data-chep]");
+      if (chep) navigator.clipboard?.writeText(chep.dataset.chep).then(() => { chep.innerHTML = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'; }, () => {});
+    });
     d.addEventListener("close", () => { d.remove(); if (location.hash === "#don") history.replaceState(history.state, "", location.pathname + location.search); });
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -295,8 +316,9 @@
         const r = await goi("webDonTra", { lh: f.elements.lh.value, so: f.elements.so.value });
         if (!r.ok) throw 0;
         const x = r.data.don, BUOC = { "Mới": "Chờ shop xác nhận", "Xác nhận": "Đã xác nhận", "Đã gửi": "Đã gửi hàng", "Xong": "Hoàn thành", "Huỷ": "Đã hủy" };
-        kq.innerHTML = x ? `<b class="${x.tt === "Huỷ" ? "huy" : ""}">${esc(T(BUOC[x.tt] || BUOC["Mới"]))}</b><small>${esc(new Date(x.luc).toLocaleDateString(N.ngu === "vi" ? "vi-VN" : N.ngu, { day: "numeric", month: "short", year: "numeric" }))}</small><p>${x.mon.map((m) => esc(`${tenMon(m)} × ${m.n}`)).join("<br>")}</p>${x.vd ? `<p>${esc(T("Mã vận đơn"))}: <strong>${esc(x.vd)}</strong></p>` : ""}` : `<p>${esc(T("Không thấy đơn. Kiểm tra lại email, số điện thoại và mã đơn"))}</p>`;
-      } catch (e) { kq.innerHTML = `<p>${esc(T("Chưa xem được, thử lại sau ít phút"))}</p>`; }
+        d.classList.toggle("co", !!x);
+        kq.innerHTML = x ? theDon(x, f.elements.so.value, T(BUOC[x.tt] || BUOC["Mới"])) : `<p>${esc(T("Không thấy đơn. Kiểm tra lại email, số điện thoại và mã đơn"))}</p>`;
+      } catch (e) { d.classList.remove("co"); kq.innerHTML = `<p>${esc(T("Chưa xem được, thử lại sau ít phút"))}</p>`; }
       nut.disabled = false;
     });
     document.body.append(d);
