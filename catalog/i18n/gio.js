@@ -265,7 +265,15 @@
     ve();
     scrollTo({ top: 0, behavior: "instant" });
   };
-  { const cu = docDon(); if (cu && !cu.xong && Date.now() - cu.luc < 3 * 864e5) chuyen(cu); }
+  {
+    const cu = docDon();
+    if (cu && !cu.xong && Date.now() - cu.luc < 3 * 864e5) chuyen(cu);
+    /* Đơn gửi từ bản web cũ (chưa có tin): shop đã nhận mà giỏ còn y nguyên thì dọn giỏ, một lần */
+    if (cu?.xong && cu.tin === undefined) {
+      ghiDon({ ...cu, tin: "" });
+      if (xepMon(gio) === xepMon(cu.don.mon)) { gio = []; try { localStorage.setItem("ti_gio", "[]"); } catch (e) {} }
+    }
+  }
   /* Khách tự xem tình trạng đơn: phải đúng cả email hoặc số điện thoại đã đặt và mã đơn, để người lạ không tra được */
   const traDon = () => {
     document.querySelector(".ti-hop")?.remove();
