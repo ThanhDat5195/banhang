@@ -51,7 +51,11 @@
     .ti-tra form{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:8px}.ti-tra input{min-width:0;height:46px;padding:0 12px;box-sizing:border-box;border:1px solid #4a4a52;border-radius:9px;background:#1f1f22;color:#fff;font-family:inherit;font-size:16px}.ti-tra form button{grid-column:1/-1;height:46px;border:0;border-radius:9px;background:#d9b66a;color:#141416;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}.ti-tra form button:disabled{opacity:.6}
     .ti-tra .kq:not(:empty){margin-top:14px}.ti-tra .kq b{display:block;color:#4ade80;font-size:19px}.ti-tra .kq b.huy{color:#ff8a8a}.ti-tra .kq small{color:#b9b5ac;font-size:14px}.ti-tra .kq p{margin:6px 0 0}.trang-gio .dau [data-tra-don]{margin-left:auto}.trang-gio .trong [data-tra-don]{margin-left:16px}.ti-link-don{color:inherit;text-decoration:underline;text-underline-offset:3px}
     @media(min-width:721px) and (max-width:1320px){.ti-gio-dau{height:36px}}
-    @media(max-width:720px){.header-tools{display:flex!important;align-items:center;gap:8px!important}.header-tools .header-search{flex:1 1 0;width:auto!important;min-width:0}.header-tools .ti-gio-dau{height:40px;padding:0 14px}}
+    @media(max-width:720px){.header-tools{display:flex!important;align-items:center;gap:7px!important}.header-tools .header-search{flex:1 1 0;width:auto!important;min-width:0}.header-tools .ti-gio-dau{height:40px;padding:0 10px;gap:6px}.header-search input{padding-right:0!important;text-overflow:ellipsis}}
+    .ti-don-dau{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 14px;border:1px solid #4a4a52;border-radius:9px;background:#1f1f22;color:#fff;font:600 14px/1.15 "Chakra Petch",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;box-sizing:border-box;cursor:pointer;transition:border-color .15s}
+    .ti-don-dau:hover{border-color:#d9b66a}.ti-don-dau:focus-visible{outline:2px solid #fff;outline-offset:2px}.ti-don-dau svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .ti-don-dau span{width:min-content;min-width:72px;white-space:normal}
+    @media(max-width:1320px){.ti-don-dau{height:36px;width:36px;padding:0}.ti-don-dau span{display:none}}@media(max-width:720px){.ti-don-dau{height:40px;width:40px}}
     .ti-bay{position:fixed;z-index:9500;width:84px;height:84px;object-fit:cover;border-radius:12px;border:2px solid #fff;box-shadow:0 8px 26px rgba(0,0,0,.6);pointer-events:none}
     @media(prefers-reduced-motion:no-preference){.ti-gio-dau u::after{animation:ti-loe 4.5s ease-in-out infinite}.ti-rung svg{animation:ti-rung .6s}.ti-rung b{animation:ti-nay .5s}}
     @keyframes ti-loe{0%,65%{left:-45%}90%,100%{left:120%}}
@@ -76,8 +80,14 @@
   nutDau.dataset.khongDich = "";
   nutDau.innerHTML = `<u></u>${XE}<span></span><b></b>`;
   nutDau.addEventListener("click", () => moGio());
+  /* Nút kiểm tra đơn hàng, ngay sau nút giỏ hàng; màn hình hẹp chỉ hiện biểu tượng */
+  const nutDon = document.createElement("button");
+  nutDon.type = "button";
+  nutDon.className = "ti-don-dau";
+  nutDon.dataset.traDon = nutDon.dataset.khongDich = "";
+  nutDon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H6.500A1.500 1.500 0 0 0 5 5.500v14A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500v-14A1.500 1.500 0 0 0 17.500 4H15"/><rect x="9" y="2.500" width="6" height="3.500" rx="1"/><path d="m8.500 13.500 2.500 2.500 4.500-5"/></svg><span></span>`;
   if (dau && cong) {
-    const hep = matchMedia("(max-width: 720px)"), dat = () => { if (hep.matches) cong.append(nutDau); else cong.prepend(nutDau); };
+    const hep = matchMedia("(max-width: 720px)"), dat = () => { if (hep.matches) cong.append(nutDau, nutDon); else cong.prepend(nutDau, nutDon); };
     hep.addEventListener("change", dat);
     dat();
   }
@@ -136,7 +146,8 @@
     if (hangChiTiet) veHang(hangChiTiet, 0);
     veHet();
     veTrang();
-    linkDon.textContent = T("Kiểm tra đơn hàng");
+    linkDon.textContent = nutDon.title = nutDon.lastChild.textContent = T("Kiểm tra đơn hàng");
+    nutDon.setAttribute("aria-label", nutDon.title);
     nutDau.setAttribute("aria-label", `${T("Giỏ hàng")} (${dem()})`);
     nutDau.querySelector("span").textContent = T("Giỏ hàng");
     nutDau.querySelector("b").textContent = gio.length ? (dem() > 99 ? "99+" : dem()) : "";
