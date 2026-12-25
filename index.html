@@ -1368,6 +1368,12 @@ async function dwVd(x,v){v=v.trim();if(v===(x.vd||"")){delete DW.vd[x.ma];return
 async function dwDat(x,tt){var cu=x.tt,ds=DW.ds;if(tt==="Xoá")DW.ds=ds.filter(function(y){return y!==x});else x.tt=DW.bam[x.ma]=tt;dwVe();
   try{var r=await srv("donWeb",{op:"tt",ma:x.ma,tt:tt});delete DW.bam[x.ma];DW.tom=r.dw;dwSo();drawChatBadge()}
   catch(e){delete DW.bam[x.ma];x.tt=cu;if(tt==="Xoá")DW.ds=ds;dwVe();toast("⚠ Chưa lưu được: "+e.message,5000)}}
+/* Xoá đơn, hoặc xoá và chặn người phá: máy chủ chặn số, email, trình duyệt đó 30 ngày và xoá các đơn Mới khác của họ */
+function dwXoaDlg(x){var dl=$("dlg");dl.innerHTML='<h3><span>Xoá đơn của '+esc(x.ten)+'?</span></h3><div class="mute" style="font-size:14px">Chặn: xoá mọi đơn Mới của người này, không nhận đơn của họ 30 ngày.</div><div class="acts"><button class="btn p" id="dwXo">Xoá</button><button class="btn d" id="dwXc">Xoá và chặn</button><button class="btn g" id="dwXk">Đóng</button></div>';
+  $("dwXo").onclick=function(){closeDlg();dwDat(x,"Xoá")};$("dwXk").onclick=closeDlg;$("dwXc").onclick=function(){closeDlg();dwChan(x)};$("dlgWrap").classList.remove("hidden")}
+async function dwChan(x){var ds=DW.ds;DW.ds=ds.filter(function(y){return y!==x});dwVe();
+  try{var r=await srv("donWeb",{op:"chan",ma:x.ma});if(!r.xoa)throw new Error("máy chủ chưa có phần chặn");dwTom(r.dw);toast("🚫 Đã chặn, xoá "+r.xoa+" đơn");dwTai()}
+  catch(e){DW.ds=ds;dwVe();toast("⚠ Chưa chặn được: "+e.message,5000)}}
 $("dwDs").onchange=function(e){var o=e.target.closest("[data-dw]"),x=o&&(DW.ds||[]).filter(function(y){return y.ma===o.dataset.dw})[0];if(x&&e.target.matches("select"))dwDat(x,e.target.value);};
 /* Rời ô là lưu. DW.ve: danh sách đang vẽ lại nên ô mất con trỏ, chưa phải gõ xong */
 $("dwDs").addEventListener("focusout",function(e){if(DW.ve||!e.target.matches(".dwV input"))return;var ma=e.target.closest("[data-dw]").dataset.dw,x=(DW.ds||[]).filter(function(y){return y.ma===ma})[0];if(x&&ma in DW.vd)dwVd(x,e.target.value)});
@@ -1375,7 +1381,7 @@ $("dwTim").oninput=dwVe;
 $("dwDs").oninput=function(e){if(e.target.matches(".dwV input"))DW.vd[e.target.closest("[data-dw]").dataset.dw]=e.target.value};
 $("dwDs").onkeydown=function(e){if(e.key==="Enter"&&e.target.matches(".dwV input"))e.target.blur()};
 $("dwDs").onclick=function(e){var o=e.target.closest("[data-dw]"),x=o&&(DW.ds||[]).filter(function(y){return y.ma===o.dataset.dw})[0];if(!x)return;
-  if(e.target.closest(".dwX")){if(confirm("Xoá đơn của "+x.ten+"?"))dwDat(x,"Xoá")}
+  if(e.target.closest(".dwX"))dwXoaDlg(x)
   else if(e.target.closest("[data-dwc]"))(navigator.clipboard?navigator.clipboard.writeText(x.lh):Promise.reject()).then(function(){toast("Đã copy "+x.lh)},function(){})};
 /* ---------- Website: số liệu tibilliards.com từ Google Analytics (máy chủ: action "web") ---------- */
 var WB={ky:"30",d:{},dang:{}};
@@ -3567,7 +3573,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "275"; var APP_DATE = "25/12/2026";
+var APP_VER = "276"; var APP_DATE = "25/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
