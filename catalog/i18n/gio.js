@@ -243,7 +243,7 @@
         const nay = docDon();
         if (r.ok && (!nay || nay.don.id === d.don.id)) { ghiDon({ ...d, xong: 1 }); daNhan = true; baoNhan(); }
         /* Báo cho điện thoại của shop bằng một lượt gọi riêng, vì gửi thông báo có lúc rất lâu */
-        if (r.ok) goi("webDonBao").catch(() => {});
+        if (r.ok) goi("webDonBao", { id: d.don.id }).catch(() => {});
         /* Máy chủ trả lời nhưng từ chối thì gửi lại cũng vậy */
         return;
       } catch (e) { await new Promise((ok) => setTimeout(ok, 3000 * (lan + 1))); }
@@ -251,7 +251,7 @@
   };
   const guiVe = () => {
     const s = tong(), k = (x) => (khach[x] || "").trim();
-    const nd = { ten: k("ten"), app: khach.app, lh: k("lh"), lh2: k("lh2"), dc: k("dc"), gc: k("gc"), ngu: N.ngu, tien: s ? N.gia(s) : "", mon: gio.filter((m) => !m.het).map(({ ten, loai, n, gia }) => ({ ten, loai, n, gia })) };
+    const nd = { ten: k("ten"), app: khach.app, lh: k("lh"), lh2: k("lh2"), dc: k("dc"), gc: k("gc"), ngu: N.ngu, tien: s ? N.gia(s) : "", mon: gio.filter((m) => !m.het).map((m) => ({ ten: m.ten, loai: m.loai, n: m.n, gia: m.gia, hien: N.ngu === "vi" ? "" : tenMon(m) })) };
     const dau = JSON.stringify([nd.ten, nd.app, nd.lh, nd.lh2, nd.dc, nd.gc, nd.mon]), cu = docDon();
     if (cu && cu.dau === dau && Date.now() - cu.luc < 864e5) { daNhan = !!cu.xong; if (!cu.xong) chuyen(cu); return; }
     daNhan = false;
