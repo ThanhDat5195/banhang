@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GH1M6RQR6E"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-GH1M6RQR6E');
+    </script>
+    <title>Ti-Billiards - Phụ kiện cơ bida</title>
+    <meta name="description" content="Ti-Billiards chuyên phụ kiện và vật tư làm cơ bida: chén, ren, chụp bảo vệ, bumper, taro, dụng cụ làm cơ. Giao hàng toàn quốc. HotLine 0979 964 459." />
+    <meta property="og:title" content="Ti-Billiards - Phụ kiện cơ bida" />
+    <meta property="og:description" content="Phụ kiện và vật tư làm cơ bida. Giao hàng toàn quốc. HotLine 0979 964 459." />
+    <meta property="og:image" content="https://app.tibilliards.com/catalog/anh-chia-se.jpg" />
+    <meta property="og:url" content="https://tibilliards.com/" />
+    <link rel="canonical" href="https://tibilliards.com/" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link rel="preconnect" href="https://images.pexels.com" />
+    <link rel="stylesheet" href="styles.css?v=170" />
+    <style>
+      /* Thu gon menu tren man hinh vua de khong de len logo (co them muc CATALOG) */
+      @media (min-width: 721px) and (max-width: 1400px) {
+        .nav, .nav a { font-size: 0.8rem !important; }
+        .nav { gap: clamp(8px, 1.1vw, 16px) !important; }
+      }
+      @media (min-width: 721px) and (max-width: 1100px) {
+        .nav, .nav a { font-size: 0.74rem !important; }
+        .nav { gap: 10px !important; max-width: calc(50vw - 72px) !important; overflow-x: auto !important; justify-content: flex-start !important; scrollbar-width: none; }
+      }
+      .header-hotline span::after { content: none !important; }
+      /* Dien thoai: danh muc la thanh ngang dinh tren dau, san pham 2 cot */
+      @media (max-width: 1060px) {
+        #products .catalog-layout { gap: 14px; }
+        #products .catalog-sidebar { position: sticky !important; top: var(--bar-top, 35px); z-index: 15; align-self: start; min-width: 0; margin: 0 -16px; padding: 8px 0 !important; border: 0; border-bottom: 1px solid rgba(246, 195, 67, 0.3); border-radius: 0; background: #050505; box-shadow: none; }
+        #products .catalog-sidebar h3 { display: none; }
+        #products .catalog-menu { display: flex !important; gap: 8px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; overscroll-behavior-x: contain; }
+        #products .catalog-menu::-webkit-scrollbar { display: none; }
+        #products .catalog-menu a { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: 999px; font-size: 0.92rem; line-height: 1; white-space: nowrap; }
+      }
+      @media (max-width: 640px) {
+        #products .category-products { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 20px 12px !important; }
+        #products .category-product-section { gap: 12px; }
+        #products .category-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+        #products .category-title { min-width: 0; font-size: 1.1rem; line-height: 1.25; }
+        #products .category-more { flex: 0 0 auto; width: auto !important; min-height: 36px !important; padding: 0 12px; gap: 6px; font-size: 0.85rem; white-space: nowrap; }
+        #products .category-more span { width: 20px; height: 20px; font-size: 0.8rem; }
+        #products .product-card { align-content: start; }
+        #products .product-card h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-height: 2.6em; margin: 8px 0; font-size: 0.86rem; line-height: 1.3; white-space: normal; }
+        #products .catalog-contact { width: 100%; min-height: 40px; font-size: 0.92rem; }
+        .floating-contact { gap: 8px; }
+        .floating-contact a, .floating-contact button.zalo { width: 42px; height: 42px; }
+      }
+      /* Nut lien he noi: nho gon, nam giua le phai, vong sang khong cham mep */
+      @keyframes contact-ring { 0% { opacity: 0.5; transform: scale(0.94); } 100% { opacity: 0; transform: scale(1.08); } }
+      .floating-contact { right: max(8px, calc((clamp(18px, 5vw, 72px) - 42px) / 2)); gap: 14px; }
+      .floating-contact a, .floating-contact button.zalo { width: 42px; height: 42px; }
+      .floating-contact a::before, .floating-contact button.zalo::before { inset: -3px; animation-name: contact-ring; }
+      .floating-contact svg { width: 24px; height: 24px; }
+      .floating-contact .zalo { font-size: 0.78rem; }
+      @media (max-width: 720px) { .floating-contact { right: 10px; gap: 12px; } }
+      /* May tinh: khung danh muc dung sat mep duoi menu khi cuon */
+      @media (min-width: 1061px) { #products .catalog-sidebar { top: calc(var(--bar-top, 127px) + 1px); } }
+      @media (min-width: 1061px) and (max-height: 790px) {
+        #products .catalog-sidebar { padding: 12px 16px; }
+        #products .catalog-sidebar h3 { margin-bottom: 10px; }
+        #products .catalog-menu { gap: 5px; }
+        #products .catalog-menu a { min-height: 34px; padding: 6px 11px; }
+      }
+    </style>
+    <style>
+      /* Link tibilliards.com/#products (nut Chia se catalog trong app): danh muc san pham dung sat duoi menu */
+      #products { scroll-margin-top: var(--bar-top, 127px); }
+      @media (max-width: 1060px) { #products { scroll-margin-top: var(--bar-top, 35px); } }
+      /* Giu san cho thanh cuon de dau trang khong bi xe dich khi mo QR Zalo */
+      html { scrollbar-gutter: stable; background: #050505; }
+    </style>
+    <!-- Ngon ngu: nut chon tieng Viet, Anh, Trung, Nhat, Han va bang chon ung dung chat. Ma nguon: app.tibilliards.com/catalog/i18n/ -->
+    <style>
+      .cho-dich body { visibility: hidden; }
+      /* Bo o hotline tren dau trang, nhuong cho gio hang */
+      .site-header .header-hotline { display: none !important; }
+      #products .product-card { min-width: 0; }
+      #products .gia-lh { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; width: 100%; }
+      #products .gia-lh .catalog-price { flex: 0 0 auto; margin: 0; font-size: 1.05rem; font-style: normal; white-space: nowrap; }
+      #products .gia-lh .catalog-price strong { color: var(--yellow); }
+      #products .gia-lh .catalog-contact { flex: 1 1 auto; width: auto; min-width: 0; max-width: 160px; padding-inline: 10px; white-space: nowrap; }
+      @container (max-width: 215px) {
+        #products .gia-lh .catalog-price { font-size: 0.92rem; }
+        #products .gia-lh .catalog-price + .catalog-contact { padding-inline: 8px; font-size: 0.88rem; }
+        #products .gia-lh .catalog-price + .catalog-contact svg { display: none; }
+      }
+      @media (max-width: 720px) { #products .gia-lh .catalog-contact { max-width: none; } }
+    </style>
+    <link rel="preload" href="https://app.tibilliards.com/catalog/f/chakra-petch-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="https://app.tibilliards.com/catalog/i18n/giao-dien.css">
+    <script>(function(){var h=document.documentElement,l;try{l=localStorage.getItem("ti_lang")}catch(e){}if((l&&l!="vi")||/[?&]lang=(en|zh|ja|ko)/.test(location.search)){h.classList.add("cho-dich");setTimeout(function(){h.classList.remove("cho-dich")},2500)}})()</script>
+    <script src="https://app.tibilliards.com/catalog/i18n/i18n.js" async></script>
+  </head>
+  <body>
+    <div class="top-line">
+      <div class="welcome-ticker" aria-label="Lời chào">
+        <span>Kính chào quý khách đến với <strong class="ticker-brand">Ti-Billiards</strong></span>
+      </div>
+      <a class="top-brand-title" href="#home">Ti-Billiards</a>
+      <div class="top-bar">
+        <span class="top-address">
+          <svg class="location-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 21s7-5.5 7-12a7 7 0 0 0-14 0c0 6.5 7 12 7 12Z" />
+            <circle cx="12" cy="9" r="2.4" />
+          </svg>
+          <span>190/1L Đường QH3, Ấp 68, Xã Đông Thạnh, TPHCM</span>
+        </span>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="Ti-Billiards">
+        <img class="brand-logo" src="assets/ti-billiards-logo.png" alt="" />
+      </a>
+      <nav class="nav" aria-label="Dieu huong chinh">
+        <a class="active" aria-current="page" href="#home">TRANG CHỦ</a>
+        <a href="about.html">GIỚI THIỆU</a>
+        <a href="#services">SẢN PHẨM</a>
+        <a href="news.html">TIN TỨC</a>
+        <a href="contact.html">LIÊN HỆ</a>
+      </nav>
+      <div class="header-tools">
+        <form class="header-search" role="search" aria-label="Tìm kiếm sản phẩm">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m16 16 4 4" />
+          </svg>
+          <input type="search" placeholder="Tìm kiếm sản phẩm" />
+        </form>
+        <a class="header-hotline" href="tel:0979964459" aria-label="HotLine 0979 964 459">
+          <img class="hotline-icon" src="assets/hotline-alo-transparent.png" alt="" />
+          <span>HotLine: 0979 964 459</span>
+        </a>
+      </div>
+    </header>
+
+    <section class="order-banner bn1-banner" aria-label="Sản phẩm nổi bật"><span class="banner-layer banner-layer-color" aria-hidden="true"></span><span class="banner-layer banner-layer-metal" aria-hidden="true"></span></section>    <section class="service-strip" id="services" aria-label="Cam kết dịch vụ">
+      <div class="service-item">
+        <img class="service-icon" src="assets/service-free-gold.png" alt="" />
+        <span>Miễn phí giao hàng</span>
+      </div>
+      <div class="service-item">
+        <img class="service-icon" src="assets/service-return-gold.png" alt="" />
+        <span>Đổi trả sản phẩm</span>
+      </div>
+      <div class="service-item">
+        <img class="service-icon" src="assets/service-member-gold.png" alt="" />
+        <span>Ưu đãi thành viên</span>
+      </div>
+      <div class="service-item">
+        <img class="service-icon" src="assets/service-support-gold.png" alt="" />
+        <span>Hỗ trợ khách hàng</span>
+      </div>
+    </section>
+    <main>      <section class="hero hero-empty" id="home" aria-hidden="true"></section>            <section class="home-categories product-tabs" id="product-title" aria-label="Sản phẩm Ti-Billiards"><a href="#products">SẢN PHẨM TI-BILLIARDS</a></section>
+
+                  <section class="section product-showcase" id="products">
+        <div class="catalog-layout">
+          <aside class="catalog-sidebar" aria-label="Danh mục sản phẩm">
+            <h3>DANH MỤC SẢN PHẨM</h3>
+            <nav class="catalog-menu" data-categories-menu></nav>
+          </aside>
+
+          <div class="product-groups" data-products-grid></div>
+        </div>
+      </section>
+</main>
+
+    <div class="floating-contact" aria-label="Liên hệ nhanh">      <a class="location" href="https://maps.app.goo.gl/1REFLZPFKJc96tAB7" target="_blank" rel="noopener" aria-label="Xem vị trí Ti-Billiards trên Google Maps">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s7-5.2 7-12a7 7 0 0 0-14 0c0 6.8 7 12 7 12Z" />
+          <circle cx="12" cy="9" r="2.7" />
+        </svg>
+      </a>      <a class="phone" href="tel:0979964459" aria-label="Gọi số điện thoại 0979 964 459">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6.6 3.8 9 3.2l2.1 4.8-1.4 1.2c.9 1.8 2.3 3.2 4.1 4.1l1.2-1.4 4.8 2.1-.6 2.4c-.3 1.1-1.3 1.8-2.4 1.7C9.8 17.6 6.4 14.2 5.9 7.2c-.1-1.1.6-2.1 1.7-2.4Z" />
+        </svg>
+      </a>
+      <button class="zalo" type="button" data-zalo-open aria-label="Mở QR Zalo">
+        <span>Zalo</span>
+      </button>
+      <a class="messenger" href="https://m.me/ticues" target="_blank" rel="noopener" aria-label="Chat Messenger">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3.2c-5 0-9 3.7-9 8.3 0 2.6 1.3 4.9 3.4 6.4v3l3.1-1.7c.8.2 1.6.4 2.5.4 5 0 9-3.7 9-8.3s-4-8.1-9-8.1Z" />
+          <path d="m7.2 13.4 3-3.2 2.3 2.5 4.2-2.5-4.6 4.9-2.3-2.5-2.6.8Z" />
+        </svg>
+      </a>
+    </div>
+    <div class="zalo-modal" data-zalo-modal aria-hidden="true">
+      <button class="zalo-modal-backdrop" type="button" data-zalo-close aria-label="Đóng QR Zalo"></button>
+      <div class="zalo-modal-card" role="dialog" aria-modal="true" aria-label="QR Zalo Ti-Billiards">
+        <button class="zalo-modal-close" type="button" data-zalo-close aria-label="Đóng">×</button>
+        <div class="zalo-modal-grid">
+          <figure class="zalo-qr-item">
+            <img src="assets/zalo-thanh-dat-qr.png" alt="QR Zalo Thành Đạt" />
+          </figure>
+          <figure class="zalo-qr-item">
+            <img src="assets/zalo-yen-nguyen-card.png" alt="QR Zalo Yến Nguyễn" />
+          </figure>
+        </div>
+      </div>
+    </div>
+    <div class="product-detail-modal" data-product-modal aria-hidden="true">
+      <button class="product-detail-backdrop" type="button" data-product-close aria-label="Đóng chi tiết sản phẩm"></button>
+      <div class="product-detail-card" role="dialog" aria-modal="true" aria-label="Chi tiết sản phẩm">
+        <button class="product-detail-close" type="button" data-product-close aria-label="Đóng">×</button>
+        <div class="product-detail-media">
+          <img data-product-modal-image src="assets/banner-mach3-01-original.jpg" alt="Sản phẩm Ti-Billiards" />
+        </div>
+        <div class="product-detail-content">
+          <p class="product-detail-category" data-product-modal-category>Ti-Billiards</p>
+          <h2 data-product-modal-name>Sản phẩm Ti-Billiards</h2>
+          <p class="product-detail-price" data-product-modal-price>Liên hệ</p>
+          <p class="product-detail-description" data-product-modal-description>Phụ kiện billiards được Ti-Billiards tuyển chọn. Liên hệ để được tư vấn chi tiết theo nhu cầu sử dụng.</p>
+          <div class="product-detail-variants" data-product-modal-variants hidden></div>
+          <div class="product-detail-actions">
+            <a class="product-detail-call" href="tel:0979964459">Liên hệ tư vấn</a>
+            <span>HotLine: 0979 964 459 - 0989 036 939</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="site-footer" id="contact">
+      <div class="site-footer-inner">
+        <section class="footer-brand" aria-label="Thông tin Ti-Billiards">
+          <h2>PHỤ KIỆN BILLIARDS</h2>
+          <h3>TI-BILLIARDS</h3>
+          <p><strong>Địa Chỉ:</strong> VJG7+W69, Quang Hùng 3, Đông Thạnh, Hồ Chí Minh, Việt Nam</p>
+          <p><strong>Điện Thoại:</strong> 0979 964 459 - 0989 036 939</p>
+          <p><strong>Email:</strong> ticues@gmail.com</p>
+          <p><strong>Website:</strong> Ti-Billiards</p>
+        </section>
+        <section class="footer-column" aria-label="Sản phẩm">
+          <h3>SẢN PHẨM</h3>
+          <ul>
+            <li>Dụng cụ làm cơ bida</li>
+            <li>Đầu cơ</li>
+            <li>Bumper</li>
+            <li>Ốc trọng lượng</li>
+            <li>Chalk bida</li>
+            <li>Bao cơ</li>
+            <li>Găng tay</li>
+          </ul>
+        </section>
+        <section class="footer-column" aria-label="Chính sách">
+          <h3>CHÍNH SÁCH</h3>
+          <ul>
+            <li>Chính sách bán hàng</li>
+            <li>Chính sách vận chuyển</li>
+            <li>Chính sách thanh toán</li>
+            <li>Chính sách bảo mật</li>
+            <li>Đổi trả sản phẩm</li>
+          </ul>
+        </section>
+      </div>
+      <div class="footer-bottom">
+        <strong>Ti-Billiards</strong>
+        <span>Phụ kiện cơ bida | Giao hàng toàn quốc | HotLine: 0979 964 459 - 0989 036 939</span>
+      </div>
+    </footer>
+            <script src="products-data.js?v=2"></script>
+    <script>
+      (() => {
+        const productStorageKey = "tiBilliardsProducts";
+        const categoryStorageKey = "tiBilliardsCategories";
+        const grid = document.querySelector("[data-products-grid]");
+        const categoryMenu = document.querySelector("[data-categories-menu]");
+        const searchForm = document.querySelector(".header-search");
+        const searchInput = document.querySelector(".header-search input");
+        const defaultProducts = Array.isArray(window.TI_DEFAULT_PRODUCTS) ? window.TI_DEFAULT_PRODUCTS : [];
+        const defaultCategories = Array.isArray(window.TI_DEFAULT_CATEGORIES) ? window.TI_DEFAULT_CATEGORIES : ["Tất cả sản phẩm"];
+        let activeCategory = "Tất cả sản phẩm";
+        let searchQuery = "";
+        let backendProducts = null;
+        let backendCategories = null;
+        const expandedCategories = new Set();
+        window.tiResetProductSearch = () => {
+          searchQuery = "";
+          activeCategory = "Tất cả sản phẩm";
+          expandedCategories.clear();
+          if (searchInput) searchInput.value = "";
+          renderCategories();
+          renderProducts();
+        };
+
+        const normalizeText = (value) => String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const normalizeVariants = (value) => {
+          if (Array.isArray(value)) return value.filter((item) => item && item.label && item.image);
+          if (typeof value === "string" && value.trim()) {
+            try {
+              const parsed = JSON.parse(value);
+              return Array.isArray(parsed) ? parsed.filter((item) => item && item.label && item.image) : [];
+            } catch (error) {
+              return [];
+            }
+          }
+          return [];
+        };
+        const normalizeAdvancedOptions = (value) => {
+          let groups = value;
+          if (typeof value === "string" && value.trim()) {
+            try {
+              groups = JSON.parse(value);
+            } catch (error) {
+              groups = [];
+            }
+          }
+          if (!Array.isArray(groups)) return [];
+          return groups.map((group) => ({
+            name: String(group?.name || "").trim(),
+            options: Array.isArray(group?.options) ? group.options.filter((option) => option && option.label && option.image) : [],
+          })).filter((group) => group.name && group.options.length);
+        };
+        const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[char]));
+
+        const loadProducts = () => {
+          if (Array.isArray(backendProducts) && backendProducts.length) return backendProducts;
+          try {
+            const saved = JSON.parse(localStorage.getItem(productStorageKey) || "null");
+            return Array.isArray(saved) && saved.length ? saved : defaultProducts;
+          } catch (error) {
+            return defaultProducts;
+          }
+        };
+
+        const loadCategories = () => {
+          if (Array.isArray(backendCategories) && backendCategories.length) return backendCategories;
+          try {
+            const saved = JSON.parse(localStorage.getItem(categoryStorageKey) || "null");
+            return Array.isArray(saved) && saved.length ? saved : defaultCategories;
+          } catch (error) {
+            return defaultCategories;
+          }
+        };
+
+        const contactIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v3a2 2 0 0 1-2.2 2 18.1 18.1 0 0 1-7.9-2.8 17.7 17.7 0 0 1-5.5-5.5A18.1 18.1 0 0 1 2.6 4.3 2 2 0 0 1 4.6 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.6 9.9a14.6 14.6 0 0 0 5.5 5.5l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2.1Z"/></svg>`;
+        const detailModal = document.querySelector("[data-product-modal]");
+        const detailImage = document.querySelector("[data-product-modal-image]");
+        const detailCategory = document.querySelector("[data-product-modal-category]");
+        const detailName = document.querySelector("[data-product-modal-name]");
+        const detailPrice = document.querySelector("[data-product-modal-price]");
+        const detailDescription = document.querySelector("[data-product-modal-description]");
+        const detailVariants = document.querySelector("[data-product-modal-variants]");
+        const detailCloseButtons = document.querySelectorAll("[data-product-close]");
+
+        const formatCatalogPrice = (value) => {
+          const raw = String(value || "").trim();
+          const digits = raw.replace(/[^0-9]/g, "");
+          if (digits) return Number(digits).toLocaleString("vi-VN");
+          return raw.replace(/\s*(?:vnd|đ)\s*$/i, "").trim();
+        };
+
+        const renderProductCard = (product) => {
+          const name = product.name || "Sản phẩm Ti-Billiards";
+          const price = product.price || "Liên hệ";
+          const image = product.image || "assets/banner-mach3-01-original.jpg";
+          const id = product.id || name;
+          const priceMarkup = normalizeText(price).trim() === "lien he" ? "" : `<p class="catalog-price"><strong>${escapeHtml(formatCatalogPrice(price))}đ</strong></p>`;
+          const safeName = escapeHtml(name);
+          return `<article class="product-card" data-product-id="${escapeHtml(id)}" data-category="${escapeHtml(product.category || "")}" ${product.soldOut ? "data-het " : ""}tabindex="0" role="button" aria-label="Xem chi tiết sản phẩm ${safeName}">` +
+            `<img src="${escapeHtml(image)}" alt="${safeName}" />` +
+            `<h3>${safeName}</h3>` +
+            `<div class="gia-lh">` +
+            priceMarkup +
+            `<a class="catalog-contact" href="tel:0979964459" aria-label="Liên hệ sản phẩm ${safeName}">${contactIcon}<span>Liên Hệ</span></a></div>` +
+            `</article>`;
+        };
+
+        const setProductDetailOpen = (isOpen) => {
+          if (!detailModal) return;
+          detailModal.classList.toggle("is-open", isOpen);
+          detailModal.setAttribute("aria-hidden", isOpen ? "false" : "true");
+          document.body.classList.toggle("product-detail-open", isOpen);
+        };
+
+        const openProductDetail = (productId) => {
+          const products = loadProducts();
+          const product = products.find((item) => String(item.id || item.name) === String(productId));
+          if (!product || !detailModal) return;
+          const name = product.name || "Sản phẩm Ti-Billiards";
+          const price = product.price || "Liên hệ";
+          const image = product.image || "assets/banner-mach3-01-original.jpg";
+          const category = product.category || "Ti-Billiards";
+          const description = product.description || `Sản phẩm thuộc danh mục ${category}. Ti-Billiards hỗ trợ tư vấn chi tiết, kiểm tra nhu cầu sử dụng và báo tình trạng sản phẩm qua HotLine.`;
+          const variants = normalizeVariants(product.variants);
+          const setDetailImage = (src, label = name) => {
+            if (!detailImage) return;
+            detailImage.src = src || image;
+            detailImage.alt = label ? `${name} - ${label}` : name;
+          };
+          setDetailImage(image, name);
+          if (detailCategory) detailCategory.textContent = category;
+          if (detailName) detailName.textContent = name;
+          if (detailPrice) detailPrice.textContent = price;
+          if (detailDescription) detailDescription.textContent = description;
+          if (detailVariants) {
+            const advancedGroups = product.advanced_enabled ? normalizeAdvancedOptions(product.advanced_options) : [];
+            detailVariants.classList.toggle("is-advanced", Boolean(advancedGroups.length));
+            if (advancedGroups.length) {
+              detailVariants.hidden = false;
+              detailVariants.innerHTML = advancedGroups.map((group, groupIndex) => `
+                <section class="product-option-group">
+                  <h3>${escapeHtml(group.name)}</h3>
+                  <div class="product-option-list">
+                    ${group.options.map((option, optionIndex) => {
+                      const color = String(option.color || "").trim();
+                      const colorStyle = color ? ` style="--variant-color:${escapeHtml(color)}"` : "";
+                      return `<button type="button" class="product-option-button${color ? " has-color" : ""}${optionIndex === 0 ? " active" : ""}" data-group-index="${groupIndex}" data-option-index="${optionIndex}"${colorStyle}>
+                        ${color ? '<i class="product-option-swatch" aria-hidden="true"></i>' : ""}
+                        <span>${escapeHtml(option.label)}</span>
+                      </button>`;
+                    }).join("")}
+                  </div>
+                </section>`).join("");
+              detailVariants.querySelectorAll("[data-group-index]").forEach((button) => {
+                button.addEventListener("click", () => {
+                  const group = advancedGroups[Number(button.getAttribute("data-group-index"))];
+                  const option = group?.options?.[Number(button.getAttribute("data-option-index"))];
+                  if (!option) return;
+                  setDetailImage(option.image, option.label);
+                  detailVariants.querySelectorAll(`[data-group-index="${button.getAttribute("data-group-index")}"]`).forEach((item) => item.classList.remove("active"));
+                  button.classList.add("active");
+                });
+              });
+            } else if (variants.length) {
+              detailVariants.hidden = false;
+              detailVariants.innerHTML = `<span>Chọn màu:</span>` + variants.map((variant, index) => {
+                const color = variant.color || "#f6c538";
+                return `<button type="button" class="product-variant-button${index === 0 ? " active" : ""}" data-variant-index="${index}" style="--variant-color:${escapeHtml(color)}"><i aria-hidden="true"></i>${escapeHtml(variant.label)}</button>`;
+              }).join("");
+              detailVariants.querySelectorAll("[data-variant-index]").forEach((button) => {
+                button.addEventListener("click", () => {
+                  const variant = variants[Number(button.getAttribute("data-variant-index"))];
+                  if (!variant) return;
+                  setDetailImage(variant.image, variant.label);
+                  detailVariants.querySelectorAll(".product-variant-button").forEach((item) => item.classList.remove("active"));
+                  button.classList.add("active");
+                });
+              });
+            } else {
+              detailVariants.hidden = true;
+              detailVariants.innerHTML = "";
+            }
+          }
+          setProductDetailOpen(true);
+        };
+
+        detailCloseButtons.forEach((button) => button.addEventListener("click", () => setProductDetailOpen(false)));
+
+        const matchesSearch = (product) => {
+          const query = normalizeText(searchQuery.trim());
+          if (!query) return true;
+          return [product.name, product.price, product.category, window.tiNgonNgu?.dich(product.name), window.tiNgonNgu?.dich(product.category)].some((value) => normalizeText(value).includes(query));
+        };
+
+        const alignCategoryMoreButtons = () => {
+          const isDesktop = window.matchMedia("(min-width: 1061px)").matches;
+          document.querySelectorAll("[data-category-section]").forEach((section) => {
+            const moreButton = section.querySelector(".category-more");
+            const productImage = section.querySelector(".product-card img");
+            if (!moreButton) return;
+            if (!isDesktop || !productImage) {
+              moreButton.style.marginTop = "";
+              return;
+            }
+            const imageHeight = productImage.getBoundingClientRect().height;
+            const buttonHeight = moreButton.getBoundingClientRect().height;
+            moreButton.style.marginTop = `${Math.max(0, (imageHeight - buttonHeight) / 2)}px`;
+          });
+        };
+
+        const renderProducts = () => {
+          if (!grid) return;
+          const products = loadProducts().filter(matchesSearch);
+          const hasSearch = Boolean(searchQuery.trim());
+          const categories = loadCategories().filter((category) => category !== "Tất cả sản phẩm");
+          const visibleCategories = activeCategory === "Tất cả sản phẩm" ? categories : categories.filter((category) => category === activeCategory);
+          const sections = visibleCategories.map((category) => {
+            const allCategoryProducts = products.filter((product) => product.category === category);
+            if (hasSearch && !allCategoryProducts.length) return "";
+            const isExpanded = expandedCategories.has(category) || activeCategory === category || hasSearch;
+            const categoryProducts = isExpanded ? allCategoryProducts : allCategoryProducts.slice(0, window.matchMedia("(min-width: 1281px)").matches ? 6 : 4);
+            const content = categoryProducts.length
+              ? `<div class="category-products">${categoryProducts.map(renderProductCard).join("")}</div>`
+              : `<p class="category-empty">Chưa có sản phẩm trong danh mục này.</p>`;
+            const moreButton = allCategoryProducts.length
+              ? `<button class="category-more" type="button" data-category-more="${escapeHtml(category)}">${activeCategory === category ? "Quay lại" : "Xem thêm"}<span aria-hidden="true">${activeCategory === category ? "↑" : "→"}</span></button>`
+              : "";
+            return `<section class="category-product-section" data-category-section="${escapeHtml(category)}">` +
+              `<div class="category-head"><h3 class="category-title">${escapeHtml(category)}</h3>${moreButton}</div>` +
+              content +
+              `</section>`;
+          }).filter(Boolean).join("");
+          grid.innerHTML = sections || `<p class="category-empty search-empty">Không tìm thấy sản phẩm phù hợp.</p>`;
+          window.requestAnimationFrame(alignCategoryMoreButtons);
+        };
+
+        window.addEventListener("resize", () => window.requestAnimationFrame(alignCategoryMoreButtons));
+
+        /* Dien thoai: thanh danh muc dinh tren dau; chon danh muc thi nhay toi dau danh muc do */
+        const phoneView = window.matchMedia("(max-width: 1060px)");
+        const placeCategoryBar = () => {
+          const header = document.querySelector(".site-header");
+          const topLine = document.querySelector(".top-line");
+          const sticky = header && getComputedStyle(header).position === "sticky";
+          const top = sticky ? (parseFloat(getComputedStyle(header).top) || 0) + header.offsetHeight : topLine?.offsetHeight || 0;
+          document.documentElement.style.setProperty("--bar-top", `${top}px`);
+          return top;
+        };
+        const showCategoryOnPhone = (category) => {
+          if (!phoneView.matches || !categoryMenu) return false;
+          const bar = categoryMenu.closest(".catalog-sidebar");
+          const layout = bar?.parentElement;
+          if (!layout) return false;
+          const top = placeCategoryBar();
+          const section = category && category !== "Tất cả sản phẩm" ? document.querySelector(`[data-category-section="${CSS.escape(category)}"]`) : null;
+          const start = section ? section.getBoundingClientRect().top - bar.offsetHeight - 12 : layout.getBoundingClientRect().top;
+          window.scrollTo({ top: Math.ceil(start + window.scrollY - top), behavior: "instant" });
+          return true;
+        };
+        placeCategoryBar();
+        window.addEventListener("load", placeCategoryBar);
+        window.addEventListener("resize", placeCategoryBar);
+
+        const renderCategories = () => {
+          if (!categoryMenu) return;
+          const categories = loadCategories();
+          if (!categories.includes(activeCategory)) activeCategory = categories[0] || "Tất cả sản phẩm";
+          categoryMenu.innerHTML = categories.map((category) =>
+            `<a class="${category === activeCategory ? "active" : ""}" href="#products" data-category-filter="${escapeHtml(category)}">${escapeHtml(category)}</a>`
+          ).join("");
+          const current = categoryMenu.querySelector("a.active");
+          if (current && phoneView.matches) {
+            const left = current.getBoundingClientRect().left - categoryMenu.getBoundingClientRect().left + categoryMenu.scrollLeft;
+            categoryMenu.scrollTo({ left: left - (categoryMenu.clientWidth - current.offsetWidth) / 2, behavior: "instant" });
+          }
+        };
+
+        grid?.addEventListener("click", (event) => {
+          const moreButton = event.target.closest("[data-category-more]");
+          if (moreButton) {
+            const category = moreButton.getAttribute("data-category-more");
+            if (!category) return;
+            searchQuery = "";
+            if (searchInput) searchInput.value = "";
+            if (activeCategory === category) {
+              activeCategory = "Tất cả sản phẩm";
+              expandedCategories.clear();
+            } else {
+              activeCategory = category;
+              expandedCategories.add(category);
+            }
+            renderCategories();
+            renderProducts();
+            showCategoryOnPhone(category);
+            return;
+          }
+          if (event.target.closest(".catalog-contact")) return;
+          const card = event.target.closest("[data-product-id]");
+          if (card) openProductDetail(card.getAttribute("data-product-id"));
+        });
+
+        grid?.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          if (event.target.closest(".catalog-contact") || event.target.closest("[data-category-more]")) return;
+          const card = event.target.closest("[data-product-id]");
+          if (!card) return;
+          event.preventDefault();
+          openProductDetail(card.getAttribute("data-product-id"));
+        });
+
+        window.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") setProductDetailOpen(false);
+        });
+
+        searchForm?.addEventListener("submit", (event) => {
+          event.preventDefault();
+          searchQuery = searchInput?.value || "";
+          activeCategory = "Tất cả sản phẩm";
+          expandedCategories.clear();
+          renderCategories();
+          renderProducts();
+          window.requestAnimationFrame(() => {
+            const firstCategoryTitle = grid?.querySelector(".category-product-section .category-title");
+            const offset = document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0;
+            if (firstCategoryTitle) {
+              const top = firstCategoryTitle.getBoundingClientRect().top + window.scrollY - offset - 8;
+              window.scrollTo({ top, behavior: "smooth" });
+            } else {
+              document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          });
+        });
+
+        searchInput?.addEventListener("input", () => {
+          searchQuery = searchInput.value || "";
+          activeCategory = "Tất cả sản phẩm";
+          expandedCategories.clear();
+          renderCategories();
+          renderProducts();
+        });
+
+        categoryMenu?.addEventListener("click", (event) => {
+          const link = event.target.closest("[data-category-filter]");
+          if (!link) return;
+          event.preventDefault();
+          searchQuery = "";
+          if (searchInput) searchInput.value = "";
+          activeCategory = link.getAttribute("data-category-filter") || "Tất cả sản phẩm";
+          renderCategories();
+          renderProducts();
+          if (showCategoryOnPhone(activeCategory)) return;
+          if (activeCategory === "Tất cả sản phẩm") {
+            const services = document.getElementById("services");
+            const offset = document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0;
+            if (services) {
+              const top = services.getBoundingClientRect().top + window.scrollY - offset;
+              window.scrollTo({ top, behavior: "smooth" });
+            }
+          } else {
+            const section = document.querySelector(`[data-category-section="${CSS.escape(activeCategory)}"]`);
+            const offset = document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0;
+            if (section) {
+              const top = section.getBoundingClientRect().top + window.scrollY - offset;
+              window.scrollTo({ top, behavior: "smooth" });
+            } else {
+              document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }
+        });
+
+        window.addEventListener("storage", (event) => {
+          if (event.key === productStorageKey) renderProducts();
+          if (event.key === categoryStorageKey) {
+            renderCategories();
+            renderProducts();
+          }
+        });
+
+        renderCategories();
+        renderProducts();
+        fetch("api/catalog.php", { cache: "no-store" })
+          .then((response) => response.ok ? response.json() : null)
+          .then((data) => {
+            if (!data || !data.installed) return;
+            if (Array.isArray(data.categories) && data.categories.length) backendCategories = data.categories;
+            if (Array.isArray(data.products) && data.products.length) backendProducts = data.products;
+            renderCategories();
+            renderProducts();
+          })
+          .catch(() => {});
+      })();
+      (() => {
+        const navLinks = document.querySelectorAll(".nav a[href^='#']");
+
+        /* Muc menu sang theo khoi dang xem: dau trang, san pham */
+        const currentSection = () => {
+          if (window.scrollY < 5) return "#home";
+          const view = window.innerHeight;
+          const line = document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0;
+          const title = document.getElementById("product-title")?.getBoundingClientRect();
+          if (title && title.top <= Math.max(line + 180, view * 0.4)) return "#services";
+          return "#home";
+        };
+        const setActiveMenu = () => {
+          const currentHash = currentSection();
+          navLinks.forEach((link) => {
+            const isActive = link.getAttribute("href") === currentHash;
+            link.classList.toggle("active", isActive);
+            if (isActive) {
+              link.setAttribute("aria-current", "page");
+            } else {
+              link.removeAttribute("aria-current");
+            }
+          });
+        };
+
+        window.addEventListener("hashchange", setActiveMenu);
+        window.addEventListener("popstate", setActiveMenu);
+        let menuWaiting = false;
+        const askMenu = () => {
+          if (menuWaiting) return;
+          menuWaiting = true;
+          window.requestAnimationFrame(() => { menuWaiting = false; setActiveMenu(); });
+        };
+        window.addEventListener("scroll", askMenu, { passive: true });
+        window.addEventListener("resize", askMenu);
+        new MutationObserver(askMenu).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+                navLinks.forEach((link) => link.addEventListener("click", (event) => {
+          window.tiResetProductSearch?.();
+                    const targetHash = link.getAttribute("href");
+          if (targetHash === "#home") {
+            event.preventDefault();
+            history.pushState(null, "", "#home");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+          if (targetHash === "#services") {
+            event.preventDefault();
+            const target = document.getElementById("services");
+            const offset = document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0;
+            if (target) {
+              history.pushState(null, "", "#services");
+              const top = target.getBoundingClientRect().top + window.scrollY - offset;
+              window.scrollTo({ top, behavior: "smooth" });
+            }
+          }
+          window.setTimeout(setActiveMenu, 0);
+        }));
+        setActiveMenu();
+        if (window.location.hash === "#services") {
+          window.requestAnimationFrame(() => {
+            const target = document.getElementById("services");
+            const offset = document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0;
+            if (target) {
+              const top = target.getBoundingClientRect().top + window.scrollY - offset;
+              window.scrollTo({ top, behavior: "auto" });
+            }
+          });
+        }
+      })();
+      (() => {
+        const modal = document.querySelector("[data-zalo-modal]");
+        const openButton = document.querySelector("[data-zalo-open]");
+        const closeButtons = document.querySelectorAll("[data-zalo-close]");
+        const setOpen = (isOpen) => {
+          if (!modal) return;
+          modal.classList.toggle("is-open", isOpen);
+          modal.setAttribute("aria-hidden", isOpen ? "false" : "true");
+          document.body.classList.toggle("zalo-modal-open", isOpen);
+        };
+        openButton?.addEventListener("click", () => setOpen(true));
+        closeButtons.forEach((button) => button.addEventListener("click", () => setOpen(false)));
+        window.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") setOpen(false);
+        });
+      })();
+    </script>    <script>
+      (() => {
+        /* Dai "Mien phi giao hang...": mo dan khi truot vao duoi menu, khong tu keo trang nen cuon khong bi giat */
+        const items = [...document.querySelectorAll(".service-strip .service-item")];
+        const bars = [...document.querySelectorAll(".top-line, .site-header")];
+        if (!items.length || !bars.length) return;
+        let waiting = false;
+        const fade = () => {
+          waiting = false;
+          const line = Math.max(...bars.map((bar) => bar.getBoundingClientRect().bottom));
+          const boxes = items.map((item) => item.getBoundingClientRect());
+          items.forEach((item, index) => {
+            const hidden = (line - boxes[index].top) / (boxes[index].height * 0.45);
+            item.style.opacity = hidden <= 0 ? "" : Math.max(0, 1 - hidden).toFixed(2);
+          });
+        };
+        const ask = () => { if (!waiting) { waiting = true; requestAnimationFrame(fade); } };
+        window.addEventListener("scroll", ask, { passive: true });
+        window.addEventListener("resize", ask);
+        ask();
+      })();
+    </script>
+    <script>
+      /* Link cu tibilliards.com/#catalog da gui khach: chuyen toi danh muc san pham */
+      if (window.location.hash === "#catalog") window.location.replace("#products");
+      /* Mo bang link #products: tai xong thi canh lai mot lan cho dung mep, tru khi khach da tu cuon */
+      if (window.location.hash === "#products") {
+        let moved = false;
+        ["wheel", "touchstart", "pointerdown", "keydown"].forEach((name) => window.addEventListener(name, () => { moved = true; }, { once: true, passive: true }));
+        window.addEventListener("load", () => {
+          const box = document.querySelector("#products .catalog-layout");
+          if (moved || !box) return;
+          const line = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar-top")) || 0;
+          window.scrollTo({ top: Math.ceil(box.getBoundingClientRect().top + window.scrollY - line - 1), behavior: "instant" });
+        });
+      }
+    </script>
+    <script>
+      (() => {
+        /* May tinh: lan chuot 1 nac thi khoi noi dung dung sat mep duoi menu; lan len tu do thi ve dau trang */
+        const TARGET = "#products .catalog-layout";
+        const wide = window.matchMedia("(min-width: 1061px)");
+        const header = document.querySelector(".site-header");
+        const footer = document.querySelector("footer");
+        const section = document.querySelector(TARGET)?.closest("section");
+        if (!header || !section) return;
+        const findStop = () => {
+          const box = document.querySelector(TARGET);
+          if (!box || !wide.matches) return 0;
+          const line = (parseFloat(getComputedStyle(header).top) || 0) + header.offsetHeight;
+          return Math.max(0, Math.round(box.getBoundingClientRect().top + window.scrollY - line - 1));
+        };
+        /* Trang ngan: chinh khoang trong cuoi trang de cuoi trang cung dung o vi tri do */
+        const fit = () => {
+          section.style.paddingBottom = "";
+          const stop = findStop();
+          if (!stop || !footer) return;
+          const base = parseFloat(getComputedStyle(section).paddingBottom) || 0;
+          const need = base + stop - (document.documentElement.scrollHeight - window.innerHeight);
+          if (need > base || need >= 16) section.style.paddingBottom = Math.floor(need) + "px";
+        };
+        window.addEventListener("wheel", (event) => {
+          if (event.defaultPrevented || event.ctrlKey || event.shiftKey || Math.abs(event.deltaY) < 50) return;
+          for (let e = event.target; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === "fixed") return;
+          const stop = findStop();
+          if (!stop) return;
+          const y = window.scrollY;
+          const down = event.deltaY > 0;
+          if (down ? y >= stop - 1 : y > stop + 1 || y <= 0) return;
+          event.preventDefault();
+          window.scrollTo({ top: down ? stop : 0, behavior: "smooth" });
+        }, { passive: false });
+        window.addEventListener("resize", fit);
+        window.addEventListener("load", fit);
+        document.fonts?.ready.then(fit);
+        new ResizeObserver(fit).observe(document.querySelector(TARGET));
+        fit();
+      })();
+    </script>
+  </body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
