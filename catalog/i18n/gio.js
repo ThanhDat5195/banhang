@@ -277,10 +277,9 @@
     const cu = docDon();
     if (cu && !cu.xong && Date.now() - cu.luc < 3 * 864e5) chuyen(cu);
     /* Đơn gửi từ bản web cũ (chưa có tin): shop đã nhận mà giỏ còn y nguyên thì dọn giỏ, một lần */
-    if (cu?.xong && cu.tin === undefined) {
-      ghiDon({ ...cu, tin: "" });
-      if (xepMon(gio) === xepMon(cu.don.mon)) { gio = []; try { localStorage.setItem("ti_gio", "[]"); } catch (e) {} }
-    }
+    if (cu?.xong && cu.tin === undefined && xepMon(gio) === xepMon(cu.don.mon)) { gio = []; try { localStorage.setItem("ti_gio", "[]"); } catch (e) {} }
+    /* Không nhớ đơn trên máy khách (chủ shop yêu cầu): shop đã nhận thì xóa, chỉ giữ khi khách còn ở màn hình đặt hàng thành công */
+    if (cu?.xong && location.hash !== "#xong") try { localStorage.removeItem("ti_don"); } catch (e) {}
   }
   /* Thẻ kết quả tra đơn: mã, ngày, tình trạng, 4 bước giao hàng (đơn hủy thì không có), món, mã vận đơn */
   const theDon = (x, so, tt) => {
@@ -294,12 +293,11 @@
   /* Khách tự xem tình trạng đơn: phải đúng cả email hoặc số điện thoại đã đặt và mã đơn, để người lạ không tra được */
   const traDon = () => {
     document.querySelector(".ti-hop")?.remove();
-    const d = document.createElement("dialog"), cu = docDon();
+    const d = document.createElement("dialog");
     d.className = "ti-hop ti-tra";
     d.dataset.khongDich = "";
     d.innerHTML = `<button type="button" aria-label="${esc(T("Đóng"))}">✕</button><h2>${esc(T("Kiểm tra đơn hàng"))}</h2><form><input name="lh" required maxlength="80" autocomplete="off" placeholder="${esc(T("Email hoặc số điện thoại"))}" aria-label="${esc(T("Email hoặc số điện thoại"))}"><input name="so" required inputmode="numeric" pattern="\\d{4}" maxlength="4" autocomplete="off" placeholder="${esc(T("Mã đơn"))}" aria-label="${esc(T("Mã đơn"))}"><button>${esc(T("Xem"))}</button></form><div class="kq" role="status"></div>`;
     const f = d.querySelector("form"), kq = d.querySelector(".kq");
-    if (cu) { f.elements.lh.value = cu.don.lh; f.elements.so.value = soDon(cu.don.id); }
     d.addEventListener("click", (e) => {
       if (e.target === d || e.target.closest(".ti-tra > button")) return d.close();
       const chep = e.target.closest("[data-chep]");
@@ -323,7 +321,6 @@
     });
     document.body.append(d);
     d.showModal();
-    if (cu) f.requestSubmit();
   };
   document.addEventListener("click", (e) => { if (e.target.closest?.("[data-tra-don]")) { e.preventDefault(); traDon(); } });
   if (location.hash === "#don") setTimeout(traDon, 0);
