@@ -1617,7 +1617,7 @@ function printOrder(o){var old=document.getElementById("inXem");if(old)old.remov
 /* ---------- Sản phẩm trên web: khối SẢN PHẨM của tibilliards.com. App > máy chủ Google > api/app-sanpham.php trên hosting ---------- */
 var WSP={sp:null,nhom:[],quyen:[],luc:0,dang:0,cho:{},bay:{},tt:{}},WSP_WEB="https://tibilliards.com/";
 function wspCo(t){return WSP.quyen.indexOf(String(t||"").trim().toLowerCase())>=0}
-function wspNhan(r,im){WSP.sp=r.sp;WSP.nhom=r.nhom;wspChong();WSP.luc=Date.now();try{localStorage.setItem("wsp_ds",JSON.stringify({sp:r.sp,nhom:r.nhom}))}catch(e){}if(S.view==="wsp"&&!im)wspVe();if(S.view==="web")mkGoiY()}
+function wspNhan(r,im){WSP.sp=r.sp;WSP.nhom=r.nhom;wspChong();WSP.luc=Date.now();try{localStorage.setItem("wsp_ds",JSON.stringify({sp:r.sp,nhom:r.nhom}))}catch(e){}if(S.view==="wsp"){if(im)wspGiaVe();else wspVe()}if(S.view==="web")mkGoiY()}
 /* Ảnh món web: ưu tiên bản nhẹ đã xoá logo Gemini (catalog/a, dùng chung với website). Món mới chưa có bản nhẹ thì tự lùi về ảnh trên hosting */
 function wspAnh(a,nho){var m=String(a||"").match(/^assets\/([\w-]+)\.\w+$/);return m?"catalog/a/"+(nho?"n/":"v/")+m[1]+".webp?v=2#"+encodeURIComponent(a):wspAnhGoc(a,nho)}
 function wspLui(im){var m=(im.getAttribute("src")||"").match(/^catalog\/a\/([nv])\/[^#]*#(.+)$/);if(!m)return false;im.src=wspAnhGoc(decodeURIComponent(m[2]),m[1]==="n");return true}
@@ -1637,7 +1637,9 @@ function wspMon(id){return (WSP.sp||[]).filter(function(x){return x.id===id})[0]
 function wspTT(id){var t=WSP.tt[id];return t==="dang"?'<i title="Đang lưu">…</i>':t==="xong"?'<i class="ok" title="Đã lưu">✓</i>':t==="loi"?'<button class="loi" data-wlai>⚠ Gửi lại</button>':''}
 function wspTTve(ids){ids.forEach(function(id){var e=document.querySelector('[data-wtt="'+CSS.escape(id)+'"]');if(e)e.innerHTML=wspTT(id)})}
 function wspChong(){[WSP.bay,WSP.cho].forEach(function(o){Object.keys(o).forEach(function(id){var p=wspMon(id);if(p)Object.assign(p,o[id])})})}
-function wspGhi(id,o){WSP.cho[id]=Object.assign(WSP.cho[id]||{},o);WSP.tt[id]="dang";wspChong();wspTTve([id]);clearTimeout(WSP.hen);WSP.hen=setTimeout(wspDay,900)}
+/* Ô giá trong danh sách luôn theo giá đã lưu, kể cả khi giá được điền từ khung So giá */
+function wspGiaVe(){[].forEach.call(document.querySelectorAll("#wspDs [data-wgia]"),function(i){var p=wspMon(i.dataset.wgia);if(!p||i===document.activeElement||i.classList.contains("sai"))return;var g=wspGia(p.gia);if(i.value!==g)i.value=g;i.classList.toggle("dai",g.length>10)})}
+function wspGhi(id,o){WSP.cho[id]=Object.assign(WSP.cho[id]||{},o);WSP.tt[id]="dang";wspChong();wspGiaVe();wspTTve([id]);clearTimeout(WSP.hen);WSP.hen=setTimeout(wspDay,900)}
 async function wspDay(){if(WSP.gui)return;var ids=Object.keys(WSP.cho);if(!ids.length)return;WSP.gui=1;WSP.bay=WSP.cho;WSP.cho={};ids.forEach(function(i){WSP.tt[i]="dang"});wspTTve(ids);var loi=0;
   try{var r=await srv("webSp",{op:"sua",ds:ids.map(function(i){return Object.assign({id:i},WSP.bay[i])})});WSP.bay={};ids.forEach(function(i){WSP.tt[i]=WSP.cho[i]?"dang":"xong"});wspNhan(r,1)}
   catch(e){loi=1;ids.forEach(function(i){WSP.cho[i]=Object.assign({},WSP.bay[i],WSP.cho[i]);WSP.tt[i]="loi"});WSP.bay={};toast("⚠ Chưa lưu được giá lên web: "+(e&&e.message||e)+". Bấm Gửi lại.",7000)}
@@ -3565,7 +3567,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "274"; var APP_DATE = "25/12/2026";
+var APP_VER = "275"; var APP_DATE = "25/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
