@@ -9,7 +9,7 @@
   const doc = () => {
     try {
       const d = JSON.parse(localStorage.getItem("ti_gio"));
-      gio = Array.isArray(d) ? d.filter((m) => m && typeof m.ten === "string" && m.n > 0).map((m) => ({ ten: m.ten, loai: String(m.loai || ""), gia: +m.gia || 0, anh: String(m.anh || ""), n: Math.min(999, Math.floor(m.n)) })) : [];
+      gio = Array.isArray(d) ? d.filter((m) => m && typeof m.ten === "string" && m.n > 0).map((m) => ({ ten: m.ten, loai: String(m.loai || ""), gia: +m.gia || 0, anh: String(m.anh || ""), ...(m.sale ? { sale: 1 } : {}), n: Math.min(999, Math.floor(m.n)) })) : [];
     } catch (e) { gio = []; }
   };
   doc();
@@ -19,7 +19,9 @@
   let mgg = null, mggLoi = "";
   try { mgg = JSON.parse(sessionStorage.getItem("ti_mgg")); } catch (e) {}
   const datMgg = (m, loi = "") => { mgg = m; mggLoi = loi; try { if (m) sessionStorage.setItem("ti_mgg", JSON.stringify(m)); else sessionStorage.removeItem("ti_mgg"); } catch (e) {} };
-  const tienGiam = (s, pt) => Math.round(s * (pt || 0) / 100), phaiTra = () => tong() - tienGiam(tong(), mgg?.pt);
+  const tienGiam = (s, pt) => Math.round(s * (pt || 0) / 100), phaiTra = () => tong() - giamMa();
+  /* Mã giảm giá không cộng vào món đang sale (chủ shop chọn 26/12/2026), máy chủ tính cùng cách (dwNhan trong DonWeb.gs) */
+  const tongMa = (l) => l.reduce((a, m) => a + (m.het || m.sale ? 0 : m.gia * m.n), 0), giamMa = () => tienGiam(tongMa(gio), mgg?.pt), coMa = () => mgg && gio.some((m) => !m.het && !m.sale);
   const LOI_MA = { sai: "Mã không đúng hoặc đã hết hạn", cu: "Mã chỉ dùng cho lần mua đầu" };
   const tenMon = (m) => N.dich(m.ten) + (m.loai ? " - " + m.loai.split(", ").map(N.dich).join(", ") : "");
 
@@ -38,7 +40,7 @@
     .product-detail-actions{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;align-self:stretch!important;gap:14px!important;width:100%}
     .product-detail-content h2[data-product-modal-name]{align-self:stretch;margin:0;padding-right:44px;text-align:left}
     .ti-mua{display:grid;gap:12px;align-self:stretch;text-align:left}.ti-mua [hidden]{display:none!important}
-    .ti-mua .gia{color:#e3c581;font-size:1.75rem;font-weight:700;line-height:1.1}.ti-mua .gia.lh{font-size:1.2rem;font-weight:600}
+    .ti-mua .gia{color:#e3c581;font-size:1.75rem;font-weight:700;line-height:1.1}.ti-mua .gia s{margin-left:4px;color:#a5a5ad;font-size:1.05rem;font-weight:500}.ti-mua .gia em{display:inline-block;margin-left:4px;padding:3px 8px;border-radius:11px;background:#d92d20;color:#fff;font-size:.85rem;font-style:normal;vertical-align:.3em}.ti-mua .gia.lh{font-size:1.2rem;font-weight:600}
     .ti-tt{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:0 14px;box-sizing:border-box;border-radius:8px;background:#1f1f22;color:#f6f4ef;font-size:.95rem}.ti-tt::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#22c55e}.ti-tt.het::before{background:#ef4444}
     .ti-kc{display:grid;gap:6px;color:#fff;font-size:.95rem;font-weight:600}
     .ti-kc select{width:100%;height:44px;margin:0;padding:0 40px 0 14px;box-sizing:border-box;border:1px solid #55555a;border-radius:8px;background:#111113 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2e2e6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center/18px no-repeat;color:#fff;font-family:inherit;font-size:16px;font-weight:500;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;cursor:pointer}.ti-kc option{background:#1f1f22;color:#fff}.ti-kc option:disabled{color:#85858d}.ti-kc select:hover{border-color:#d9b66a}.ti-kc select:focus-visible{outline:2px solid #fff;outline-offset:1px}
@@ -137,6 +139,7 @@
   const dsCo = (t) => { try { const d = JSON.parse(t?.dataset.kichCo || "[]"); return Array.isArray(d) ? d.filter((x) => x && x.label) : []; } catch (e) { return []; } };
   const coChon = (ten, ds) => ds.find((x) => x.label === daChon.get(ten) && !x.soldOut) || ds.find((x) => !x.soldOut) || ds[0];
   const theCo = (ten) => [...(luoi?.querySelectorAll(".product-card[data-kich-co]") || [])].find((t) => tenThe(t) === ten);
+  const theMon = (ten) => [...(luoi?.querySelectorAll(".product-card") || [])].find((t) => tenThe(t) === ten);
   const hetMon = (t) => { const ds = dsCo(t); return t.hasAttribute("data-het") || (ds.length > 0 && ds.every((x) => x.soldOut)); };
   const veCo = (o, ten, ds) => {
     const chon = coChon(ten, ds), v = JSON.stringify([N.ngu, ten, chon?.label, ds]);
@@ -159,6 +162,18 @@
     }
     let nut = t.querySelector(".ti-ct");
     if (!nut) { nut = document.createElement("span"); nut.className = "ti-ct"; nut.dataset.khongDich = ""; t.append(nut); }
+    /* Trong mục SALE: huy hiệu đỏ ở góc trái, giá sale đậm và giá gốc gạch ngang (mẫu chủ shop gửi 26/12/2026). Thẻ ở các nhóm khác vẫn không hiện giá */
+    if (t.dataset.goc && t.closest('[data-category-section="SALE"]')) {
+      let o = t.querySelector(".ti-gs");
+      if (!o) {
+        const h = document.createElement("i");
+        h.className = "ti-sale"; h.dataset.khongDich = ""; h.innerHTML = "<b>SALE</b>";
+        t.prepend(h);
+        o = document.createElement("p"); o.className = "ti-gs"; o.dataset.khongDich = ""; nut.before(o);
+      }
+      const gia = N.gia(so(t.dataset.gia)), nhieuGia = new Set(dsCo(t).map((x) => x.price)).size > 1, ma = `<b>${esc(nhieuGia ? T("Từ {gia}").replace("{gia}", gia) : gia)}</b> <s>${esc(N.gia(so(t.dataset.goc)))}</s>`;
+      if (o.dataset.v !== ma) { o.dataset.v = ma; o.innerHTML = ma; }
+    }
     const het = hetMon(t), chu = T(het ? "Hết hàng" : "Chi tiết");
     nut.classList.toggle("het", het);
     if (nut.textContent !== chu) nut.textContent = chu;
@@ -184,7 +199,10 @@
     veCo(mua.querySelector(".ti-kc"), ten, ds);
     /* Giá theo cỡ đang chọn; món không có cỡ thì theo giá của món */
     const gia = so(ds.length ? coChon(ten, ds).price : N.chuGoc(oGia)), o = mua.querySelector(".gia"), tt = mua.querySelector(".ti-tt");
+    /* Đang sale: kèm giá gốc gạch ngang và số % giảm */
+    const the = theMon(ten), goc = so(ds.length ? coChon(ten, ds).goc : the?.dataset.goc);
     o.textContent = gia ? N.gia(gia) : T("Giá liên hệ");
+    if (gia && goc > gia) o.insertAdjacentHTML("beforeend", ` <s>${esc(N.gia(goc))}</s> <em>−${esc(the?.dataset.giam || Math.round(100 - gia / goc * 100))}%</em>`);
     o.classList.toggle("lh", !gia);
     hangChiTiet.hidden = het;
     tt.classList.toggle("het", het);
@@ -208,7 +226,7 @@
   const luu = () => { try { localStorage.setItem("ti_gio", JSON.stringify(gio)); } catch (e) {} ve(); };
   const them = (mon, n) => {
     const cu = gio.find((m) => m.ten === mon.ten && m.loai === mon.loai);
-    if (cu) { cu.n = Math.min(999, cu.n + n); cu.gia = mon.gia; } else gio.push({ ...mon, n });
+    if (cu) { cu.n = Math.min(999, cu.n + n); cu.gia = mon.gia; if (mon.sale) cu.sale = 1; else delete cu.sale; } else gio.push({ ...mon, n });
     window.tiDem?.("add_to_cart", { items: [{ item_name: mon.ten, quantity: n }] });
     luu();
   };
@@ -225,7 +243,7 @@
     if (nut.dataset.c) { o.value = Math.min(999, Math.max(1, soLuong(h) + +nut.dataset.c)); return; }
     const n = soLuong(h), ten = N.chuGoc(oTen).trim(), co1 = coChon(ten, dsCo(theCo(ten))), anh = document.querySelector("[data-product-modal-image]");
     const loai = (co1 ? [co1.label] : []).concat([...document.querySelectorAll("[data-product-modal-variants] button.active")].map((x) => N.chuGoc(x.querySelector("span")) || x.textContent.trim())).join(", ");
-    const mon = { ten, loai, gia: so(co1 ? co1.price : N.chuGoc(document.querySelector("[data-product-modal-price]"))), anh: anh?.src || "" };
+    const mon = { ten, loai, gia: so(co1 ? co1.price : N.chuGoc(document.querySelector("[data-product-modal-price]"))), anh: anh?.src || "", ...((co1 ? co1.goc : theMon(ten)?.dataset.goc) ? { sale: 1 } : {}) };
     o.value = 1;
     nut.classList.add("xong");
     nut.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>${esc(T("Đã thêm"))}</span>`;
@@ -261,8 +279,8 @@
       const goc = m.ten + (m.loai ? " - " + m.loai : ""), t = tenMon(m);
       return `${i + 1}. ${t}${ngoai && t !== goc ? ` (${goc})` : ""} x ${m.n}${m.gia ? " = " + N.gia(m.gia * m.n) : ""}`;
     });
-    const s = phaiTra(), hien = N.gia(s), giam = tienGiam(tong(), mgg?.pt);
-    return [T("Chào Ti-Billiards, mình muốn đặt") + ":", ...dong, ...(mgg ? [`${T("Mã giảm giá")}: ${mgg.ma} (-${mgg.pt}%)${giam ? " = -" + N.gia(giam) : ""}`] : []), ...(s ? [`${T("Tổng tiền")}: ${hien}${hien.startsWith("$") ? ` (${vnd(s)})` : ""}`] : []), ...[["ten", "Họ và tên"], ["lh", "Liên hệ qua"], ["lh2", "Liên hệ khác"], ["dc", "Địa chỉ giao hàng"], ["gc", "Ghi chú"]].filter(([k]) => (khach[k] || "").trim()).map(([k, t]) => `${T(t)}${k === "lh" ? " " + T(khach.app) : ""}: ${khach[k].trim()}`), ...(docDon() ? [`${T("Mã đơn")}: ${soDon(docDon().don.id)}`] : []), ...(ngoai ? [`[Đơn từ web, khách nói tiếng ${N.tieng()}]`] : [])].join("\n");
+    const s = phaiTra(), hien = N.gia(s), giam = giamMa();
+    return [T("Chào Ti-Billiards, mình muốn đặt") + ":", ...dong, ...(coMa() ? [`${T("Mã giảm giá")}: ${mgg.ma} (-${mgg.pt}%)${giam ? " = -" + N.gia(giam) : ""}`] : []), ...(s ? [`${T("Tổng tiền")}: ${hien}${hien.startsWith("$") ? ` (${vnd(s)})` : ""}`] : []), ...[["ten", "Họ và tên"], ["lh", "Liên hệ qua"], ["lh2", "Liên hệ khác"], ["dc", "Địa chỉ giao hàng"], ["gc", "Ghi chú"]].filter(([k]) => (khach[k] || "").trim()).map(([k, t]) => `${T(t)}${k === "lh" ? " " + T(khach.app) : ""}: ${khach[k].trim()}`), ...(docDon() ? [`${T("Mã đơn")}: ${soDon(docDon().don.id)}`] : []), ...(ngoai ? [`[Đơn từ web, khách nói tiếng ${N.tieng()}]`] : [])].join("\n");
   };
   /* Gửi đơn về app của shop (mục Website > Đơn đặt web). Giữ lại trên máy khách tới khi máy chủ nhận được, cùng một đơn chỉ gửi một lần */
   const MAY = "https://script.google.com/macros/s/AKfycbxTFQrnAB2BxAikS0s8jC9gHJwh7bJejOyteaBe_dV8hnBLQQlfg-7N2bQhfd3IIeoiaQ/exec";
@@ -317,7 +335,7 @@
   };
   const guiVe = () => {
     const s = phaiTra(), k = (x) => (khach[x] || "").trim();
-    const nd = { ten: k("ten"), app: khach.app, lh: k("lh"), lh2: k("lh2"), dc: k("dc"), gc: k("gc"), ngu: N.ngu, tien: s ? N.gia(s) : "", mon: gio.filter((m) => !m.het).map((m) => ({ ten: m.ten, loai: m.loai, n: m.n, gia: m.gia, hien: N.ngu === "vi" ? "" : tenMon(m) })), ...(mgg ? { mgg: mgg.ma, pt: mgg.pt } : {}) };
+    const nd = { ten: k("ten"), app: khach.app, lh: k("lh"), lh2: k("lh2"), dc: k("dc"), gc: k("gc"), ngu: N.ngu, tien: s ? N.gia(s) : "", mon: gio.filter((m) => !m.het).map((m) => ({ ten: m.ten, loai: m.loai, n: m.n, gia: m.gia, ...(m.sale ? { sale: 1 } : {}), hien: N.ngu === "vi" ? "" : tenMon(m) })), ...(coMa() ? { mgg: mgg.ma, pt: mgg.pt } : {}) };
     const dau = JSON.stringify([nd.ten, nd.app, nd.lh, nd.lh2, nd.dc, nd.gc, nd.mon, nd.mgg]), cu = docDon();
     /* Đơn y hệt chưa gửi xong thì gửi tiếp, không tạo đơn thứ hai */
     let d = cu && !cu.xong && cu.dau === dau && Date.now() - cu.luc < 864e5 ? cu : null;
@@ -391,7 +409,7 @@
   const oTrang = document.querySelector("[data-trang-gio]");
   /* Màn hình sau khi khách gửi đơn: /gio-hang.html#xong, tải lại trang vẫn còn */
   const veXong = (d) => {
-    const x = d.don, truoc = x.mon.reduce((a, m) => a + m.n * m.gia, 0), giam = tienGiam(truoc, x.pt), s = truoc - giam, loi = !d.xong && tinhGui === "loi", nut = (viec, chu, chinh) => `<button type="button" data-xong="${viec}"${chinh ? ' class="chinh"' : ""}>${esc(T(chu))}</button>`;
+    const x = d.don, truoc = x.mon.reduce((a, m) => a + m.n * m.gia, 0), giam = tienGiam(tongMa(x.mon), x.pt), s = truoc - giam, loi = !d.xong && tinhGui === "loi", nut = (viec, chu, chinh) => `<button type="button" data-xong="${viec}"${chinh ? ' class="chinh"' : ""}>${esc(T(chu))}</button>`;
     oTrang.innerHTML = `<div class="ti-xong" role="status"><i class="${d.xong ? "ok" : loi ? "loi" : "cho"}">${d.xong ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : loi ? "!" : ""}</i>
       <h1>${esc(T(d.xong ? "Đặt hàng thành công" : loi ? "Chưa gửi được đơn" : "Đang gửi đơn"))}</h1>
       <p>${esc(d.xong ? `${T("Shop sẽ liên hệ lại với bạn qua")} ${T(x.app)}: ${x.lh}` : loi ? T("Bạn gửi lại hoặc nhắn trực tiếp cho shop nhé") : "")}</p>
@@ -416,8 +434,8 @@
   };
   /* Ô mã giảm giá trên dòng tổng tiền; dùng được thì thành một dòng ghi số tiền giảm */
   const veMgg = (h) => {
-    const giam = tienGiam(tong(), mgg?.pt), dangGo = h.querySelector("input")?.value || "";
-    h.innerHTML = mgg ? `<div class="co"><span>${esc(mgg.ma)} (−${mgg.pt}%)</span><strong>${giam ? "−" + esc(N.gia(giam)) : ""}</strong><button type="button" data-mgg="bo" aria-label="${esc(T("Xóa"))}">✕</button></div>`
+    const giam = giamMa(), dangGo = h.querySelector("input")?.value || "";
+    h.innerHTML = mgg ? `<div class="co"><span>${esc(mgg.ma)} (−${mgg.pt}%)</span><strong>${giam ? "−" + esc(N.gia(giam)) : ""}</strong><button type="button" data-mgg="bo" aria-label="${esc(T("Xóa"))}">✕</button></div>${gio.some((m) => m.sale && !m.het) ? `<p class="ghi">${esc(T("Mã không áp dụng cho món đang sale"))}</p>` : ""}`
       : `<div><input maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="${esc(T("Mã giảm giá"))}" aria-label="${esc(T("Mã giảm giá"))}" value="${esc(dangGo)}"><button type="button" data-mgg="dung">${esc(T("Áp dụng"))}</button></div><p role="status">${mggLoi ? esc(T(mggLoi)) : ""}</p>`;
   };
   const dungMgg = async () => {
@@ -479,9 +497,10 @@
         if (!p) return;
         const cac = p.sizes || [], cua = cac.find((x) => x.label === m.loai.split(", ")[0]);
         m.het = !!(p.soldOut || cua?.soldOut);
+        if (cac.length ? cua?.goc : p.goc) m.sale = 1; else delete m.sale;
         /* Món có nhiều cỡ: giá theo cỡ đã chọn. Cỡ không còn bán hoặc bỏ vào giỏ từ trước khi có cỡ thì để giá liên hệ */
         if (cac.length) m.gia = so(cua?.price);
-        else if (!m.loai) m.gia = +String(p.price || "").replace(/\D/g, "") || 0;
+        else m.gia = +String(p.price || "").replace(/\D/g, "") || 0;
       });
       luu();
     }).catch(() => {});

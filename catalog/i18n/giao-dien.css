@@ -92,7 +92,7 @@ main:has(.trang-gio),.trang-gio{background:var(--nen)}
 .trang-gio .moi button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 11px;border:1px solid #55555d;border-radius:9px;background:#1d1d21;color:#fff;font:500 .95rem/1 var(--chu-thuong);cursor:pointer}.trang-gio .moi button:hover{border-color:#fff}.trang-gio .moi svg{width:19px;height:19px;fill:#fff}
 .trang-gio .tong{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--vien);font-size:1.15rem;font-weight:600}.trang-gio .tong strong{color:var(--gia);font-size:1.5rem}
 .trang-gio .mgg{margin-top:12px}.trang-gio .mgg>div{display:flex;align-items:center;gap:8px}.trang-gio .mgg input{flex:1;min-width:0;height:42px;padding:0 11px;border:1px solid #4a4a52;border-radius:8px;box-sizing:border-box;background:#1d1d21;color:#fff;font:400 16px/1.4 var(--chu-thuong);text-transform:uppercase}.trang-gio .mgg input::placeholder{text-transform:none}.trang-gio .mgg input:focus{border-color:#fff;outline:0}
-.trang-gio .mgg button{height:42px;padding:0 16px;border:1px solid var(--nhan);border-radius:8px;background:none;color:var(--nhan-sang);font:600 .95rem/1 var(--chu-thuong);white-space:nowrap;cursor:pointer}.trang-gio .mgg p{margin:6px 0 0;color:#ff9d9d;font-size:.92rem}.trang-gio .mgg p:empty{display:none}
+.trang-gio .mgg button{height:42px;padding:0 16px;border:1px solid var(--nhan);border-radius:8px;background:none;color:var(--nhan-sang);font:600 .95rem/1 var(--chu-thuong);white-space:nowrap;cursor:pointer}.trang-gio .mgg p{margin:6px 0 0;color:#ff9d9d;font-size:.92rem}.trang-gio .mgg p.ghi{color:#b9b5ac}.trang-gio .mgg p:empty{display:none}
 .trang-gio .mgg .co span{flex:1;min-width:0;color:#fff;font-weight:600;overflow-wrap:anywhere}.trang-gio .mgg .co strong{color:#6ee79a;font-weight:600}.trang-gio .mgg .co button{width:36px;height:36px;margin-right:-10px;padding:0;border:0;color:#b9b9bf}
 .trang-gio .dat,.trang-gio .trong a{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:10px;border:0;border-radius:10px;background:var(--nhan);color:var(--tren-nhan);font:700 1.1rem/1.2 var(--chu-dep);text-decoration:none;cursor:pointer}.trang-gio .dat:hover,.trang-gio .trong a:hover{background:var(--nhan-sang)}
 .trang-gio .dat:disabled{background:#3a3a40;color:#a9a9af;cursor:not-allowed}
@@ -247,3 +247,14 @@ html .bn1-banner{height:42vh!important;min-height:0!important;aspect-ratio:auto!
 #products .category-title{padding-top:.18em!important}
 #products .category-more{gap:6px!important;padding:0 12px!important}
 #products .category-more span{width:14px!important;min-width:0!important;margin:0!important;line-height:1!important}
+/* Mục SALE: huy hiệu tròn đỏ nhô ra mép trái, ở góc trên của ảnh; giá sale và giá gốc gạch ngang trên nút Chi tiết */
+#products [data-category-section="SALE"] .product-card{overflow:visible}
+#products .ti-sale{position:relative;z-index:2;align-self:flex-start;width:0;height:0}
+#products .ti-sale b{position:absolute;top:-10px;left:-18px;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#d92d20;color:#fff;font:700 13px/1 var(--chu-thuong);letter-spacing:.02em}
+#products .ti-gs{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 8px;margin:8px 0 0;font-family:var(--chu-thuong);line-height:1.35;text-align:center}
+#products .ti-gs b{color:var(--gia);font-size:1.05rem;font-weight:700}#products .ti-gs s{color:#a5a5ad;font-size:.86rem}
+@media(max-width:480px){#products .ti-sale b{left:-14px;width:40px;height:40px;font-size:11.5px}#products .ti-gs b{font-size:.98rem}#products .ti-gs s{font-size:.8rem}}
+/* Menu có thêm SALE là 6 mục: máy tính bảng thu chữ lại để không chạm logo */
+@media(min-width:721px) and (max-width:1000px){html .site-header .nav{gap:6px!important}html .site-header .nav a{font-size:min(13px,1.4vw)!important}}
+@media(min-width:1001px) and (max-width:1060px){html .site-header .nav a{font-size:13.2px!important}}
+@media(max-width:720px){html .site-header .nav a{font-size:min(14.4px,3.3vw)!important}}
