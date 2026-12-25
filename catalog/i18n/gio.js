@@ -153,7 +153,7 @@
     if (dang) o.querySelector("[aria-pressed=true]")?.focus({ preventScroll: true });
   };
   const taoCo = () => { const o = document.createElement("div"); o.className = "ti-kc"; o.dataset.khongDich = ""; o.setAttribute("role", "group"); return o; };
-  /* Thẻ sản phẩm: tên, thông số, ảnh, giá và một nút Chi tiết (chủ shop chọn 25/12/2026). Chọn cỡ, số lượng và đặt hàng nằm trong khung chi tiết */
+  /* Thẻ sản phẩm: tên, thông số, ảnh và một nút Chi tiết, không hiện giá (chủ shop chọn 25/12/2026). Giá, chọn cỡ, số lượng và đặt hàng nằm trong khung chi tiết */
   const gan = () => luoi?.querySelectorAll(".product-card").forEach((t) => {
     /* Dòng thông số nhỏ dưới tên; nhóm nào có món ghi thông số thì mọi thẻ trong nhóm đều chừa dòng này để thẳng hàng */
     if (t.closest(".category-products")?.querySelector("[data-thong-so]")) {
@@ -162,22 +162,11 @@
       const chu = N.dich(t.dataset.thongSo || "");
       if (o.textContent !== chu) o.textContent = o.title = chu;
     }
-    let nut = t.querySelector(".ti-ct"), ghi = t.querySelector(".ti-ghi");
-    if (!nut) {
-      nut = document.createElement("span");
-      nut.className = "ti-ct";
-      ghi = document.createElement("small");
-      ghi.className = "ti-ghi";
-      nut.dataset.khongDich = ghi.dataset.khongDich = "";
-      t.querySelector(".gia-lh")?.prepend(ghi);
-      t.append(nut);
-    }
-    /* Chữ nhỏ cạnh giá: hết hàng, giá liên hệ, hoặc "Từ" khi các cỡ khác giá nhau */
-    const het = hetMon(t), giaCo = new Set(dsCo(t).filter((x) => !x.soldOut).map((x) => x.price));
-    t.classList.toggle("het", het);
-    const chu = het ? T("Hết hàng") : !t.querySelector(".catalog-price") ? T("Giá liên hệ") : giaCo.size > 1 ? T("Từ") : "";
-    if (ghi.textContent !== chu) ghi.textContent = chu;
-    if (nut.textContent !== T("Chi tiết")) nut.textContent = T("Chi tiết");
+    let nut = t.querySelector(".ti-ct");
+    if (!nut) { nut = document.createElement("span"); nut.className = "ti-ct"; nut.dataset.khongDich = ""; t.append(nut); }
+    const het = hetMon(t), chu = T(het ? "Hết hàng" : "Chi tiết");
+    nut.classList.toggle("het", het);
+    if (nut.textContent !== chu) nut.textContent = chu;
   });
   const oChiTiet = document.querySelector(".product-detail-actions");
   let hangChiTiet = null;

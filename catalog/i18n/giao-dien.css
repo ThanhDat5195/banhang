@@ -236,11 +236,10 @@ html .bn1-banner{height:42vh!important;min-height:0!important;aspect-ratio:auto!
 #products .product-card{display:flex!important;flex-direction:column!important}
 #products .product-card h3{order:-1;font-size:.775rem!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;height:2.6em;min-height:2.6em!important;margin:7px 0!important;overflow:hidden}
 #products .product-card .ti-ts{order:-1;height:1.3em;margin:-4px 0 7px;color:#b9b5ac;font-size:.7rem;line-height:1.3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* Đáy thẻ: giá và một nút bo tròn "Chi tiết" (theo mẫu chủ shop gửi 25/12/2026) */
-#products .gia-lh{display:flex!important;justify-content:center;align-items:baseline;gap:5px;height:1.5rem;margin:8px 0 6px!important;overflow:hidden;white-space:nowrap}
-#products .gia-lh .catalog-contact,#products .product-card.het .catalog-price{display:none!important}
-#products .gia-lh .catalog-price{margin:0!important;font-size:1rem;font-style:normal}#products .ti-ghi{color:#b9b5ac;font-size:.78rem}#products .ti-ghi:empty{display:none}
-#products .ti-ct{position:relative;display:grid;place-items:center;height:30px;border:1px solid #6a6a72;border-radius:15px;box-sizing:border-box;color:#f6f4ef;font-size:.8rem;font-weight:600;line-height:1;transition:background .15s,border-color .15s}
+/* Đáy thẻ: chỉ một nút bo tròn "Chi tiết", giá xem trong khung chi tiết (chủ shop yêu cầu 25/12/2026) */
+#products .gia-lh{display:none!important}
+#products .ti-ct{position:relative;margin-top:8px;display:grid;place-items:center;height:30px;border:1px solid #6a6a72;border-radius:15px;box-sizing:border-box;color:#f6f4ef;font-size:.8rem;font-weight:600;line-height:1;transition:background .15s,border-color .15s}
 #products .ti-ct::after{content:"";position:absolute;right:14px;width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
 #products .product-card:hover .ti-ct{border-color:var(--nhan-sang);background:var(--nhan-sang);color:#17130a}
+#products .product-card .ti-ct.het{border-style:dashed;background:none;color:#a5a5ad}
 @media(pointer:coarse){#products .ti-ct{height:34px;border-radius:17px}}
