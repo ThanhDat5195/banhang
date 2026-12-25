@@ -435,7 +435,7 @@
   /* Ô mã giảm giá trên dòng tổng tiền; dùng được thì thành một dòng ghi số tiền giảm */
   const veMgg = (h) => {
     const giam = giamMa(), dangGo = h.querySelector("input")?.value || "";
-    h.innerHTML = mgg ? `<div class="co"><span>${esc(mgg.ma)} (−${mgg.pt}%)</span><strong>${giam ? "−" + esc(N.gia(giam)) : ""}</strong><button type="button" data-mgg="bo" aria-label="${esc(T("Xóa"))}">✕</button></div>${gio.some((m) => m.sale && !m.het) ? `<p class="phu">${esc(T("Mã không áp dụng cho món đang sale"))}</p>` : ""}`
+    h.innerHTML = mgg ? `<div class="co"><span>${esc(mgg.ma)} (−${mgg.pt}%)</span><strong>${giam ? "−" + esc(N.gia(giam)) : ""}</strong><button type="button" data-mgg="bo" aria-label="${esc(T("Xóa"))}">✕</button></div>${gio.some((m) => m.sale && !m.het) ? `<p class="ghi">${esc(T("Mã không áp dụng cho món đang sale"))}</p>` : ""}`
       : `<div><input maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="${esc(T("Mã giảm giá"))}" aria-label="${esc(T("Mã giảm giá"))}" value="${esc(dangGo)}"><button type="button" data-mgg="dung">${esc(T("Áp dụng"))}</button></div><p role="status">${mggLoi ? esc(T(mggLoi)) : ""}</p>`;
   };
   const dungMgg = async () => {
