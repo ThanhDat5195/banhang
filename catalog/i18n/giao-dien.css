@@ -243,6 +243,10 @@ html .bn1-banner{height:42vh!important;min-height:0!important;aspect-ratio:auto!
 #products .product-card:hover .ti-ct{border-color:var(--nhan-sang);background:var(--nhan-sang);color:#17130a}
 #products .product-card .ti-ct.het{border-style:dashed;background:none;color:#a5a5ad}
 @media(pointer:coarse){#products .ti-ct{height:34px;border-radius:17px}}
+/* Tiêu đề nhóm và nút "Xem thêm": tim chữ hoa của tiêu đề, chữ và mũi tên trong nút nằm trên cùng một đường */
+#products .category-title{padding-top:.18em!important}
+#products .category-more{gap:6px!important;padding:0 12px!important}
+#products .category-more span{width:14px!important;min-width:0!important;margin:0!important;line-height:1!important}
 /* Mục SALE: huy hiệu tròn đỏ nhô ra mép trái, ở góc trên của ảnh; giá sale và giá gốc gạch ngang trên nút Chi tiết */
 #products [data-category-section="SALE"] .product-card{overflow:visible}
 #products .ti-sale{position:relative;z-index:2;align-self:flex-start;width:0;height:0}
