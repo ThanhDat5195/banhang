@@ -210,22 +210,29 @@
   const ghiDon = (d) => { try { localStorage.setItem("ti_don", JSON.stringify(d)); } catch (e) {} };
   /* Mã đơn 4 số, tính từ mã ngẫu nhiên của đơn. Máy chủ tính cùng công thức (dwSoDon_ trong DonWeb.gs) */
   const soDon = (id) => { let h = 2166136261; for (const c of id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return String((h >>> 0) % 9000 + 1000); };
+  /* Mã đơn hiện ngay khi bấm gửi, dòng "đã nhận" thêm vào khi máy chủ trả lời */
   const baoNhan = () => {
-    const p = daNhan && document.querySelector(".ti-hop[open] .ti-ds");
-    if (!p || p.parentNode.querySelector(".da-nhan")) return;
-    const o = document.createElement("p");
-    o.className = "da-nhan";
-    o.dataset.khongDich = "";
-    o.style.cssText = "margin:0 0 10px;color:#4ade80;font-weight:700";
-    o.innerHTML = `✓ ${esc(T("Shop đã nhận đơn của bạn"))}<br><span style="color:#fff">${esc(T("Mã đơn"))}: ${soDon(docDon().don.id)}</span>`;
-    p.before(o);
+    const p = document.querySelector(".ti-hop[open] .ti-ds"), d = docDon();
+    if (!p || !d) return;
+    let o = p.parentNode.querySelector(".da-nhan");
+    if (!o) {
+      o = document.createElement("p");
+      o.className = "da-nhan";
+      o.dataset.khongDich = "";
+      o.style.cssText = "margin:0 0 10px;font-weight:700";
+      p.before(o);
+    }
+    o.innerHTML = `${daNhan ? `<span style="color:#4ade80">✓ ${esc(T("Shop đã nhận đơn của bạn"))}</span><br>` : ""}${esc(T("Mã đơn"))}: ${soDon(d.don.id)}`;
   };
+  const goi = async (action, data) => (await fetch(MAY, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, data }), keepalive: true })).json();
   const chuyen = async (d) => {
     for (let lan = 0; lan < 3; lan++) {
       try {
-        const r = await (await fetch(MAY, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "webDon", data: d.don }), keepalive: true })).json();
+        const r = await goi("webDon", d.don);
         const nay = docDon();
         if (r.ok && (!nay || nay.don.id === d.don.id)) { ghiDon({ ...d, xong: 1 }); daNhan = true; baoNhan(); }
+        /* Báo cho điện thoại của shop bằng một lượt gọi riêng, vì gửi thông báo có lúc rất lâu */
+        if (r.ok) goi("webDonBao").catch(() => {});
         /* Máy chủ trả lời nhưng từ chối thì gửi lại cũng vậy */
         return;
       } catch (e) { await new Promise((ok) => setTimeout(ok, 3000 * (lan + 1))); }
@@ -260,7 +267,7 @@
       nut.disabled = true;
       kq.textContent = "…";
       try {
-        const r = await (await fetch(MAY, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "webDonTra", data: { lh: f.elements.lh.value, so: f.elements.so.value } }) })).json();
+        const r = await goi("webDonTra", { lh: f.elements.lh.value, so: f.elements.so.value });
         if (!r.ok) throw 0;
         const x = r.data.don, BUOC = { "Mới": "Chờ shop xác nhận", "Xác nhận": "Đã xác nhận", "Đã gửi": "Đã gửi hàng", "Xong": "Hoàn thành", "Huỷ": "Đã hủy" };
         kq.innerHTML = x ? `<b class="${x.tt === "Huỷ" ? "huy" : ""}">${esc(T(BUOC[x.tt] || BUOC["Mới"]))}</b><small>${esc(new Date(x.luc).toLocaleDateString(N.ngu === "vi" ? "vi-VN" : N.ngu, { day: "numeric", month: "short", year: "numeric" }))}</small><p>${x.mon.map((m) => esc(`${tenMon(m)} × ${m.n}`)).join("<br>")}</p>` : `<p>${esc(T("Không thấy đơn. Kiểm tra lại email, số điện thoại và mã đơn"))}</p>`;
