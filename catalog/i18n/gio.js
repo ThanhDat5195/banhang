@@ -45,7 +45,10 @@
     @container (max-width:234px){html:lang(ja) #products .gia-lh .catalog-contact{font-size:clamp(.7rem,7.2cqi,.88rem)!important}}
     .ti-kc{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 7px}.ti-kc button{flex:1 1 auto;min-width:0;height:30px;padding:0 2px;box-sizing:border-box;border:1px solid #4a4a52;border-radius:5px;background:none;color:#e2e2e6;font-family:inherit;font-size:.78rem;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer}
     .ti-kc button:hover{border-color:#d9b66a}.ti-kc button[aria-pressed=true]{border-color:#d9b66a;background:rgba(217,182,106,.16);color:#fff;font-weight:600}.ti-kc button:disabled{border-style:dashed;color:#85858d;text-decoration:line-through;cursor:default}.ti-kc button:focus-visible{outline:2px solid #fff;outline-offset:1px}
-    #products .product-card.co-kc h3{min-height:1.3em!important}
+    /* Trên thẻ: nút cỡ nằm đè lên mép dưới ảnh, không chiếm chiều cao, để mọi thẻ cùng hàng thẳng nhau. Nhiều cỡ thì xếp thêm dòng lên trên */
+    #products .ti-kc{position:relative;z-index:1;top:-6px;display:grid;grid-template-columns:repeat(var(--cot,3),minmax(0,1fr));gap:6px;align-content:end;width:100%;height:0;margin:0}
+    #products .ti-kc button{border-color:rgba(255,255,255,.28);background:rgba(17,17,19,.86);color:#fff}#products .ti-kc button:hover{border-color:#d9b66a}
+    #products .ti-kc button[aria-pressed=true]{border-color:#d9b66a;background:#d9b66a;color:#17130a}#products .ti-kc button:disabled{color:#a5a5ad}
     .product-detail-card .ti-kc{gap:8px;margin:0 0 14px}.product-detail-card .ti-kc button{flex:0 1 auto;min-width:76px;height:42px;padding:0 14px;border-radius:8px;font-size:.95rem}.ti-kc b{margin-left:auto;align-self:center;color:#e3c581;font-size:1.25rem;font-weight:700;white-space:nowrap}
     @media(pointer:coarse){#products .ti-kc button{height:34px}}
     .product-detail-actions .ti-hang{width:min(340px,100%);margin:0}.product-detail-actions .ti-them span{color:inherit;font:inherit}.product-detail-actions .ti-sl,.product-detail-actions .ti-them{height:46px;border-radius:8px}.product-detail-actions .ti-sl button,.product-detail-actions .ti-sl input{height:44px}.product-detail-actions .ti-them{font-size:1rem}
@@ -148,9 +151,13 @@
     o.dataset.v = v;
     o.dataset.ten = ten;
     o.hidden = !ds.length;
+    /* Khách nước ngoài: "Phi 16" thành "Ø16" cho vừa nút, giỏ hàng vẫn ghi đủ chữ */
+    const nhan = ds.map((x) => (N.ngu !== "vi" && x.label.replace(/^phi\s*(?=\d)/i, "Ø")) || x.label).map((x, i) => (x === ds[i].label ? N.dich(x) : x)), dai = Math.max(0, ...nhan.map((x) => x.length));
+    /* Trên thẻ các nút chia đều hết chiều ngang: tối đa 3 nút một dòng, 4 nút thì 2 dòng đều nhau, chữ dài thì ít nút hơn */
+    o.style.setProperty("--cot", Math.min(ds.length === 4 ? 2 : ds.length, dai > 13 ? 1 : dai > 7 ? 2 : 3) || 1);
     o.setAttribute("aria-label", T("Kích thước"));
     const dang = o.contains(document.activeElement);
-    o.innerHTML = ds.map((x) => `<button type="button" data-co="${esc(x.label)}" aria-pressed="${x === chon}"${x.soldOut ? ` disabled title="${esc(T("Hết hàng"))}"` : ""}>${esc(N.dich(x.label))}</button>`).join("") + (kemGia && ds.length ? `<b>${esc(so(chon.price) ? N.gia(so(chon.price)) : T("Giá liên hệ"))}</b>` : "");
+    o.innerHTML = ds.map((x, i) => `<button type="button" data-co="${esc(x.label)}" aria-pressed="${x === chon}"${x.soldOut ? ` disabled title="${esc(T("Hết hàng"))}"` : ""}>${esc(nhan[i])}</button>`).join("") + (kemGia && ds.length ? `<b>${esc(so(chon.price) ? N.gia(so(chon.price)) : T("Giá liên hệ"))}</b>` : "");
     if (dang) o.querySelector("[aria-pressed=true]")?.focus({ preventScroll: true });
   };
   const taoCo = () => { const o = document.createElement("div"); o.className = "ti-kc"; o.dataset.khongDich = ""; o.setAttribute("role", "group"); return o; };
@@ -168,9 +175,16 @@
     const ten = tenThe(t), het = hetMon(t), ds = dsCo(t);
     if (ds.length) {
       let o = t.querySelector(".ti-kc");
-      if (!o) { t.querySelector("h3").after(o = taoCo()); t.classList.add("co-kc"); }
+      if (!o) { t.querySelector("h3").before(o = taoCo()); }
       veCo(o, ten, ds);
       giaThe(t, so(coChon(ten, ds).price));
+    }
+    /* Dòng thông số nhỏ dưới tên; nhóm nào có món ghi thông số thì mọi thẻ trong nhóm đều chừa dòng này để thẳng hàng */
+    if (t.closest(".category-products")?.querySelector("[data-thong-so]")) {
+      let o = t.querySelector(".ti-ts");
+      if (!o) { o = document.createElement("p"); o.className = "ti-ts"; o.dataset.khongDich = ""; t.querySelector("h3").after(o); }
+      const chu = N.dich(t.dataset.thongSo || "");
+      if (o.textContent !== chu) o.textContent = o.title = chu;
     }
     const oGia = t.querySelector(".catalog-price");
     /* Giá càng dài chữ càng nhỏ để vừa ô */
