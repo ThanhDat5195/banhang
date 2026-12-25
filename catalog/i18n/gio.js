@@ -256,6 +256,15 @@
     }
     if (docDon()?.don.id === d.don.id) { tinhGui = "loi"; ve(); }
   };
+  /* Chống phá đơn ảo, máy chủ kiểm tra lại (dwNhan trong DonWeb.gs): số điện thoại phải có thật, ô bẫy phải trống, mỗi trình duyệt chỉ gửi được vài đơn */
+  const sdtDung = (v) => { const so = v.replace(/\D/g, ""); return so.length > 7 && so.length < 16 && !/0{7}/.test(so) && (!/^(0(?!0)|84)/.test(so) || /^(0|84)([35789]\d{8}|2\d{9})$/.test(so)) && (N.ngu !== "vi" || /^\s*(\+|0)/.test(v) || /^(84|[35789]\d{8}$)/.test(so)); };
+  const mayNay = () => {
+    try {
+      let m = localStorage.getItem("ti_may");
+      if (!m) localStorage.setItem("ti_may", m = Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => (x % 36).toString(36)).join(""));
+      return m;
+    } catch (e) { return ""; }
+  };
   const guiVe = () => {
     const s = tong(), k = (x) => (khach[x] || "").trim();
     const nd = { ten: k("ten"), app: khach.app, lh: k("lh"), lh2: k("lh2"), dc: k("dc"), gc: k("gc"), ngu: N.ngu, tien: s ? N.gia(s) : "", mon: gio.filter((m) => !m.het).map((m) => ({ ten: m.ten, loai: m.loai, n: m.n, gia: m.gia, hien: N.ngu === "vi" ? "" : tenMon(m) })) };
@@ -263,7 +272,7 @@
     /* Đơn y hệt chưa gửi xong thì gửi tiếp, không tạo đơn thứ hai */
     let d = cu && !cu.xong && cu.dau === dau && Date.now() - cu.luc < 864e5 ? cu : null;
     if (!d) {
-      d = { dau, luc: Date.now(), don: { id: Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(8)), (x) => (x % 36).toString(36)).join(""), ...nd } };
+      d = { dau, luc: Date.now(), don: { id: Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(8)), (x) => (x % 36).toString(36)).join(""), ...nd, may: mayNay(), bay: oTrang.querySelector("[name=ma2]")?.value || "", giay: Math.round(performance.now() / 1000) } };
       ghiDon(d);
       d.tin = don();
       ghiDon(d);
@@ -351,7 +360,7 @@
     f.querySelector(".nhanLh").textContent = T(nhan);
     f.querySelector(".nhanLh2").textContent = T(so ? "Email (không bắt buộc)" : "Số điện thoại (không bắt buộc)");
     f.elements.lh2.inputMode = so ? "email" : "tel";
-    const du = so ? v.replace(/\D/g, "").length >= 8 : app === "Email" ? /^\S+@\S+\.\S+$/.test(v) : v.length > 1;
+    const du = so ? sdtDung(v) : app === "Email" ? /^\S+@\S+\.\S+$/.test(v) : v.length > 1;
     o.setCustomValidity(du ? "" : T(so ? "Bạn điền số điện thoại để shop liên hệ lại nhé" : app === "Email" ? "Bạn điền địa chỉ email để shop liên hệ lại nhé" : "Bạn điền ID hoặc số điện thoại để shop liên hệ lại nhé"));
     khach.app = app;
   };
@@ -379,6 +388,7 @@
         `<label><span class="nhanLh2"></span><input name="lh2" maxlength="80" autocomplete="off"></label>` +
         o("dc", nn ? "Địa chỉ giao hàng (kèm quốc gia)" : "Địa chỉ giao hàng", `<textarea name="NAME" autocomplete="street-address" maxlength="300"></textarea>`) +
         o("gc", "Ghi chú (không bắt buộc)", `<textarea name="NAME" maxlength="500"></textarea>`) +
+        `<input name="ma2" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">` +
         `<p class="tong"></p><small class="phu"></small><button class="dat">${esc(T("Gửi đơn cho shop"))}</button><small>${esc(T("Web không thu tiền trực tuyến. Shop sẽ xác nhận đơn và cách thanh toán với bạn qua chat"))}</small>` +
         `<div class="moi"><p>${esc(T("Cần hỏi thêm về sản phẩm, giá hay cách giao hàng? Nhắn trực tiếp cho Ti-Billiards, chúng tôi luôn sẵn sàng tư vấn"))}</p><div>${(nn ? ["WhatsApp", "Telegram", "WeChat", "Messenger"] : ["Zalo", "Messenger", "WhatsApp", "Telegram", "WeChat"]).map((k) => `<button type="button" data-app="${k}">${N.bieuTuong[k] || ""}${k}</button>`).join("")}</div></div>`;
       ["ten", "lh", "lh2", "dc", "gc"].forEach((k) => { f.elements[k].value = khach[k] || ""; });
