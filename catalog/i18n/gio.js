@@ -15,6 +15,12 @@
   doc();
   const so = (s) => { const m = String(s || "").trim().match(/^(\d[\d.,]*)\s*(?:đ|₫|vnđ|vnd)?$/i); return m ? +m[1].replace(/\D/g, "") : 0; };
   const tong = () => gio.reduce((a, m) => a + (m.het ? 0 : m.gia * m.n), 0), dem = () => gio.reduce((a, m) => a + m.n, 0);
+  /* Mã giảm giá đang dùng {ma, pt}, máy chủ kiểm tra lại khi nhận đơn (DonWeb.gs) */
+  let mgg = null, mggLoi = "";
+  try { mgg = JSON.parse(sessionStorage.getItem("ti_mgg")); } catch (e) {}
+  const datMgg = (m, loi = "") => { mgg = m; mggLoi = loi; try { if (m) sessionStorage.setItem("ti_mgg", JSON.stringify(m)); else sessionStorage.removeItem("ti_mgg"); } catch (e) {} };
+  const tienGiam = (s, pt) => Math.round(s * (pt || 0) / 100), phaiTra = () => tong() - tienGiam(tong(), mgg?.pt);
+  const LOI_MA = { sai: "Mã không đúng hoặc đã hết hạn", cu: "Mã chỉ dùng cho lần mua đầu" };
   const tenMon = (m) => N.dich(m.ten) + (m.loai ? " - " + m.loai.split(", ").map(T).join(", ") : "");
 
   const kieu = document.createElement("style");
@@ -223,8 +229,8 @@
       const goc = m.ten + (m.loai ? " - " + m.loai : ""), t = tenMon(m);
       return `${i + 1}. ${t}${ngoai && t !== goc ? ` (${goc})` : ""} x ${m.n}${m.gia ? " = " + N.gia(m.gia * m.n) : ""}`;
     });
-    const s = tong(), hien = N.gia(s);
-    return [T("Chào Ti-Billiards, mình muốn đặt") + ":", ...dong, ...(s ? [`${T("Tổng tiền")}: ${hien}${hien.startsWith("$") ? ` (${vnd(s)})` : ""}`] : []), ...[["ten", "Họ và tên"], ["lh", "Liên hệ qua"], ["lh2", "Liên hệ khác"], ["dc", "Địa chỉ giao hàng"], ["gc", "Ghi chú"]].filter(([k]) => (khach[k] || "").trim()).map(([k, t]) => `${T(t)}${k === "lh" ? " " + T(khach.app) : ""}: ${khach[k].trim()}`), ...(docDon() ? [`${T("Mã đơn")}: ${soDon(docDon().don.id)}`] : []), ...(ngoai ? [`[Đơn từ web, khách nói tiếng ${N.tieng()}]`] : [])].join("\n");
+    const s = phaiTra(), hien = N.gia(s), giam = tienGiam(tong(), mgg?.pt);
+    return [T("Chào Ti-Billiards, mình muốn đặt") + ":", ...dong, ...(mgg ? [`${T("Mã giảm giá")}: ${mgg.ma} (-${mgg.pt}%)${giam ? " = -" + N.gia(giam) : ""}`] : []), ...(s ? [`${T("Tổng tiền")}: ${hien}${hien.startsWith("$") ? ` (${vnd(s)})` : ""}`] : []), ...[["ten", "Họ và tên"], ["lh", "Liên hệ qua"], ["lh2", "Liên hệ khác"], ["dc", "Địa chỉ giao hàng"], ["gc", "Ghi chú"]].filter(([k]) => (khach[k] || "").trim()).map(([k, t]) => `${T(t)}${k === "lh" ? " " + T(khach.app) : ""}: ${khach[k].trim()}`), ...(docDon() ? [`${T("Mã đơn")}: ${soDon(docDon().don.id)}`] : []), ...(ngoai ? [`[Đơn từ web, khách nói tiếng ${N.tieng()}]`] : [])].join("\n");
   };
   /* Gửi đơn về app của shop (mục Website > Đơn đặt web). Giữ lại trên máy khách tới khi máy chủ nhận được, cùng một đơn chỉ gửi một lần */
   const MAY = "https://script.google.com/macros/s/AKfycbxTFQrnAB2BxAikS0s8jC9gHJwh7bJejOyteaBe_dV8hnBLQQlfg-7N2bQhfd3IIeoiaQ/exec";
@@ -242,11 +248,23 @@
     for (let lan = 0; lan < 3; lan++) {
       try {
         const r = await goi("webDon", d.don), nay = docDon(), dung = !nay || nay.don.id === d.don.id;
+        /* Mã giảm giá không dùng được: về lại giỏ, hiện lý do và giá chưa giảm để khách tự quyết định gửi */
+        const loiMa = !r.ok && /MGG_(SAI|CU)/.exec(r.error);
+        if (loiMa && dung) {
+          tinhGui = "";
+          datMgg(null, LOI_MA[loiMa[1].toLowerCase()]);
+          try { localStorage.removeItem("ti_don"); } catch (e) {}
+          if (location.hash === "#xong") history.replaceState(null, "", location.pathname + location.search);
+          ve();
+          oTrang?.querySelector(".mgg")?.scrollIntoView({ block: "center", behavior: "instant" });
+          return;
+        }
         /* Máy chủ trả lời nhưng từ chối thì gửi lại cũng vậy */
         if (!r.ok) break;
         if (dung) {
           tinhGui = "";
           ghiDon({ ...d, xong: 1 });
+          datMgg(null);
           if (xepMon(gio.filter((m) => !m.het)) === xepMon(d.don.mon)) { gio = gio.filter((m) => m.het); luu(); } else ve();
         }
         /* Báo cho điện thoại của shop bằng một lượt gọi riêng, vì gửi thông báo có lúc rất lâu */
@@ -266,9 +284,9 @@
     } catch (e) { return ""; }
   };
   const guiVe = () => {
-    const s = tong(), k = (x) => (khach[x] || "").trim();
-    const nd = { ten: k("ten"), app: khach.app, lh: k("lh"), lh2: k("lh2"), dc: k("dc"), gc: k("gc"), ngu: N.ngu, tien: s ? N.gia(s) : "", mon: gio.filter((m) => !m.het).map((m) => ({ ten: m.ten, loai: m.loai, n: m.n, gia: m.gia, hien: N.ngu === "vi" ? "" : tenMon(m) })) };
-    const dau = JSON.stringify([nd.ten, nd.app, nd.lh, nd.lh2, nd.dc, nd.gc, nd.mon]), cu = docDon();
+    const s = phaiTra(), k = (x) => (khach[x] || "").trim();
+    const nd = { ten: k("ten"), app: khach.app, lh: k("lh"), lh2: k("lh2"), dc: k("dc"), gc: k("gc"), ngu: N.ngu, tien: s ? N.gia(s) : "", mon: gio.filter((m) => !m.het).map((m) => ({ ten: m.ten, loai: m.loai, n: m.n, gia: m.gia, hien: N.ngu === "vi" ? "" : tenMon(m) })), ...(mgg ? { mgg: mgg.ma, pt: mgg.pt } : {}) };
+    const dau = JSON.stringify([nd.ten, nd.app, nd.lh, nd.lh2, nd.dc, nd.gc, nd.mon, nd.mgg]), cu = docDon();
     /* Đơn y hệt chưa gửi xong thì gửi tiếp, không tạo đơn thứ hai */
     let d = cu && !cu.xong && cu.dau === dau && Date.now() - cu.luc < 864e5 ? cu : null;
     if (!d) {
@@ -341,13 +359,13 @@
   const oTrang = document.querySelector("[data-trang-gio]");
   /* Màn hình sau khi khách gửi đơn: /gio-hang.html#xong, tải lại trang vẫn còn */
   const veXong = (d) => {
-    const x = d.don, s = x.mon.reduce((a, m) => a + m.n * m.gia, 0), loi = !d.xong && tinhGui === "loi", nut = (viec, chu, chinh) => `<button type="button" data-xong="${viec}"${chinh ? ' class="chinh"' : ""}>${esc(T(chu))}</button>`;
+    const x = d.don, truoc = x.mon.reduce((a, m) => a + m.n * m.gia, 0), giam = tienGiam(truoc, x.pt), s = truoc - giam, loi = !d.xong && tinhGui === "loi", nut = (viec, chu, chinh) => `<button type="button" data-xong="${viec}"${chinh ? ' class="chinh"' : ""}>${esc(T(chu))}</button>`;
     oTrang.innerHTML = `<div class="ti-xong" role="status"><i class="${d.xong ? "ok" : loi ? "loi" : "cho"}">${d.xong ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : loi ? "!" : ""}</i>
       <h1>${esc(T(d.xong ? "Đặt hàng thành công" : loi ? "Chưa gửi được đơn" : "Đang gửi đơn"))}</h1>
       <p>${esc(d.xong ? `${T("Shop sẽ liên hệ lại với bạn qua")} ${T(x.app)}: ${x.lh}` : loi ? T("Bạn gửi lại hoặc nhắn trực tiếp cho shop nhé") : "")}</p>
       ${loi ? "" : `<p class="ma">${esc(T("Mã đơn"))}<b>${soDon(x.id)}</b></p>`}
       ${d.xong && /@.+\./.test(x.app === "Email" ? x.lh : x.lh2) ? `<p><small>${esc(T("Không thấy email xác nhận? Xem trong mục Thư rác"))}</small></p>` : ""}
-      <ul>${x.mon.map((m) => `<li><span>${esc(tenMon(m))} × ${m.n}</span><em>${esc(m.gia ? N.gia(m.gia * m.n) : T("Giá liên hệ"))}</em></li>`).join("")}<li class="tc"><span>${esc(T("Tổng tiền"))}</span><em>${esc(s ? N.gia(s) : T("Giá liên hệ"))}</em></li></ul>
+      <ul>${x.mon.map((m) => `<li><span>${esc(tenMon(m))} × ${m.n}</span><em>${esc(m.gia ? N.gia(m.gia * m.n) : T("Giá liên hệ"))}</em></li>`).join("")}${x.mgg ? `<li><span>${esc(x.mgg)} (−${x.pt}%)</span><em>${giam ? "−" + esc(N.gia(giam)) : ""}</em></li>` : ""}<li class="tc"><span>${esc(T("Tổng tiền"))}</span><em>${esc(s ? N.gia(s) : T("Giá liên hệ"))}</em></li></ul>
       <div>${loi ? nut("lai", "Gửi lại", 1) + nut("nhan", "Nhắn cho shop") : nut("tra", "Kiểm tra đơn hàng", 1) + nut("mua", "Tiếp tục mua hàng") + nut("nhan", "Nhắn cho shop")}</div></div>`;
   };
   const moGio = () => { if (oTrang && location.hash === "#xong") { history.pushState(null, "", location.pathname + location.search); ve(); } if (!oTrang) location.href = "/gio-hang.html" + (/[?&]lang=(\w+)/.test(location.search) ? "?lang=" + N.ngu : ""); };
@@ -363,6 +381,26 @@
     const du = so ? sdtDung(v) : app === "Email" ? /^\S+@\S+\.\S+$/.test(v) : v.length > 1;
     o.setCustomValidity(du ? "" : T(so ? "Bạn điền số điện thoại để shop liên hệ lại nhé" : app === "Email" ? "Bạn điền địa chỉ email để shop liên hệ lại nhé" : "Bạn điền ID hoặc số điện thoại để shop liên hệ lại nhé"));
     khach.app = app;
+  };
+  /* Ô mã giảm giá trên dòng tổng tiền; dùng được thì thành một dòng ghi số tiền giảm */
+  const veMgg = (h) => {
+    const giam = tienGiam(tong(), mgg?.pt), dangGo = h.querySelector("input")?.value || "";
+    h.innerHTML = mgg ? `<div class="co"><span>${esc(mgg.ma)} (−${mgg.pt}%)</span><strong>${giam ? "−" + esc(N.gia(giam)) : ""}</strong><button type="button" data-mgg="bo" aria-label="${esc(T("Xóa"))}">✕</button></div>`
+      : `<div><input maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="${esc(T("Mã giảm giá"))}" aria-label="${esc(T("Mã giảm giá"))}" value="${esc(dangGo)}"><button type="button" data-mgg="dung">${esc(T("Áp dụng"))}</button></div><p role="status">${mggLoi ? esc(T(mggLoi)) : ""}</p>`;
+  };
+  const dungMgg = async () => {
+    const h = oTrang.querySelector(".mgg"), o = h?.querySelector("input"), nut = h?.querySelector("button"), ma = (o?.value || "").replace(/\s/g, "").toUpperCase();
+    if (!ma || nut.disabled) return o?.focus();
+    nut.disabled = true;
+    nut.textContent = "…";
+    let moi = null, loi = "Chưa xem được, thử lại sau ít phút";
+    try {
+      const r = await goi("webDonTra", { mgg: ma, lh: khach.lh || "", lh2: khach.lh2 || "", may: mayNay() });
+      if (r.ok && r.data.pt) { moi = { ma, pt: r.data.pt }; loi = ""; } else if (r.ok && LOI_MA[r.data.loi]) loi = LOI_MA[r.data.loi];
+    } catch (e) {}
+    datMgg(moi, loi);
+    ve();
+    oTrang.querySelector(moi ? ".mgg button" : ".mgg input")?.focus({ preventScroll: true });
   };
   const veTrang = () => {
     if (!oTrang) return;
@@ -389,13 +427,14 @@
         o("dc", nn ? "Địa chỉ giao hàng (kèm quốc gia)" : "Địa chỉ giao hàng", `<textarea name="NAME" autocomplete="street-address" maxlength="300"></textarea>`) +
         o("gc", "Ghi chú (không bắt buộc)", `<textarea name="NAME" maxlength="500"></textarea>`) +
         `<input name="ma2" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">` +
-        `<p class="tong"></p><small class="phu"></small><button class="dat">${esc(T("Gửi đơn cho shop"))}</button><small>${esc(T("Web không thu tiền trực tuyến. Shop sẽ xác nhận đơn và cách thanh toán với bạn qua chat"))}</small>` +
+        `<div class="mgg"></div><p class="tong"></p><small class="phu"></small><button class="dat">${esc(T("Gửi đơn cho shop"))}</button><small>${esc(T("Web không thu tiền trực tuyến. Shop sẽ xác nhận đơn và cách thanh toán với bạn qua chat"))}</small>` +
         `<div class="moi"><p>${esc(T("Cần hỏi thêm về sản phẩm, giá hay cách giao hàng? Nhắn trực tiếp cho Ti-Billiards, chúng tôi luôn sẵn sàng tư vấn"))}</p><div>${(nn ? ["WhatsApp", "Telegram", "WeChat", "Messenger"] : ["Zalo", "Messenger", "WhatsApp", "Telegram", "WeChat"]).map((k) => `<button type="button" data-app="${k}">${N.bieuTuong[k] || ""}${k}</button>`).join("")}</div></div>`;
       ["ten", "lh", "lh2", "dc", "gc"].forEach((k) => { f.elements[k].value = khach[k] || ""; });
       if (!f.elements.app.value) f.elements.app[0].checked = true;
       oLienHe();
     }
-    f.querySelector(".tong").innerHTML = `<span>${esc(T("Tổng tiền"))}</span><strong>${esc(tong() ? N.gia(tong()) : T("Giá liên hệ"))}</strong>`;
+    veMgg(f.querySelector(".mgg"));
+    f.querySelector(".tong").innerHTML = `<span>${esc(T("Tổng tiền"))}</span><strong>${esc(tong() ? N.gia(phaiTra()) : T("Giá liên hệ"))}</strong>`;
     f.querySelector(".dat").disabled = gio.every((m) => m.het);
     f.querySelector(".phu").textContent = tong() && (nn || gio.some((m) => !m.gia && !m.het)) ? "(" + T(nn ? "chưa gồm món chưa có giá và phí giao hàng" : "chưa gồm món chưa có giá") + ")" : "";
   };
@@ -414,6 +453,10 @@
     oTrang.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
+      if (b.dataset.mgg) {
+        if (b.dataset.mgg === "dung") dungMgg(); else { datMgg(null); ve(); oTrang.querySelector(".mgg input")?.focus({ preventScroll: true }); }
+        return;
+      }
       if (b.dataset.xong) {
         const d = docDon(), v = b.dataset.xong;
         if (v === "tra") traDon();
@@ -439,6 +482,7 @@
     });
     oTrang.addEventListener("change", (e) => { if (e.target.dataset.i) { gio[+e.target.dataset.i].n = Math.min(999, Math.max(1, parseInt(e.target.value, 10) || 1)); luu(); } });
     oTrang.addEventListener("input", (e) => { if (e.target.name) { oLienHe(); khach[e.target.name] = e.target.value; try { sessionStorage.setItem("ti_khach", JSON.stringify(khach)); } catch (e) {} } });
+    oTrang.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches(".mgg input")) { e.preventDefault(); dungMgg(); } });
     oTrang.addEventListener("submit", (e) => { e.preventDefault(); window.tiDem?.("gio_gui"); guiVe(); });
   }
 
