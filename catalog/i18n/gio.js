@@ -337,6 +337,7 @@
       <h1>${esc(T(d.xong ? "Đặt hàng thành công" : loi ? "Chưa gửi được đơn" : "Đang gửi đơn"))}</h1>
       <p>${esc(d.xong ? `${T("Shop sẽ liên hệ lại với bạn qua")} ${T(x.app)}: ${x.lh}` : loi ? T("Bạn gửi lại hoặc nhắn trực tiếp cho shop nhé") : "")}</p>
       ${loi ? "" : `<p class="ma">${esc(T("Mã đơn"))}<b>${soDon(x.id)}</b></p>`}
+      ${d.xong && /@.+\./.test(x.app === "Email" ? x.lh : x.lh2) ? `<p><small>${esc(T("Không thấy email xác nhận? Xem trong mục Thư rác"))}</small></p>` : ""}
       <ul>${x.mon.map((m) => `<li><span>${esc(tenMon(m))} × ${m.n}</span><em>${esc(m.gia ? N.gia(m.gia * m.n) : T("Giá liên hệ"))}</em></li>`).join("")}<li class="tc"><span>${esc(T("Tổng tiền"))}</span><em>${esc(s ? N.gia(s) : T("Giá liên hệ"))}</em></li></ul>
       <div>${loi ? nut("lai", "Gửi lại", 1) + nut("nhan", "Nhắn cho shop") : nut("tra", "Kiểm tra đơn hàng", 1) + nut("mua", "Tiếp tục mua hàng") + nut("nhan", "Nhắn cho shop")}</div></div>`;
   };
