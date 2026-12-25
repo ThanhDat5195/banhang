@@ -21,30 +21,31 @@
   const datMgg = (m, loi = "") => { mgg = m; mggLoi = loi; try { if (m) sessionStorage.setItem("ti_mgg", JSON.stringify(m)); else sessionStorage.removeItem("ti_mgg"); } catch (e) {} };
   const tienGiam = (s, pt) => Math.round(s * (pt || 0) / 100), phaiTra = () => tong() - tienGiam(tong(), mgg?.pt);
   const LOI_MA = { sai: "Mã không đúng hoặc đã hết hạn", cu: "Mã chỉ dùng cho lần mua đầu" };
-  const tenMon = (m) => N.dich(m.ten) + (m.loai ? " - " + m.loai.split(", ").map(T).join(", ") : "");
+  const tenMon = (m) => N.dich(m.ten) + (m.loai ? " - " + m.loai.split(", ").map(N.dich).join(", ") : "");
 
   const kieu = document.createElement("style");
   kieu.textContent = `
-    #products .gia-lh{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px;width:100%}
-    #products .gia-lh .catalog-price{width:100%;margin:0;text-align:center;font-size:clamp(.72rem,calc(84cqi/var(--dai,11)),1.05rem);font-style:normal;white-space:nowrap}#products .gia-lh .catalog-price strong{color:#e3c581}
-    #products .gia-lh .catalog-contact{grid-column:2;width:auto;min-width:0;max-width:none;min-height:36px;margin:0;padding:4px 10px;box-sizing:border-box;border:1px solid #5a5a62;background:transparent;color:#e3c581;font-size:.92rem;font-weight:600;white-space:nowrap}
-    #products .gia-lh .catalog-contact:hover{background:#2a2a2f}
-    #products .gia-lh .catalog-contact svg{width:17px;height:17px;stroke:currentColor}
     .ti-them svg,.ti-nut-gio svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-    .ti-hang[hidden],.ti-het[hidden]{display:none!important}.ti-het{display:grid;place-items:center;width:100%;min-height:36px;margin:6px 0 0;border:1px dashed #6a6a72;border-radius:5px;box-sizing:border-box;color:#c9c9cf;font-size:.92rem;font-weight:600}.product-detail-actions .ti-het{width:min(340px,100%);min-height:46px;margin:0;border-radius:8px}
+    .ti-hang[hidden]{display:none!important}
     .ti-hang{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;width:100%;margin:6px 0 0;container-type:inline-size}
     .ti-sl{min-width:0;display:flex;justify-content:space-between;align-items:center;height:36px;box-sizing:border-box;border:1px solid #55555a;border-radius:5px;background:#111113}
     .ti-sl button{flex:1 1 27px;min-width:0;height:34px;padding:0;border:0;background:none;color:#f6f4ef;font:600 18px/1 system-ui,sans-serif;cursor:pointer}.ti-sl button:hover{color:#d9b66a}
     .ti-sl input{flex:0 1 26px;width:26px;min-width:0;height:34px;margin:0;padding:0;border:0;background:none;color:#fff;font:700 15px/1 system-ui,sans-serif;text-align:center;border-radius:0}
     .ti-them{position:relative;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;height:36px;padding:0 6px;box-sizing:border-box;border:0;border-radius:5px;background:#d9b66a;color:#17130a;font-family:inherit;font-size:.9rem;font-weight:700;line-height:1.1;white-space:nowrap;cursor:pointer}
     .ti-them:hover{background:#e8cb8a}.ti-them:focus-visible,.ti-sl :focus-visible{outline:2px solid #fff;outline-offset:1px}
-    .ti-them .ngan{display:none}.ti-them i{position:absolute;top:-7px;right:-5px;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:#fff;color:#141416;font:700 12px/19px system-ui,sans-serif;text-align:center}.ti-them i:empty{display:none}
-    @container (max-width:290px){.ti-them .dai{display:none}.ti-them .ngan{display:inline}}
-    @container (max-width:234px){#products .gia-lh .catalog-contact{padding-inline:4px;font-size:.88rem!important}#products .gia-lh .catalog-contact svg{display:none}}
-    @container (max-width:164px){.ti-them{gap:3px;padding:0 3px;font-size:.86rem}.ti-them svg{width:17px;height:17px}#products .gia-lh .catalog-contact{padding-inline:2px;font-size:.8rem!important}}
-    @container (max-width:234px){html:lang(ja) #products .gia-lh .catalog-contact{font-size:clamp(.7rem,7.2cqi,.88rem)!important}}
-    .product-detail-actions .ti-hang{width:min(340px,100%);margin:0}.product-detail-actions .ti-them span{color:inherit;font:inherit}.product-detail-actions .ti-sl,.product-detail-actions .ti-them{height:46px;border-radius:8px}.product-detail-actions .ti-sl button,.product-detail-actions .ti-sl input{height:44px}.product-detail-actions .ti-them{font-size:1rem}
-    @media(pointer:coarse){#products .ti-sl,#products .ti-them,#products .gia-lh .catalog-contact{height:40px;min-height:40px}.ti-sl button,.ti-sl input{height:38px}.ti-sl input{font-size:16px}}
+    
+    /* Khung chi tiết theo mẫu chủ shop chọn: giá, tình trạng hàng, ô chọn kích thước, rồi số lượng cạnh nút thêm vào giỏ; mọi dòng thẳng mép nhau */
+    .product-detail-actions{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;align-self:stretch!important;gap:14px!important;width:100%}
+    .product-detail-content h2[data-product-modal-name]{align-self:stretch;margin:0;padding-right:44px;text-align:left}
+    .ti-mua{display:grid;gap:12px;align-self:stretch;text-align:left}.ti-mua [hidden]{display:none!important}
+    .ti-mua .gia{color:#e3c581;font-size:1.75rem;font-weight:700;line-height:1.1}.ti-mua .gia.lh{font-size:1.2rem;font-weight:600}
+    .ti-tt{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:0 14px;box-sizing:border-box;border-radius:8px;background:#1f1f22;color:#f6f4ef;font-size:.95rem}.ti-tt::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#22c55e}.ti-tt.het::before{background:#ef4444}
+    .ti-kc{display:grid;gap:6px;color:#fff;font-size:.95rem;font-weight:600}
+    .ti-kc select{width:100%;height:44px;margin:0;padding:0 40px 0 14px;box-sizing:border-box;border:1px solid #55555a;border-radius:8px;background:#111113 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2e2e6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center/18px no-repeat;color:#fff;font-family:inherit;font-size:16px;font-weight:500;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;cursor:pointer}.ti-kc option{background:#1f1f22;color:#fff}.ti-kc option:disabled{color:#85858d}.ti-kc select:hover{border-color:#d9b66a}.ti-kc select:focus-visible{outline:2px solid #fff;outline-offset:1px}
+    .ti-mua .ti-hang{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;margin:0}
+    .ti-mua .ti-sl,.ti-mua .ti-them{height:46px;border-radius:8px}.ti-mua .ti-sl button,.ti-mua .ti-sl input{height:44px}
+    .ti-mua .ti-them{border-radius:23px;font-size:1rem}.ti-mua .ti-them span{color:inherit;font:inherit}
+    @media(pointer:coarse){.ti-sl button,.ti-sl input{height:38px}.ti-sl input{font-size:16px}}
     .ti-nut-gio{position:relative;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:#d9b66a;color:#17130a;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer}.ti-nut-gio:focus-visible{outline:2px solid #fff;outline-offset:2px}
     .ti-nut-gio b{position:absolute;top:-6px;left:-6px;min-width:21px;height:21px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#fff;color:#141416;font:700 12px/21px system-ui,sans-serif;text-align:center}.ti-nut-gio b:empty{display:none}
     html.xem-catalog .ti-nut-gio{display:none!important}
@@ -124,40 +125,72 @@
     const b = h.querySelector(".ti-them"), c = N.ngu + n;
     if (b.classList.contains("xong") || b.dataset.v === c) return;
     b.dataset.v = c;
-    b.innerHTML = `${XE}<span class="dai">${esc(T("Thêm vào giỏ"))}</span><span class="ngan">${esc(T("Thêm"))}</span><i>${n || ""}</i>`;
+    b.innerHTML = `${XE}<span>${esc(T("Thêm vào giỏ"))}</span><i>${n || ""}</i>`;
     b.setAttribute("aria-label", T("Thêm vào giỏ") + (n ? ` (${T("Trong giỏ")}: ${n})` : ""));
     const [bot, tang] = h.querySelectorAll("[data-c]");
     bot.setAttribute("aria-label", T("Bớt một"));
     tang.setAttribute("aria-label", T("Thêm một"));
     h.querySelector("input").setAttribute("aria-label", T("Số lượng"));
   };
+  /* Kích thước: mỗi cỡ một giá, trang chủ đưa danh sách vào data-kich-co của thẻ: [{label, price, soldOut}]. Cỡ khách chọn dùng chung cho thẻ và khung chi tiết */
+  const daChon = new Map();
+  const dsCo = (t) => { try { const d = JSON.parse(t?.dataset.kichCo || "[]"); return Array.isArray(d) ? d.filter((x) => x && x.label) : []; } catch (e) { return []; } };
+  const coChon = (ten, ds) => ds.find((x) => x.label === daChon.get(ten) && !x.soldOut) || ds.find((x) => !x.soldOut) || ds[0];
+  const theCo = (ten) => [...(luoi?.querySelectorAll(".product-card[data-kich-co]") || [])].find((t) => tenThe(t) === ten);
+  const hetMon = (t) => { const ds = dsCo(t); return t.hasAttribute("data-het") || (ds.length > 0 && ds.every((x) => x.soldOut)); };
+  const veCo = (o, ten, ds) => {
+    const chon = coChon(ten, ds), v = JSON.stringify([N.ngu, ten, chon?.label, ds]);
+    if (o.dataset.v === v) return;
+    o.dataset.v = v;
+    o.dataset.ten = ten;
+    o.hidden = !ds.length;
+    o.querySelector("span").textContent = `${T("Kích thước")}:`;
+    /* Cỡ hết hàng vẫn hiện trong danh sách nhưng không chọn được */
+    o.querySelector("select").innerHTML = ds.map((x) => `<option value="${esc(x.label)}"${x === chon ? " selected" : ""}${x.soldOut ? " disabled" : ""}>${esc(N.dich(x.label))}${x.soldOut ? ` (${esc(T("Hết hàng"))})` : ""}</option>`).join("");
+  };
+  /* Thẻ sản phẩm: tên, thông số, ảnh và một nút Chi tiết, không hiện giá (chủ shop chọn 25/12/2026). Giá, chọn cỡ, số lượng và đặt hàng nằm trong khung chi tiết */
   const gan = () => luoi?.querySelectorAll(".product-card").forEach((t) => {
-    let h = t.querySelector(".ti-hang");
-    if (!h) t.append(h = taoHang());
-    const ten = tenThe(t), het = t.hasAttribute("data-het"), oGia = t.querySelector(".catalog-price");
-    /* Giá càng dài chữ càng nhỏ để vừa ô */
-    if (oGia) oGia.style.setProperty("--dai", Math.max(8, oGia.textContent.trim().length));
-    h.hidden = het;
-    let nhanHet = t.querySelector(".ti-het");
-    if (het && !nhanHet) { nhanHet = document.createElement("p"); nhanHet.className = "ti-het"; nhanHet.dataset.khongDich = ""; h.after(nhanHet); }
-    if (nhanHet) { nhanHet.hidden = !het; nhanHet.textContent = T("Hết hàng"); }
-    veHang(h, gio.reduce((a, m) => a + (m.ten === ten ? m.n : 0), 0));
+    /* Dòng thông số nhỏ dưới tên; nhóm nào có món ghi thông số thì mọi thẻ trong nhóm đều chừa dòng này để thẳng hàng */
+    if (t.closest(".category-products")?.querySelector("[data-thong-so]")) {
+      let o = t.querySelector(".ti-ts");
+      if (!o) { o = document.createElement("p"); o.className = "ti-ts"; o.dataset.khongDich = ""; t.querySelector("h3").after(o); }
+      const chu = N.dich(t.dataset.thongSo || "");
+      if (o.textContent !== chu) o.textContent = o.title = chu;
+    }
+    let nut = t.querySelector(".ti-ct");
+    if (!nut) { nut = document.createElement("span"); nut.className = "ti-ct"; nut.dataset.khongDich = ""; t.append(nut); }
+    const het = hetMon(t), chu = T(het ? "Hết hàng" : "Chi tiết");
+    nut.classList.toggle("het", het);
+    if (nut.textContent !== chu) nut.textContent = chu;
   });
   const oChiTiet = document.querySelector(".product-detail-actions");
-  let hangChiTiet = null;
-  if (oChiTiet) { hangChiTiet = taoHang(); oChiTiet.querySelector(".product-detail-call")?.after(hangChiTiet); }
-  /* Khung chi tiết: món hết hàng thì thay nút thêm bằng nhãn */
-  const oTen = document.querySelector("[data-product-modal-name]"), hetChiTiet = document.createElement("p");
-  hetChiTiet.className = "ti-het";
-  hetChiTiet.dataset.khongDich = "";
+  const oTen = document.querySelector("[data-product-modal-name]");
+  let hangChiTiet = null, mua = null;
+  if (oChiTiet && oTen) {
+    mua = document.createElement("div");
+    mua.className = "ti-mua";
+    mua.dataset.khongDich = "";
+    mua.innerHTML = `<b class="gia"></b><p class="ti-tt"></p><label class="ti-kc" hidden><span></span><select></select></label>`;
+    hangChiTiet = taoHang();
+    mua.append(hangChiTiet);
+    /* Khối mua hàng đứng ngay dưới tên, bài mô tả xuống dưới, để điện thoại thấy giá và nút mua trước */
+    const moTa = document.querySelector("[data-product-modal-description]"), cacLoai = document.querySelector("[data-product-modal-variants]");
+    if (moTa) { moTa.before(mua); if (cacLoai) mua.before(cacLoai); } else oChiTiet.prepend(mua);
+    mua.querySelector("select").addEventListener("change", (e) => { daChon.set(mua.querySelector(".ti-kc").dataset.ten, e.target.value); veHet(); });
+  }
   const veHet = () => {
-    if (!hangChiTiet || !oTen || !luoi) return;
-    const ten = N.chuGoc(oTen).trim(), het = !!ten && [...luoi.querySelectorAll(".product-card[data-het]")].some((t) => tenThe(t) === ten);
+    if (!mua || !luoi) return;
+    const ten = N.chuGoc(oTen).trim(), het = !!ten && [...luoi.querySelectorAll(".product-card")].some((t) => hetMon(t) && tenThe(t) === ten), ds = dsCo(theCo(ten)), oGia = document.querySelector("[data-product-modal-price]");
+    veCo(mua.querySelector(".ti-kc"), ten, ds);
+    /* Giá theo cỡ đang chọn; món không có cỡ thì theo giá của món */
+    const gia = so(ds.length ? coChon(ten, ds).price : N.chuGoc(oGia)), o = mua.querySelector(".gia"), tt = mua.querySelector(".ti-tt");
+    o.textContent = gia ? N.gia(gia) : T("Giá liên hệ");
+    o.classList.toggle("lh", !gia);
     hangChiTiet.hidden = het;
-    hetChiTiet.hidden = !het;
-    hetChiTiet.textContent = T("Hết hàng");
+    tt.classList.toggle("het", het);
+    tt.textContent = T(het ? "Hết hàng" : "Còn hàng");
   };
-  if (hangChiTiet && oTen) { hangChiTiet.after(hetChiTiet); new MutationObserver(veHet).observe(oTen, { childList: true, characterData: true, subtree: true }); }
+  if (mua) new MutationObserver(veHet).observe(oTen, { childList: true, characterData: true, subtree: true });
 
   const ve = () => {
     gan();
@@ -190,19 +223,18 @@
     const o = h.querySelector("input"), nut = e.target.closest("button");
     if (!nut) return;
     if (nut.dataset.c) { o.value = Math.min(999, Math.max(1, soLuong(h) + +nut.dataset.c)); return; }
-    const the = h.closest(".product-card"), n = soLuong(h);
+    const n = soLuong(h), ten = N.chuGoc(oTen).trim(), co1 = coChon(ten, dsCo(theCo(ten))), anh = document.querySelector("[data-product-modal-image]");
+    const loai = (co1 ? [co1.label] : []).concat([...document.querySelectorAll("[data-product-modal-variants] button.active")].map((x) => N.chuGoc(x.querySelector("span")) || x.textContent.trim())).join(", ");
+    const mon = { ten, loai, gia: so(co1 ? co1.price : N.chuGoc(document.querySelector("[data-product-modal-price]"))), anh: anh?.src || "" };
+    o.value = 1;
     nut.classList.add("xong");
     nut.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>${esc(T("Đã thêm"))}</span>`;
-    o.value = 1;
     setTimeout(() => { nut.classList.remove("xong"); nut.dataset.v = ""; ve(); }, 1200);
-    bay(the ? the.querySelector("img") : document.querySelector("[data-product-modal-image]"));
-    if (the) return them({ ten: tenThe(the), loai: "", gia: so(N.chuGoc(the.querySelector(".catalog-price strong"))), anh: the.querySelector("img")?.src || "" }, n);
-    const loai = [...document.querySelectorAll("[data-product-modal-variants] button.active")].map((x) => N.chuGoc(x.querySelector("span")) || x.textContent.trim()).join(", ");
-    them({ ten: N.chuGoc(document.querySelector("[data-product-modal-name]")).trim(), loai, gia: so(N.chuGoc(document.querySelector("[data-product-modal-price]"))), anh: document.querySelector("[data-product-modal-image]")?.src || "" }, n);
+    bay(anh);
+    them(mon, n);
   }, true);
   document.addEventListener("focusin", (e) => { if (e.target.matches?.(".ti-sl input")) e.target.select(); });
   document.addEventListener("change", (e) => { const h = e.target.closest?.(".ti-hang"); if (h) e.target.value = soLuong(h); });
-  luoi?.addEventListener("keydown", (e) => { if (e.target.closest(".ti-hang")) e.stopPropagation(); }, true);
 
   /* Ảnh món bay vào giỏ rồi nút giỏ rung nhẹ */
   const rung = () => [nutDau, nutGio].forEach((b) => { b.classList.remove("ti-rung"); void b.offsetWidth; b.classList.add("ti-rung"); });
@@ -445,8 +477,11 @@
       gio.forEach((m) => {
         const p = (d.products || []).find((x) => String(x.name || "").trim() === m.ten);
         if (!p) return;
-        m.het = !!p.soldOut;
-        if (!m.loai) m.gia = +String(p.price || "").replace(/\D/g, "") || 0;
+        const cac = p.sizes || [], cua = cac.find((x) => x.label === m.loai.split(", ")[0]);
+        m.het = !!(p.soldOut || cua?.soldOut);
+        /* Món có nhiều cỡ: giá theo cỡ đã chọn. Cỡ không còn bán hoặc bỏ vào giỏ từ trước khi có cỡ thì để giá liên hệ */
+        if (cac.length) m.gia = so(cua?.price);
+        else if (!m.loai) m.gia = +String(p.price || "").replace(/\D/g, "") || 0;
       });
       luu();
     }).catch(() => {});
