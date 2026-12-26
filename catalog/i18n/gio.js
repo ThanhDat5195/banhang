@@ -293,6 +293,18 @@
   const goi = async (action, data) => (await fetch(MAY, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, data }), keepalive: true })).json();
   /* Shop nhận đơn rồi thì giỏ về trống, trừ khi khách đã đổi món trong giỏ */
   const xepMon = (l) => JSON.stringify(l.map((m) => [m.ten, m.loai, m.n]));
+  /* Báo điện thoại của shop và gửi email cho khách bằng một lượt gọi riêng, vì có lúc rất lâu. Rớt mạng thì gọi lại, khách tắt trang thì lần sau mở web gọi tiếp (máy chủ chỉ báo mỗi đơn một lần) */
+  const baoShop = async (d) => {
+    for (let lan = 0; lan < 3; lan++) {
+      try {
+        if ((await goi("webDonBao", { id: d.don.id })).ok) {
+          if (docDon()?.don.id === d.don.id) ghiDon({ ...d, bao: 1 });
+          return;
+        }
+      } catch (e) {}
+      await new Promise((ok) => setTimeout(ok, 4000 * (lan + 1)));
+    }
+  };
   const chuyen = async (d) => {
     tinhGui = "gui";
     for (let lan = 0; lan < 3; lan++) {
@@ -317,8 +329,7 @@
           datMgg(null);
           if (xepMon(gio.filter((m) => !m.het)) === xepMon(d.don.mon)) { gio = gio.filter((m) => m.het); luu(); } else ve();
         }
-        /* Báo cho điện thoại của shop bằng một lượt gọi riêng, vì gửi thông báo có lúc rất lâu */
-        goi("webDonBao", { id: d.don.id }).catch(() => {});
+        baoShop({ ...d, xong: 1 });
         return;
       } catch (e) { if (lan < 2) await new Promise((ok) => setTimeout(ok, 3000 * (lan + 1))); }
     }
@@ -356,6 +367,7 @@
     /* Đơn gửi từ bản web cũ (chưa có tin): shop đã nhận mà giỏ còn y nguyên thì dọn giỏ, một lần */
     if (cu?.xong && cu.tin === undefined && xepMon(gio) === xepMon(cu.don.mon)) { gio = []; try { localStorage.setItem("ti_gio", "[]"); } catch (e) {} }
     /* Không nhớ đơn trên máy khách (chủ shop yêu cầu): shop đã nhận thì xóa, chỉ giữ khi khách còn ở màn hình đặt hàng thành công */
+    if (cu?.xong && !cu.bao && Date.now() - cu.luc < 36e5) baoShop(cu);
     if (cu?.xong && location.hash !== "#xong") try { localStorage.removeItem("ti_don"); } catch (e) {}
   }
   /* Thẻ kết quả tra đơn: mã, ngày, tình trạng, 4 bước giao hàng (đơn hủy thì không có), món, mã vận đơn */
