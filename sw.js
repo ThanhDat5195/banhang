@@ -1,7 +1,7 @@
 // Lưu sẵn giao diện app để mở được khi không có mạng.
 // Khi sửa app, tăng số phiên bản này để máy tải bản mới.
-var VER = 'banhang-v284';
-var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+var VER = 'banhang-v285';
+var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './badge-96.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
@@ -82,7 +82,7 @@ function nhacThu() {
           var body = ds.length ? ds.map(function (x) { return (x.loai === 'hẹn' ? '⏰ ' + (x.gio ? x.gio + ' ' : '') : '📝 ') + x.text; }).join('\n')
             : 'Ngày mai có ' + (r.n || 1) + ' ghi chú / hẹn. Bấm để xem.';
           return self.registration.showNotification('📅 Ngày mai ' + String(r.ngay || '').slice(0, 5), {
-            body: body, tag: 'bh-nhac-' + r.luc, icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [200, 100, 200], requireInteraction: true
+            body: body, tag: 'bh-nhac-' + r.luc, icon: 'icon-192.png', badge: 'badge-96.png', vibrate: [200, 100, 200], requireInteraction: true
           }).then(function () { return true; });
         });
       });
@@ -107,13 +107,14 @@ function dwThu() {
           cs.forEach(function (c) { try { c.postMessage({ bao: 'moi' }); } catch (x) {} });
           return dwDocSo().then(function (n) { return dwGhiSo(n + 1); });
         }).then(function () {
-          return self.registration.showNotification('🛒 Đơn đặt web', { body: 'Có đơn đặt từ web. Bấm để xem.', tag: 'bh-dweb-' + r.luc, renotify: true, icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [200, 100, 200] });
+          return self.registration.showNotification('🛒 Đơn đặt web', { body: 'Có đơn đặt từ web. Bấm để xem.', tag: 'bh-dweb-' + r.luc, renotify: true, icon: 'icon-192.png', badge: 'badge-96.png', vibrate: [200, 100, 200] });
         }).then(function () { return true; });
       });
     });
   }).catch(function () { return false; });
 }
 self.addEventListener('push', function (e) {
+  e.waitUntil(caches.open('bh-bao').then(function (c) { return c.put('./__push_luc', new Response(String(Date.now()))); }).catch(function () {}));
   var apple = /iPhone|iPad|iPod|Macintosh/.test(self.navigator.userAgent || '');
   e.waitUntil(Promise.all([nhacThu().catch(function () { return false; }), dwThu()]).then(function (la) { if (la[0] || la[1] === true) return; return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
     var dangXem = cs.some(function (c) { return c.visibilityState === 'visible'; });
@@ -124,7 +125,7 @@ self.addEventListener('push', function (e) {
       return baoGhi(n).then(function () {
         return self.registration.showNotification('Ann-Store', {
           body: la[1] === 'chuaRo' ? 'Có đơn web hoặc tin nhắn mới. Bấm để xem.' : n > 1 ? 'Bạn có ' + n + ' tin nhắn mới' : 'Bạn có tin nhắn mới',
-          tag: 'bh-chat', renotify: true, icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [120, 60, 120]
+          tag: 'bh-chat', renotify: true, icon: 'icon-192.png', badge: 'badge-96.png', vibrate: [120, 60, 120]
         });
       });
     });

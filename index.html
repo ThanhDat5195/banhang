@@ -871,9 +871,13 @@ function NetErr(m){var e=new Error(m);e.net=true;return e}
 async function api(action,data,id){
   var c=cfg(); if(!c.url||!c.key) throw new Error("Chưa cài đặt kết nối. Bấm ⚙ để nhập link và mã.");
   var res;
-  try{ res=await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:c.key,action:action,data:data,id:id}),redirect:"follow"}) }
+  /* Lượt hỏi tin bị treo (điện thoại vừa ngủ dậy) thì bỏ sau vài giây, để lượt hỏi sau chạy tiếp ngay */
+  var cho={ver:10000,docTin:15000,load:60000}[action],ac=cho&&window.AbortController?new AbortController():null,hen=ac&&setTimeout(function(){ac.abort()},cho);
+  try{
+  try{ res=await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:c.key,action:action,data:data,id:id}),redirect:"follow",signal:ac?ac.signal:undefined}) }
   catch(e){ throw NetErr("Không có mạng") }
   var j; try{ j=await res.json() }catch(e){ throw NetErr("Máy chủ Google không trả lời đúng ("+res.status+")") }
+  }finally{clearTimeout(hen)}
   if(!j.ok) throw new Error(j.error||"Lỗi không rõ");
   if(!{load:1,ver:1,docTin:1,guiTin:1,lichSu:1,inxa:1,dangKyBao:1,web:1,webSp:1}[action]&&action!=="donWeb"){try{rtPing(action,data,id)}catch(e){}}
   return j.data;
@@ -1198,7 +1202,7 @@ function lichNhac(){try{if(!DB||!DB.lich)return;lichSW();var n=new Date(),ds=Str
   var da={};try{da=JSON.parse(localStorage.getItem("bh_lich_nhac"))||{}}catch(e){}
   DB.lich.forEach(function(x){if(x.loai!=="hẹn"||x.xong||x.ngay!==ds||!x.gio||x.gio>hm||da[x.id])return;da[x.id]=1;
     try{baoChuong(1)}catch(e){}toast("⏰ Hẹn "+x.gio+": "+x.text.slice(0,80),10000);
-    (async function(){try{if(!("Notification" in window)||Notification.permission!=="granted")return;var o={body:x.text.slice(0,120),tag:"bh-hen-"+x.id,icon:"icon-192.png",badge:"icon-192.png"};var reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.showNotification("⏰ Hẹn lúc "+x.gio,o);else new Notification("⏰ Hẹn lúc "+x.gio,o)}catch(e){}})()});
+    (async function(){try{if(!("Notification" in window)||Notification.permission!=="granted")return;var o={body:x.text.slice(0,120),tag:"bh-hen-"+x.id,icon:"icon-192.png",badge:"badge-96.png"};var reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.showNotification("⏰ Hẹn lúc "+x.gio,o);else new Notification("⏰ Hẹn lúc "+x.gio,o)}catch(e){}})()});
   localStorage.setItem("bh_lich_nhac",JSON.stringify(da))}catch(e){}}
 setInterval(lichNhac,30000);setTimeout(lichNhac,4000);
 function lichMo(key){var y=+key.slice(0,4),m=+key.slice(5,7);var dl=$("dlg"),chon="",sua=null;
@@ -1346,11 +1350,17 @@ function dwTom(t){if(!t||isNV())return;var cu=null;try{cu=localStorage.getItem("
   var doi=t.moi!==DW.tom.moi||t.luc!==DW.tom.luc;DW.tom=t;if(doi){dwSo();drawChatBadge()}
   if(t.luc>(+cu||0)){try{localStorage.setItem("dw_luc",t.luc)}catch(e){}if(t.moi&&(cu!==null||Date.now()-t.luc<6e5)){baoChuong();if(document.hidden)dwHe(t.luc);else toast("🛒 Có đơn đặt từ web",6000)}}
   if(doi&&S.view==="dweb")dwTai()}
-async function dwHe(luc){try{if(!("Notification" in window)||Notification.permission!=="granted")return;var o={body:"Có đơn đặt từ web. Bấm để xem.",tag:"bh-dweb-"+luc,renotify:true,icon:"icon-192.png",badge:"icon-192.png"};
+async function dwHe(luc){try{if(!("Notification" in window)||Notification.permission!=="granted")return;var o={body:"Có đơn đặt từ web. Bấm để xem.",tag:"bh-dweb-"+luc,renotify:true,icon:"icon-192.png",badge:"badge-96.png"};
   var reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.showNotification("🛒 Đơn đặt web",o);else new Notification("🛒 Đơn đặt web",o)}catch(e){}}
 /* Máy này chưa bật thông báo thì hiện nút bật ngay ở đây; bật xong máy chủ gửi thử một thông báo */
 async function dwBaoNut(){var o=$("dwBaoO");if(!o)return;if(isNV()||MODE==="demo"||(!baoHoTro()&&!baoIOS())){o.innerHTML="";return}
-  if(baoHoTro()&&Notification.permission==="granted"&&await baoSub()){o.innerHTML="";return}
+  if(baoHoTro()&&Notification.permission==="granted"&&await baoSub()){
+    /* Đã bật mà đơn gần nhất không báo tới máy này: chỉ cách sửa */
+    var tu=+localStorage.getItem("bh_push_tu")||0;if(!tu)try{localStorage.setItem("bh_push_tu",tu=Date.now())}catch(e){}
+    var l=DW.tom.luc||0,hong=l>tu&&Date.now()-l>12e4&&Date.now()-l<864e5&&performance.now()>2e4&&await baoNhanLuc()<l;
+    if(!hong){o.innerHTML="";clearTimeout(DW.hen);DW.hen=setTimeout(function(){if(S.view==="dweb")dwBaoNut()},3e4);return}
+    o.innerHTML='<div class="msg info dwBn">🔔 <span>Đơn lúc '+hhmm(new Date(l))+' không báo được tới máy này</span><button class="btn p">Sửa</button></div>';
+    o.querySelector("button").onclick=async function(){this.disabled=true;try{await baoLamMoi();var ua=onbUA();if(ua.android)onbPin(ua);else toast("✓ Đã đăng ký lại, chờ vài giây sẽ có thông báo thử",6000)}catch(e){toast("⚠ Chưa được: "+(e&&e.message||e),6000)}o.innerHTML=""};return}
   var chan=baoHoTro()&&Notification.permission==="denied",ios=!baoHoTro();
   o.innerHTML='<div class="msg info dwBn">🔔 <span>'+(ios?'Muốn iPhone báo đơn mới: mở bằng Safari, bấm Chia sẻ ⬆, chọn <b>Thêm vào MH chính</b>, rồi mở app từ biểu tượng đó.':chan?'Máy đang chặn thông báo của app. Vào Cài đặt máy › Thông báo, cho phép app.':'Máy này chưa bật báo đơn mới')+'</span>'+(ios||chan?'':'<button class="btn p">Bật</button>')+'</div>';
   var b=o.querySelector("button");if(b)b.onclick=async function(){b.disabled=true;try{if(await Notification.requestPermission()==="granted"){await baoDangKy(true);toast("✓ Đã bật, chờ vài giây sẽ có thông báo thử",6000)}}catch(e){toast("⚠ Chưa bật được: "+(e&&e.message||e),6000)}dwBaoNut()}}
@@ -2701,7 +2711,7 @@ function baoChuong(thu){if(!thu&&!baoCfg().am)return;
   try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}}
 function baoBadge(n){try{if(navigator.setAppBadge){if(n)navigator.setAppBadge(n);else navigator.clearAppBadge()}}catch(e){}}
 async function baoHe(m){try{if(!("Notification" in window)||Notification.permission!=="granted")return;
-  var tit="💬 "+m.from,o={body:String(m.text||m.ref||"").slice(0,120),tag:"bh-chat",renotify:true,icon:"icon-192.png",badge:"icon-192.png"};
+  var tit="💬 "+m.from,o={body:String(m.text||m.ref||"").slice(0,120),tag:"bh-chat",renotify:true,icon:"icon-192.png",badge:"badge-96.png"};
   var reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.showNotification(tit,o);else new Notification(tit,o)}catch(e){}}
 function b64uBytes(s){s=String(s).replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function baoIOS(){return /iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
@@ -2717,6 +2727,9 @@ async function baoDangKy(thu){
   var ep=sub.toJSON().endpoint;await srv("dangKyBao",{sub:{endpoint:ep},ten:myName(),thu:thu?1:0});
   try{localStorage.setItem("bh_bao_ep",ep+"|"+Date.now())}catch(e){}
   return sub}
+/* Giờ gần nhất máy này thật sự nhận được thông báo đẩy, sw.js ghi lại */
+async function baoNhanLuc(){try{var r=await (await caches.open("bh-bao")).match("./__push_luc");return r?+(await r.text())||0:0}catch(e){return 0}}
+async function baoLamMoi(){var s=await baoSub();if(s)await s.unsubscribe();await baoDangKy(true);try{localStorage.setItem("bh_push_tu",Date.now())}catch(e){}}
 async function baoTuDong(){try{if(!baoHoTro()||Notification.permission!=="granted"||!BAO.vapid||MODE==="demo")return;var sub=await baoSub(),o=String(localStorage.getItem("bh_bao_ep")||"").split("|");
   /* Máy từng bật mà trình duyệt đã bỏ đăng ký thì tự đăng ký lại */
   if(!sub&&!o[0])return;if(sub&&o[0]===sub.endpoint&&Date.now()-Number(o[1]||0)<864e5)return;await baoDangKy(false)}catch(e){}}
@@ -2738,9 +2751,11 @@ function bindBaoCard(){if(!$("baoBat"))return;
     if(!baoHoTro()){ms("info",baoIOS()?"Hãy thêm app ra màn hình chính (hướng dẫn ở trên), mở app từ biểu tượng đó rồi bấm lại.":"Trình duyệt này chưa hỗ trợ thông báo đẩy. Hãy dùng Chrome. Chuông và rung vẫn chạy khi app đang mở.");return}
     try{var r=await Notification.requestPermission();
       if(r!=="granted"){ms("err","Máy chưa cho phép. Vào Cài đặt điện thoại › Thông báo, cho phép app rồi bấm lại.");return}
-      ms("info","Đang bật…");await baoDangKy(thu);ms("ok",thu?"Đã gửi thử. Vài giây nữa máy sẽ hiện thông báo (khoá màn hình để thấy rõ).":"Đã bật. Khi có tin nhắn mới, máy sẽ kêu và hiện thông báo.")}
+      ms("info","Đang bật…");var t0=Date.now();if(thu)await baoLamMoi();else await baoDangKy(false);ms("ok",thu?"Đã gửi thử, đang chờ máy nhận…":"Đã bật. Khi có tin nhắn mới, máy sẽ kêu và hiện thông báo.")}
     catch(e){ms("err","Lỗi: "+(e&&e.message||e))}
-    setTimeout(refreshBaoCard,4000)}
+    if(!thu){setTimeout(refreshBaoCard,4000);return}
+    for(var i=0;i<20;i++){await new Promise(function(ok){setTimeout(ok,1000)});if(await baoNhanLuc()>=t0){ms("ok","✓ Máy đã nhận. Nếu không thấy hiện, mở Cài đặt điện thoại › Thông báo, bật cho app và Chrome.");return}}
+    ms("err","Máy chưa nhận được sau 20 giây. Bấm \"Hướng dẫn cho máy này\" rồi thử lại.")}
   $("baoBat").onclick=function(){bat(false)};
   $("baoGuiThu").onclick=function(){bat(true)}}
 var CAI_EV=null,ONB_DA=0;
@@ -2786,11 +2801,11 @@ function onbIOS(){var d=onbShow('<div style="font-size:20px;font-weight:700">�
     onbBuoc(3,'Ra màn hình chính, mở app <b>Ann-Store</b> từ biểu tượng mới. App sẽ hỏi bật thông báo.')+
     '<div class="mute" style="font-size:13px;margin-top:6px">Cần iOS 16.4 trở lên. Nếu không thấy nút Chia sẻ, hãy mở link này bằng Safari.</div>'+onbNut("onbX","Đã hiểu",true));
   $("onbX").onclick=function(){onbSet({ios:Date.now(),hoi:Date.now()});onbClose()}}
-function onbPin(ua){var ds=ONB_PIN[ua.hang]||ONB_PIN[""];
+function onbPin(ua){var ds=(ONB_PIN[ua.hang]||ONB_PIN[""]).concat(baoDaCai()?['Làm lại y như vậy với app <b>Ann-Store</b> (điện thoại coi đây là một app riêng).']:[]);
   var d=onbShow('<div style="font-size:20px;font-weight:700">🔋 Để thông báo tới cả khi máy ngủ</div><div class="mute" style="margin-top:6px;line-height:1.5">Máy '+ONB_TEN[ua.hang]+' hay tắt Chrome khi tắt màn hình. Làm 1 lần:</div>'+
     ds.map(function(t,i){return onbBuoc(i+1,t)}).join("")+(ua.edge||ua.samsungBr?onbBuoc(ds.length+1,"Nên dùng <b>Chrome</b> để nhận thông báo ổn định nhất."):"")+
     onbNut("onbThu","Gửi thử thông báo",true)+onbNut("onbX","Xong"));
-  $("onbThu").onclick=async function(){try{await baoDangKy(true);toast("Đã gửi. Tắt màn hình chờ vài giây")}catch(e){toast("Lỗi: "+(e&&e.message||e))}};
+  $("onbThu").onclick=async function(){var b=this,t0=Date.now();b.disabled=true;b.textContent="Đang chờ máy nhận…";try{await baoLamMoi();for(var i=0;i<20&&await baoNhanLuc()<t0;i++)await new Promise(function(ok){setTimeout(ok,1000)});b.textContent=await baoNhanLuc()>=t0?"✓ Máy đã nhận. Gửi thử lại":"Chưa nhận được. Gửi thử lại"}catch(e){b.textContent="Gửi thử lại";toast("Lỗi: "+(e&&e.message||e))}b.disabled=false};
   $("onbX").onclick=function(){onbSet({pin:Date.now()});onbClose()}}
 function onbBat(ua){var d=onbShow('<div style="font-size:20px;font-weight:700">🔔 Bật thông báo tin nhắn?</div><div class="mute" style="margin-top:6px;line-height:1.5">Có tin nhắn mới là điện thoại kêu, kể cả khi app đang tắt. Thông báo chỉ ghi "Bạn có tin nhắn mới", không lộ nội dung.</div>'+
     '<div id="onbMsg" style="margin-top:10px"></div>'+onbNut("onbOk","Bật thông báo",true)+onbNut("onbX","Để sau"));
@@ -2856,8 +2871,8 @@ async function nvDo(data,okText){var m=$("nvMsg");m.className="msg info";m.textC
   ta.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!("ontouchstart" in window)){e.preventDefault();sendChat()}});
   $("chatList").onclick=function(e){var r=e.target.closest("[data-oref]");if(r){var o=DB.orders.filter(function(x){return x.key===r.getAttribute("data-oref")})[0];if(o)openOrder(o);else toast("Đơn này không còn trong sổ hoặc anh/chị không xem được.");return}
     var q=e.target.closest("[data-retry-msg]");if(q){var m=CHAT_PEND.filter(function(x){return x.id===q.getAttribute("data-retry-msg")})[0];if(m)trySend(m)}};
-  setInterval(function(){var gap=S.view==="chat"?(RT.on?10:3):(RT.on?30:15);if(Date.now()-CHAT_LASTPOLL>=gap*1000)pollChat()},2000);
-  document.addEventListener("visibilitychange",function(){if(!document.hidden){rtLai();CHAT_LASTPOLL=0;pollChat()}});
+  setInterval(function(){var gap=S.view==="chat"?(RT.on?10:3):S.view==="dweb"?6:(RT.on?30:15);if(Date.now()-CHAT_LASTPOLL>=gap*1000)pollChat()},2000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden){rtLai();CHAT_LASTPOLL=0;pollChat();if(S.view==="dweb")dwTai()}});
 })();
 
 /* ---------- Danh bạ khách hàng + chia vùng theo địa chỉ ---------- */
@@ -3740,14 +3755,14 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "284"; var APP_DATE = "26/12/2026";
+var APP_VER = "285"; var APP_DATE = "26/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
   if(VER_OK===false&&now-VER_BAD>600000)VER_OK=null;
   if(VER_OK===false){if(now-FULL_T>=20000){FULL_T=now;refresh(true)}return}
   if(now-VER_T<4000)return;VER_T=now;VER_BUSY=1;
-  try{var r=await api("ver");VER_OK=true;var v=r&&r.v?String(r.v):"";if(v&&v!==String(DB.v||"")){FULL_T=now;refresh(true)}
+  try{var r=await api("ver");VER_OK=true;if(r&&r.dw)dwTom(r.dw);var v=r&&r.v?String(r.v):"";if(v&&v!==String(DB.v||"")){FULL_T=now;refresh(true)}
     else if(now-FULL_T>=300000){FULL_T=now;refresh(true)}}
   catch(e){if(!e.net){VER_OK=false;VER_BAD=now}}finally{VER_BUSY=0}},1000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine&&cfg().key){FULL_T=Date.now();refresh(true)}});
