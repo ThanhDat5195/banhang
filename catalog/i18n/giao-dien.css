@@ -207,10 +207,10 @@ body:has(.trang-gio,.contact-page) .floating-contact{display:none!important}
 /* Hình trong khung chi tiết tự phóng nhẹ, lướt qua lại; nhấn giữ thì dừng. Đang xem thử: chỉ chạy khi có ?xem=chuyendong */
 @keyframes ti-luot{0%,8%{transform:none}28%{transform:perspective(900px) rotateY(9deg) scale(1.28) translate(9%,7%)}50%{transform:perspective(900px) rotateY(-9deg) scale(1.28) translate(-9%,5%)}72%{transform:perspective(900px) rotateX(-5deg) scale(1.2) translate(0,-8%)}92%,100%{transform:none}}
 .xem-chuyen-dong .product-detail-modal.is-open [data-product-modal-image]{animation:ti-luot 14s ease-in-out .6s infinite;will-change:transform}.xem-chuyen-dong .product-detail-media:active [data-product-modal-image]{animation-play-state:paused}
-/* Chữ hàng menu to hơn, vẫn một hàng và không chạm logo */
-html .site-header .nav a{font-size:17px!important}
-@media(max-width:1360px){html .site-header .nav a{font-size:15.5px!important}}
-@media(max-width:1199px){html .site-header .nav a{font-size:14px!important}}
+/* Chữ hàng menu: một hàng, không chạm logo (khách sửa nhỏ lại 26/12) */
+html .site-header .nav a{font-size:15px!important}
+@media(max-width:1360px){html .site-header .nav a{font-size:14.5px!important}}
+@media(max-width:1199px){html .site-header .nav a{font-size:13.5px!important}}
 @media(min-width:721px) and (max-width:1000px){html .site-header .nav a{font-size:min(13.5px,1.55vw)!important}}
 @media(max-width:720px){html .site-header .nav a{font-size:min(15.2px,3.6vw)!important}}
 /* Trang giỏ hàng: máy tính đã có nút chat nổi bên phải nên bỏ hàng nút dưới lời mời hỏi thêm; điện thoại không có nút nổi ở trang này nên giữ */
