@@ -143,18 +143,18 @@
     .ti-ngu{cursor:pointer}.ti-ngu:hover,.ti-ngu[aria-expanded=true]{border-color:#8a8a92;background:#26262a}.ti-ngu:focus-visible{outline:2px solid #fff;outline-offset:2px}
     .ti-ngu .mui{width:14px;height:14px;stroke-width:2.4;transition:transform .15s}.ti-ngu[aria-expanded=true] .mui{transform:rotate(180deg)}
     .ti-bang{position:fixed;z-index:9000;width:232px;max-height:calc(100dvh - 80px);overflow:auto;box-sizing:border-box;padding:10px;border:1px solid #4a4a52;border-radius:14px;background:#111113;color:#f6f4ef;box-shadow:0 16px 44px rgba(0,0,0,.7);font:600 15px/1.2 "Saira",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-    .ti-bang[hidden]{display:none}.ti-bang p{margin:4px 8px 8px;color:#b9b5ac;font-size:13px;font-weight:500}.ti-bang .ng+p{margin-top:12px;padding-top:12px;border-top:1px solid #303034}
+    .ti-bang.nho{width:160px}.ti-bang[hidden]{display:none}.ti-bang p{margin:4px 8px 8px;color:#b9b5ac;font-size:13px;font-weight:500}
     .ti-bang button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
     .ti-bang .ng{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:5px 8px;border-radius:9px;text-align:left}.ti-bang .ng span{flex:1}
     .ti-bang .ng i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid #4a4a50;box-sizing:border-box;font-size:12px;font-style:normal;font-weight:700;color:#d6d6db}
     .ti-bang .ng svg{width:20px;height:20px;fill:none;stroke:#d9b66a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
     .ti-bang .ng:hover{background:#242427}.ti-bang .ng[aria-pressed=true]{background:rgba(217,182,106,.16);color:#fff}.ti-bang .ng[aria-pressed=true] i{background:#d9b66a;border-color:#d9b66a;color:#17130a}.ti-bang .ng[aria-pressed=true] svg{visibility:visible}
-    .ti-bang .tt{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:10px;background:#222225}.ti-bang .tt button{min-height:42px;border-radius:7px}.ti-bang .tt button:hover{background:#333338}.ti-bang .tt button[aria-pressed=true]{background:#d9b66a;color:#17130a}
     .ti-bang button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
     .header-tools .header-search{min-width:0}
-    .top-bar>.ti-ngu{height:27px;margin-left:auto;margin-right:18px;padding:0 9px;border-radius:7px;font-size:13px}.top-bar>.ti-ngu svg:first-child{width:16px;height:16px}
+    .top-bar>.ti-ngu{height:27px;margin-left:auto;margin-right:18px;padding:0 9px;border-radius:7px;font-size:13px}.top-bar>.ti-ngu svg:first-child{width:16px;height:16px}.top-bar>.ti-tien{margin-right:6px}.top-bar>.ti-tien+.ti-ngu{margin-left:0}
+    .ti-tien i{font-style:normal;font-weight:700;color:#d9b66a}@media(min-width:721px) and (max-width:1500px){.top-bar>.ti-ngu{margin-right:12px;padding:0 7px}.top-bar>.ti-tien{margin-right:6px}.ti-tien i{display:none}}
     .top-bar>.top-address{flex:0 1 auto;width:auto;min-width:0;margin-left:0}.top-bar>.top-address>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    @media(max-width:720px){.site-header>.ti-ngu{position:absolute;top:12px;right:12px;height:44px;z-index:2}}
+    @media(max-width:720px){.site-header>.ti-ngu{position:absolute;top:12px;right:12px;height:44px;z-index:2}.site-header>.ti-tien{right:auto;left:12px}}
     html:not(.nuoc-ngoai) .contact-info-card.nn{display:none!important}html.nuoc-ngoai .vn{display:none!important}
     
     /* Điện thoại, khách nước ngoài: gộp các nút chat thành một nút mở bảng chọn để không che sản phẩm */
@@ -181,59 +181,73 @@
     .ti-ds b,.ti-ds small{display:block;line-height:1.3}.ti-ds small{color:#b9b5ac;font-size:14px;font-weight:400}.ti-hop .ti-ds+p{color:#b9b5ac;font-size:14px}
   `;
   document.head.append(kieu);
-  const chon = document.createElement("button"), bangChon = document.createElement("div");
-  const coTien = () => !!document.querySelector("[data-products-grid], [data-trang-gio]");
-  chon.type = "button";
-  chon.className = "ti-ngu";
-  chon.dataset.khongDich = "";
-  chon.setAttribute("aria-label", "Ngôn ngữ / Language");
-  chon.setAttribute("aria-haspopup", "dialog");
-  chon.setAttribute("aria-expanded", "false");
-  chon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18"/></svg><b>VI</b><svg class="mui" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+  const bangChon = document.createElement("div"), MUI = `<svg class="mui" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+  const nutDau = (lop, ten, trong) => {
+    const n = document.createElement("button");
+    n.type = "button";
+    n.className = lop;
+    n.dataset.khongDich = "";
+    n.setAttribute("aria-label", ten);
+    n.setAttribute("aria-haspopup", "dialog");
+    n.setAttribute("aria-expanded", "false");
+    n.innerHTML = trong + MUI;
+    n.addEventListener("click", () => moBang(bangChon.hidden || nutMo !== n, n));
+    return n;
+  };
+  const chon = nutDau("ti-ngu", "Ngôn ngữ / Language", `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18"/></svg><b>VI</b>`);
+  const chonTien = nutDau("ti-ngu ti-tien", "Tiền tệ / Currency", `<i>₫</i><b>VND</b>`);
+  let nutMo = chon;
   bangChon.className = "ti-bang";
   bangChon.dataset.khongDich = "";
   bangChon.hidden = true;
   bangChon.setAttribute("role", "dialog");
-  bangChon.setAttribute("aria-label", "Ngôn ngữ / Language");
-  const HUY = { vi: "VI", en: "EN", zh: "中", ja: "日", ko: "한" };
+  const HUY = { vi: "VI", en: "EN", zh: "中", ja: "日", ko: "한" }, TIEN = { VND: "₫", USD: "$" };
   const veBang = () => {
-    const c = (t) => dich(t, false);
-    bangChon.innerHTML = `<p>${c("Ngôn ngữ")}</p>${Object.entries(NGU).map(([k, v]) => `<button type="button" class="ng" data-l="${k}" lang="${k}" aria-pressed="${k === ngu}"><i>${HUY[k]}</i><span>${v[0]}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`).join("")}` +
-      (coTien() ? `<p>${c("Tiền tệ")}</p><div class="tt">${[["VND", "₫"], ["USD", "$"]].map(([k, d]) => `<button type="button" data-t="${k}" aria-pressed="${k === tien}">${d} ${k}</button>`).join("")}</div>` : "");
+    const laTien = nutMo === chonTien, dong = (o, ky, chu, bat) => `<button type="button" class="ng" ${o} aria-pressed="${bat}"><i>${ky}</i><span>${chu}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`;
+    bangChon.classList.toggle("nho", laTien);
+    bangChon.setAttribute("aria-label", nutMo.getAttribute("aria-label"));
+    bangChon.innerHTML = `<p>${dich(laTien ? "Tiền tệ" : "Ngôn ngữ", false)}</p>` + (laTien
+      ? Object.entries(TIEN).map(([k, v]) => dong(`data-t="${k}"`, v, k, k === tien))
+      : Object.entries(NGU).map(([k, v]) => dong(`data-l="${k}" lang="${k}"`, HUY[k], v[0], k === ngu))).join("");
   };
   const datBang = () => {
-    const o = chon.getBoundingClientRect(), rong = bangChon.offsetWidth;
+    const o = nutMo.getBoundingClientRect(), rong = bangChon.offsetWidth;
     bangChon.style.left = Math.max(10, Math.min(o.right - rong, html.clientWidth - rong - 10)) + "px";
     bangChon.style.top = o.bottom + 8 + "px";
   };
-  const moBang = (mo) => {
-    if (mo === !bangChon.hidden) return;
+  const moBang = (mo, nut = nutMo) => {
+    if (mo === !bangChon.hidden && nut === nutMo) return;
+    nutMo.setAttribute("aria-expanded", "false");
+    nutMo = nut;
     if (mo) { document.body.append(bangChon); veBang(); }
     bangChon.hidden = !mo;
-    chon.setAttribute("aria-expanded", mo);
+    nutMo.setAttribute("aria-expanded", mo);
     if (mo) { datBang(); bangChon.querySelector('[aria-pressed="true"]').focus({ preventScroll: true, focusVisible: false }); }
   };
-  chon.addEventListener("click", () => moBang(bangChon.hidden));
   bangChon.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    chon.focus({ preventScroll: true, focusVisible: false });
+    nutMo.focus({ preventScroll: true, focusVisible: false });
     moBang(false);
     if (b.dataset.l) doi(b.dataset.l, true); else doiTien(b.dataset.t);
   });
-  document.addEventListener("pointerdown", (e) => { if (!bangChon.contains(e.target) && !chon.contains(e.target)) moBang(false); }, true);
+  document.addEventListener("pointerdown", (e) => { if (!bangChon.contains(e.target) && !nutMo.contains(e.target)) moBang(false); }, true);
   addEventListener("blur", () => moBang(false));
   addEventListener("scroll", () => { if (!bangChon.hidden) datBang(); }, { passive: true });
   addEventListener("resize", () => { if (!bangChon.hidden) datBang(); });
   addEventListener("keydown", (e) => {
     if (bangChon.hidden) return;
-    if (e.key === "Escape") { moBang(false); chon.focus(); return; }
+    if (e.key === "Escape") { moBang(false); nutMo.focus(); return; }
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     e.preventDefault();
     const ds = [...bangChon.querySelectorAll("button")], n = ds.indexOf(document.activeElement) + (e.key === "ArrowDown" ? 1 : -1);
     ds[(n + ds.length) % ds.length].focus();
   });
-  const nhan = () => { chon.querySelector("b").textContent = NGU[ngu][1] + (coTien() && (ngu !== "vi" || tien !== "VND") ? " · " + tien : ""); };
+  const nhan = () => {
+    chon.querySelector("b").textContent = NGU[ngu][1];
+    chonTien.querySelector("i").textContent = TIEN[tien];
+    chonTien.querySelector("b").textContent = tien;
+  };
   async function doiTien(t) {
     if (t === "USD") await layTiGia();
     tien = t === "USD" && tiGia ? "USD" : "VND";
@@ -340,10 +354,10 @@
   const dungNut = () => {
     const dau = document.querySelector(".site-header"), cong = document.querySelector(".header-tools");
     if (dau && cong) {
-      const hep = matchMedia("(max-width: 720px)"), tren = document.querySelector(".top-line .top-bar"), dat = () => { moBang(false); hep.matches ? dau.append(chon) : (tren || cong).prepend(chon); };
+      const hep = matchMedia("(max-width: 720px)"), tren = document.querySelector(".top-line .top-bar"), dat = () => { moBang(false); hep.matches ? dau.append(chonTien, chon) : (tren || cong).prepend(chonTien, chon); };
       hep.addEventListener("change", dat);
       dat();
-    } else if (!trongKhung) (document.querySelector("[data-ngon-ngu]") || document.querySelector("body > .nav"))?.append(chon);
+    } else if (!trongKhung) (document.querySelector("[data-ngon-ngu]") || document.querySelector("body > .nav"))?.append(...(coTien() ? [chonTien, chon] : [chon]));
 
     /* Nút nổi: WhatsApp, Telegram, WeChat ở mọi ngôn ngữ, Zalo chỉ ở tiếng Việt; trên điện thoại gộp vào một nút chat */
     const zalo = document.querySelector(".floating-contact .zalo");
@@ -397,7 +411,8 @@
     if (lan !== luot) return;
     ngu = l;
     let tc = "";
-    if (luu) try { sessionStorage.removeItem("ti_tien"); } catch (e) {} else try { tc = sessionStorage.getItem("ti_tien"); } catch (e) {}
+    /* Khách đã tự chọn tiền thì đổi tiếng vẫn giữ */
+    try { tc = sessionStorage.getItem("ti_tien"); } catch (e) {}
     tien = (tc || (l === "vi" ? "VND" : "USD")) === "USD" && tiGia ? "USD" : "VND";
     bang = kho[l] || null;
     nho.clear();
@@ -475,7 +490,9 @@
     const d = document.createElement("dialog"), thuTu = [ngu, ...Object.keys(NGU).filter((k) => k !== ngu)];
     d.className = "ti-hop ti-hoi-ngu";
     d.dataset.khongDich = "";
-    d.innerHTML = `<button type="button" data-v="dong">✕</button><h2 tabindex="-1" autofocus></h2><h3></h3><div>${thuTu.map((k) => `<button type="button" data-l="${k}" lang="${k}"><i>${HUY[k]}</i>${NGU[k][0]}<small>${k === "vi" ? "VND" : "USD"}</small></button>`).join("")}</div><p></p><footer><button type="button" data-v="chat"></button><button type="button" data-v="dong"></button></footer><label><input type="checkbox"><span></span></label>`;
+    let daChon = "";
+    try { daChon = sessionStorage.getItem("ti_tien") || ""; } catch (e) {}
+    d.innerHTML = `<button type="button" data-v="dong">✕</button><h2 tabindex="-1" autofocus></h2><h3></h3><div>${thuTu.map((k) => `<button type="button" data-l="${k}" lang="${k}"><i>${HUY[k]}</i>${NGU[k][0]}<small>${daChon || (k === "vi" ? "VND" : "USD")}</small></button>`).join("")}</div><p></p><footer><button type="button" data-v="chat"></button><button type="button" data-v="dong"></button></footer><label><input type="checkbox"><span></span></label>`;
     const ghi = () => {
       const [camOn, tua, nhac, chat, tiep, khoi] = HOI_NGU[ngu], [nChat, nTiep] = d.querySelectorAll("footer button");
       d.setAttribute("aria-label", tua);
