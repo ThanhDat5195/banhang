@@ -24,7 +24,7 @@
   const linkMuc = (ten) => [...(menu?.querySelectorAll("[data-category-filter]") || [])].find((a) => a.dataset.categoryFilter === ten);
 
   /* Tự lùi khi khách đóng bằng nút trên trang; việc mới trong lúc chờ thì xếp sau */
-  let cho = null, tuBam = false;
+  let cho = null, tuBam = false, biet = lop();
   const lui = (n) => {
     cho = { viec: [], hen: setTimeout(xongLui, 600) };
     history.go(-n);
@@ -34,6 +34,7 @@
     const { viec, hen } = cho;
     clearTimeout(hen);
     cho = null;
+    biet = lop();
     if (!lop()) history.scrollRestoration = "auto";
     viec.forEach((f) => f());
     khop();
@@ -41,8 +42,9 @@
 
   /* Giữ số bước trong lịch sử bằng số lớp đang mở */
   const khop = () => {
-    if (cho) return;
     const co = dsLop().length, n = lop();
+    /* Khách vừa bấm Back mà mã khác của trang nghe popstate trước: để popstate bên dưới đóng lớp */
+    if (cho || n !== biet) return;
     if (co < n) return lui(n - co);
     if (co === n) return;
     /* Lớp tự mở khi vào trang (khách chưa chạm): trình duyệt bỏ qua bước loại này nên không ghi */
@@ -50,6 +52,7 @@
     if (!n) ghiCho();
     history.scrollRestoration = "manual";
     for (let i = n + 1; i <= co; i++) history.pushState({ ti: { ...ti(), lop: i } }, "");
+    biet = co;
   };
   const dong = (e) => {
     if (e.matches("dialog")) e.close();
@@ -67,7 +70,7 @@
       const dang = ti();
       if (!moi && dang.muc === cu && dang.tu === "" && !dang.lop) return lui(1);
       const moiTi = { muc: moi, tu: cu, lop: 0 }, url = moi === SALE ? "#sale" : location.hash === "#sale" ? "#services" : undefined;
-      if (dang.lop) return history.replaceState({ ti: moiTi }, "", url);
+      if (dang.lop) { biet = 0; return history.replaceState({ ti: moiTi }, "", url); }
       luu({ muc: cu, y, q });
       history.scrollRestoration = "manual";
       history.pushState({ ti: moiTi }, "", url);
@@ -78,6 +81,7 @@
   };
   document.addEventListener("click", (e) => {
     if (tuBam) return;
+    if (!cho) biet = lop();
     const nut = e.target.closest?.("[data-category-more]"), link = e.target.closest?.("[data-category-filter]");
     if (nut && luoi?.contains(nut)) doiMuc(nut.dataset.categoryMore === mucDang() ? "" : nut.dataset.categoryMore);
     else if (link && menu?.contains(link)) doiMuc(link.dataset.categoryFilter === TAT ? "" : link.dataset.categoryFilter);
@@ -94,10 +98,9 @@
     tuBam = false;
     return true;
   };
-  /* Nghe ở pha capture để chạy trước các đoạn mã khác của trang */
   addEventListener("popstate", () => {
     if (cho) return xongLui();
-    const mo = dsLop(), n = lop();
+    const mo = dsLop(), n = biet = lop();
     if (mo.length > n) mo.slice(n).reverse().forEach(dong);
     else if (luoi) {
       const s = ti(), muc = s.muc ?? (location.hash === "#sale" ? SALE : ""), doi = muc !== mucDang();
@@ -107,7 +110,7 @@
     }
     if (!n) history.scrollRestoration = "auto";
     khop();
-  }, true);
+  });
 
   /* Tải lại trang hoặc quay về từ trang giỏ hàng: mở lại đúng danh mục đang xem */
   const dau = ti();
