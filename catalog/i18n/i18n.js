@@ -558,7 +558,7 @@
   const chay = () => {
     suaChu();
     dungNut();
-    if (document.querySelector("[data-products-grid]") || (document.querySelector(".header-tools") && !location.pathname.startsWith("/catalog"))) ["theo-doi.js", "gio.js"].forEach((t) => { const g = document.createElement("script"); g.async = false; g.src = GOC + t; document.head.append(g); });
+    if (document.querySelector("[data-products-grid]") || (document.querySelector(".header-tools") && !location.pathname.startsWith("/catalog"))) ["theo-doi.js", "gio.js", "lui.js"].forEach((t) => { const g = document.createElement("script"); g.async = false; g.src = GOC + t; document.head.append(g); });
     mat.observe(document.body, { childList: true, subtree: true, characterData: true });
     addEventListener("message", (e) => {
       if (trongKhung && /^https:\/\/(www\.)?tibilliards\.com$/.test(e.origin) && e.data && NGU[e.data.tiNgu]) doi(e.data.tiNgu, false);
