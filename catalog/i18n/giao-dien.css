@@ -234,15 +234,15 @@ html .bn1-banner{height:42vh!important;min-height:0!important;aspect-ratio:auto!
 .product-tabs{height:44px!important;min-height:44px!important}.product-tabs a{font-size:1.4rem!important}}
 /* Tên món nằm trên ảnh (chủ shop chọn 25/12/2026), luôn chừa hai dòng để ảnh các ô thẳng hàng */
 #products .product-card{display:flex!important;flex-direction:column!important}
-#products .product-card h3{order:-1;font-size:.775rem!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;height:2.6em;min-height:2.6em!important;margin:7px 0!important;overflow:hidden}
+#products .product-card h3{order:-1;font-size:.9rem!important;font-weight:600!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.42!important;height:2.84em;min-height:2.84em!important;margin:6px 0!important;clip-path:inset(0 0 .1em);overflow:hidden}
 #products .product-card .ti-ts{order:-1;height:1.3em;margin:-4px 0 7px;color:#b9b5ac;font-size:.7rem;line-height:1.3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Đáy thẻ: chỉ một nút bo tròn "Chi tiết", giá xem trong khung chi tiết (chủ shop yêu cầu 25/12/2026) */
 #products .gia-lh{display:none!important}
-#products .ti-ct{position:relative;margin-top:8px;display:grid;place-items:center;height:30px;border:1px solid #6a6a72;border-radius:15px;box-sizing:border-box;color:#f6f4ef;font-size:.8rem;font-weight:600;line-height:1;transition:background .15s,border-color .15s}
-#products .ti-ct::after{content:"";position:absolute;right:14px;width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+#products .ti-ct{position:relative;margin-top:8px;display:grid;place-items:center;width:max-content;min-width:68%;max-width:100%;height:36px;margin-inline:auto;padding:0 28px;border:1px solid #c9c9cf;border-radius:18px;box-sizing:border-box;color:#fff;font-size:.86rem;font-weight:700;line-height:1;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;transition:background .15s,border-color .15s}
+#products .ti-ct::after{content:"";position:absolute;right:15px;width:7px;height:7px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
 #products .product-card:hover .ti-ct{border-color:var(--nhan-sang);background:var(--nhan-sang);color:#17130a}
-#products .product-card .ti-ct.het{border-style:dashed;background:none;color:#a5a5ad}
-@media(pointer:coarse){#products .ti-ct{height:34px;border-radius:17px}}
+#products .product-card .ti-ct.het{border-color:#5a5a62;background:none;color:#a5a5ad}
+@media(max-width:480px){#products .product-card h3{font-size:.86rem!important}#products .ti-ct{font-size:.8rem;padding:0 24px}#products .ti-ct::after{right:12px}}
 /* Tiêu đề nhóm và nút "Xem thêm": tim chữ hoa của tiêu đề, chữ và mũi tên trong nút nằm trên cùng một đường */
 #products .category-title{padding-top:.18em!important}
 #products .category-more{gap:6px!important;padding:0 12px!important}
@@ -258,3 +258,16 @@ html .bn1-banner{height:42vh!important;min-height:0!important;aspect-ratio:auto!
 @media(min-width:721px) and (max-width:1000px){html .site-header .nav{gap:6px!important}html .site-header .nav a{font-size:min(13px,1.4vw)!important}}
 @media(min-width:1001px) and (max-width:1060px){html .site-header .nav a{font-size:13.2px!important}}
 @media(max-width:720px){html .site-header .nav a{font-size:min(14.4px,3.3vw)!important}}
+/* Cân đối ô sản phẩm (26/12/2026): các ô cùng hàng dùng chung lưới con, nên tên, ảnh và nút luôn thẳng nhau; hàng nào tên ngắn thì tự gọn lại */
+#products .product-card h3{text-wrap:balance;margin:9px 0!important}
+#products .product-card .ti-ts{margin:-6px 0 9px}
+html body #products .product-card{padding-bottom:10px!important;border:1px solid #26262b!important;border-radius:10px!important}
+#products .ti-ct{margin-top:10px}
+#products{--khe:12px}
+#products .category-products{column-gap:10px!important}
+@supports(grid-template-rows:subgrid){#products .category-products{row-gap:0!important;margin-bottom:calc(-1*var(--khe))}
+#products .product-card{display:grid!important;grid-row:span 5;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);margin-bottom:var(--khe)!important}
+#products .product-card h3{grid-row:1;height:auto;min-height:0!important;max-height:2.84em}#products .product-card .ti-ts{grid-row:2}#products .product-card>img{grid-row:3}#products .product-card>*{grid-column:1}#products .ti-sale{grid-row:3;justify-self:start}#products .ti-gs{grid-row:4}#products .ti-ct{grid-row:5}
+#products .product-card .ti-ts:empty{height:0;margin:0}}
+@media(min-width:1061px){#products{--khe:16px}#products .category-products{column-gap:16px!important}#products [data-products-grid]{gap:28px!important}#products .category-title{display:flex;align-items:center;min-height:32px;padding-top:0!important;font-size:1.25rem!important}}
+@media(max-width:640px){#products .category-title{font-size:1.02rem!important;text-wrap:balance}}
