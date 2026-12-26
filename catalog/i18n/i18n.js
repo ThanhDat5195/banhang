@@ -314,7 +314,7 @@
     const W = ["WhatsApp", "0989 036 939", IC_WA, "#1fae54", WA + "?text=" + ma, "wa"], C = ["WeChat", "Quét mã QR", IC_WC, "#07b53b", "#", "wc"], E = ["Telegram", "0989 036 939", IC_TG, "#229ed9", TG + "?text=" + ma, "tg"];
     const ds = ngu === "vi"
       ? [GOI, ["Zalo", "0979 964 459", "<i>Zalo</i>", "#0a68ff", "https://zalo.me/0979964459"], ["Zalo phụ", "0989 036 939", "<i>Zalo</i>", "#0a68ff", "https://zalo.me/0989036939"], MES, W, E, C]
-      : [...(ngu === "zh" ? [C, W, E] : [W, E, C]), MES, ["Email", "ticues@gmail.com", IC_THU, "#c2410c", "mailto:ticues@gmail.com?subject=Ti-Billiards&body=" + ma], GOI];
+      : [...(ngu === "zh" ? [C, W, E] : [W, E, C]), MES, ["Email", "tibilliardsvn@gmail.com", IC_THU, "#c2410c", "mailto:tibilliardsvn@gmail.com?subject=Ti-Billiards&body=" + ma], GOI];
     document.querySelector(".ti-hop")?.remove();
     const d = document.createElement("dialog");
     d.className = "ti-hop";
@@ -543,11 +543,12 @@
     scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  /* Sửa chữ cũ còn trong các trang trên hosting: một kiểu địa chỉ, dòng cuối trang có dấu */
-  const SUA = [["VJG7+W69, Quang Hùng 3, Đông Thạnh, Hồ Chí Minh, Việt Nam", "190/1L Đường QH3, Ấp 68, Xã Đông Thạnh, TPHCM"], ["Phu kien co bida", "Phụ kiện cơ bida"], ["Giao hang toan quoc", "Giao hàng toàn quốc"]];
+  /* Sửa chữ cũ còn trong các trang trên hosting: một kiểu địa chỉ, dòng cuối trang có dấu, email mới */
+  const SUA = [["VJG7+W69, Quang Hùng 3, Đông Thạnh, Hồ Chí Minh, Việt Nam", "190/1L Đường QH3, Ấp 68, Xã Đông Thạnh, TPHCM"], ["Phu kien co bida", "Phụ kiện cơ bida"], ["Giao hang toan quoc", "Giao hàng toàn quốc"], ["ticues@gmail.com", "tibilliardsvn@gmail.com"]];
   const suaChu = () => {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (w.nextNode()) SUA.forEach(([a, b]) => { const n = w.currentNode; if (n.nodeValue.includes(a) && !n.parentElement.closest("script, style")) n.nodeValue = n.nodeValue.replace(a, b); });
+    document.querySelectorAll('a[href="mailto:ticues@gmail.com"]').forEach((e) => { e.href = "mailto:tibilliardsvn@gmail.com"; });
     document.querySelectorAll('nav[aria-label="Dieu huong chinh"]').forEach((e) => e.setAttribute("aria-label", "Điều hướng chính"));
   };
 
