@@ -1712,7 +1712,8 @@ function wspKcGia(L){var a=L.map(function(o){return wspSoG(o.gia)}).filter(Boole
 function wspKcTon(t){var k=norm(t||""),x=k&&DB.products.filter(function(y){return norm(y.ten)===k})[0];return x||null}
 /* Hết hàng theo kho: món tồn kho được liên kết hết thì web tự báo Hết hàng, có hàng lại thì tự bỏ. Chỉ đọc tồn kho.
    Món chưa từng nhập kho hoặc không còn trong kho thì coi như không biết, để ô Hết hàng tự tick quyết định */
-function wspKhoHet(L){return L.length&&L.every(function(t){var x=wspKcTon(t);return x&&x.ton!==null&&(x.daNhap>0||x.kkE)&&x.ton<=0})?1:0}
+/* Hosting bản cũ chưa nhận "hk" thì chưa bật, để app và web luôn báo giống nhau */
+function wspKhoHet(L){return (WSP.sp||[]).some(function(p){return "hk" in p})&&L.length&&L.every(function(t){var x=wspKcTon(t);return x&&x.ton!==null&&(x.daNhap>0||x.kkE)&&x.ton<=0})?1:0}
 function wspKcHet(o){return o.app?wspKhoHet([o.app]):0}
 function wspHet(p){var K=wspKc(p);return !!(p.het||(K.length?K.every(function(o){return o.het||wspKcHet(o)}):wspKhoHet(p.ghep||[])))}
 /* Gửi lên web khi tình trạng theo kho đã khác bản web đang có (p.hk, kichco[].hk) */
