@@ -1660,6 +1660,7 @@ var WSP={sp:null,nhom:[],quyen:[],luc:0,dang:0,cho:{},bay:{},tt:{}},WSP_WEB="htt
 function wspCo(t){return WSP.quyen.indexOf(String(t||"").trim().toLowerCase())>=0}
 function wspNhan(r,im){WSP.sp=r.sp;WSP.nhom=r.nhom;wspChong();WSP.luc=Date.now();try{localStorage.setItem("wsp_ds",JSON.stringify({sp:r.sp,nhom:r.nhom}))}catch(e){}if(S.view==="wsp"){if(im)wspGiaVe();else wspVe()}if(S.view==="web")mkGoiY();wspKhoHen()}
 /* Ảnh món web: ưu tiên bản nhẹ đã xoá logo Gemini (catalog/a, dùng chung với website). Món mới chưa có bản nhẹ thì tự lùi về ảnh trên hosting */
+var WSP_TRONG="assets/chua-co-anh.jpg";/* món lưu khi chưa có ảnh: hosting ghi ảnh logo này */
 function wspAnh(a,nho){var m=String(a||"").match(/^assets\/([\w-]+)\.\w+$/);return m?"catalog/a/"+(nho?"n/":"v/")+m[1]+".webp?v=2#"+encodeURIComponent(a):wspAnhGoc(a,nho)}
 function wspLui(im){var m=(im.getAttribute("src")||"").match(/^catalog\/a\/([nv])\/[^#]*#(.+)$/);if(!m)return false;im.src=wspAnhGoc(decodeURIComponent(m[2]),m[1]==="n");return true}
 document.addEventListener("error",function(e){if(e.target.tagName==="IMG")wspLui(e.target)},true);
@@ -1844,12 +1845,12 @@ function wspDlg(id,app,gop){var moi="p-"+Date.now()/* gửi lại sau khi mất 
     (gop?'<div class="wfH wfH2"><div>'+oTen+'</div>'+oNhom+'</div>'+oTs+'<div class="wfG"><span>Lấy ảnh và mô tả của</span>'+gop.L.map(function(x){return '<button type="button" data-wfg="'+esc(x.id)+'" aria-pressed="'+(x.id===id)+'" title="'+esc(x.ten)+'" aria-label="'+esc(x.ten)+'"><img alt="" src="'+esc(wspAnh(x.anh,1))+'"></button>'}).join("")+'</div>'+'<div hidden>'+oGia+'</div>':oTen+oTs+'<div class="wfH">'+oGia+oNhom+'</div>')+
     '<div id="wfKc"></div><button type="button" class="btn g" id="wfKcT" style="width:auto;margin-top:8px;padding:7px 12px;font-size:13.5px">＋ Kích thước</button>'+
     '<label for="wfMo">Chi tiết sản phẩm</label><textarea id="wfMo" rows="4" maxlength="5000" placeholder="Nhập nội dung chi tiết hiển thị khi khách bấm vào sản phẩm">'+esc(p?p.mota:"")+'</textarea>'+
-    '<div class="wfA"><img class="wspA" id="wfAnh" alt=""'+(p?' src="'+esc(wspAnh(p.anh,1))+'"':'')+'><button class="btn g" id="wfChon">📷 '+(p?"Đổi ảnh":"Chọn ảnh")+'</button><label class="wfTick"><input type="checkbox" id="wfNc"'+(nc?' checked':'')+'><span>Popup nâng cao</span></label></div><input type="file" id="wfTep" accept="image/*" hidden>'+
+    '<div class="wfA"><img class="wspA" id="wfAnh" alt="" src="'+esc(wspAnh(p?p.anh:WSP_TRONG,1))+'"><button class="btn g" id="wfChon">📷 '+(p&&p.anh!==WSP_TRONG?"Đổi ảnh":"Chọn ảnh")+'</button><label class="wfTick"><input type="checkbox" id="wfNc"'+(nc?' checked':'')+'><span>Popup nâng cao</span></label></div><input type="file" id="wfTep" accept="image/*" hidden>'+
     '<div id="wfTc"><div id="wfTcDs"></div><button class="btn g" id="wfTcT" style="margin-top:8px">＋ Thêm tuỳ chọn</button></div></div><div class="wfX" id="wfX" aria-label="Khách thấy trên web"></div></div>'+
     '<div id="wfMsg" style="margin-top:12px" role="status"></div><div class="acts"><button class="btn p" id="wfLuu">'+(gop?"Gộp":p?"Lưu sản phẩm":"Đưa lên web")+'</button>'+(p&&!gop?'<button class="btn g" id="wfAn">'+(p.an?"Hiện lại trên web":"Ẩn khỏi web")+'</button>':'')+'<button class="btn g" id="wfDong">Đóng</button></div>';
   $("dlgWrap").classList.remove("hidden");dl.scrollTop=0;
   var c=app&&!isNV()&&wspBan()[norm(app)],ak=app&&anhDs(app)[0];if(c)bao("Giá bán cao nhất trong app: "+money(c.mx.g),"info");
-  if(ak){var ia=$("wfAnh");anhLon(ak).then(function(d){if(ia.isConnected&&!anh){anh=d;ia.src=d}},function(){if(ia.isConnected)bao("Chưa lấy được ảnh từ Tồn kho. Bấm Chọn ảnh.","err")})}
+  if(ak){var ia=$("wfAnh");anhLon(ak).then(function(d){ak="";if(ia.isConnected&&!anh){anh=d;ia.src=d}},function(){ak="";if(ia.isConnected&&!anh){ia.src=wspAnh(WSP_TRONG,1);bao("Chưa lấy được ảnh từ Tồn kho. Bấm Chọn ảnh, hoặc lưu rồi thêm sau.","err")}})}
   function bao(t,k){var m=$("wfMsg");if(m){m.className="msg "+k;m.textContent=t}}
   /* Ô liên kết tồn kho của từng cỡ: bấm để tìm và chọn món trong Tồn kho. Kho hết thì cỡ đó tự báo Hết hàng, không ghi gì vào kho */
   function kcKho(o){var x=wspKcTon(o.app),t=o.app.trim();return '<button type="button" class="wfKk'+(x?"":t?" sai":" chua")+'" data-kck aria-expanded="'+(kcMo===o)+'" aria-label="Liên kết tồn kho của '+esc(o.ten||"kích thước")+'"><span>'+(x||t?'<small>Liên kết tồn kho</small>':"")+esc(x?x.ten:t?t+" (không còn trong kho)":"Liên kết tồn kho")+'</span>'+'</button>'}
@@ -1880,7 +1881,7 @@ function wspDlg(id,app,gop){var moi="p-"+Date.now()/* gửi lại sau khi mất 
   $("wfTcDs").oninput=function(e){var k=e.target.getAttribute("data-tc"),d=e.target.closest(".wfT");if(k&&d)TC[+d.dataset.i][k]=e.target.value};
   $("wfTcDs").onclick=function(e){var d=e.target.closest(".wfT");if(!d)return;var o=TC[+d.dataset.i];if(e.target.closest("[data-tcx]")){TC.splice(+d.dataset.i,1);tcVe()}else if(e.target.closest("[data-tca]")){chonCho=o;$("wfTep").click()}};
   if(gop){bao("Bấm Gộp thì "+(gop.L.length-1)+" món kia ẩn khỏi web, không xoá. Tồn kho giữ nguyên.","info");dl.querySelector(".wfG").onclick=function(e){var b=e.target.closest("[data-wfg]");if(!b||b.dataset.wfg===id)return;gop.ten=$("wfTen").value;gop.KC=KC;wspDlg(b.dataset.wfg,"",gop)}}
-  if(p&&!gop)$("wfAn").onclick=async function(){var b=this;await wspAn(id,b);if(b.isConnected)closeDlg()};$("wfDong").onclick=closeDlg;$("wfAnh").onclick=function(){if(this.getAttribute("src"))wspXem($("wfTen").value.trim()||"Ảnh sản phẩm",this.getAttribute("src"),anh||wspAnh(p.anh))};$("wfChon").onclick=function(){chonCho=null;$("wfTep").click()};
+  if(p&&!gop)$("wfAn").onclick=async function(){var b=this;await wspAn(id,b);if(b.isConnected)closeDlg()};$("wfDong").onclick=closeDlg;$("wfAnh").onclick=function(){if(anh||p)wspXem($("wfTen").value.trim()||"Ảnh sản phẩm",this.getAttribute("src"),anh||wspAnh(p.anh))};$("wfChon").onclick=function(){chonCho=null;$("wfTep").click()};
   $("wfTep").onchange=function(){var f=this.files[0],o=chonCho;if(!f)return;this.value="";var u=URL.createObjectURL(f),im=new Image();
     im.onload=function(){var d=o?anhVe(im,1000,400000):anhVe(im,1200,900000);URL.revokeObjectURL(u);if(!d){bao("Ảnh này không xử lý được, chọn ảnh khác.","err");return}if(o){o.anh=d;if($("wfTcDs"))tcVe()}else{anh=d;if($("wfAnh"))$("wfAnh").src=d}};
     im.onerror=function(){URL.revokeObjectURL(u);bao("Không đọc được ảnh này. Thử ảnh JPG hoặc PNG.","err")};im.src=u};
@@ -1893,7 +1894,7 @@ function wspDlg(id,app,gop){var moi="p-"+Date.now()/* gửi lại sau khi mất 
     var doiKc=JSON.stringify(kc)!==JSON.stringify(wspKc(p).map(function(o){return {ten:o.ten,gia:o.gia,het:o.het?1:0,app:o.app||"",hk:o.hk||0}})),ghep=(p&&p.ghep||[]).concat(app?[app]:[]),ts=$("wfTs").value.trim().replace(/\s+/g," ");
     if(gop){if(kc.length<2){bao("Cần ít nhất 2 kích thước.","err");return}gop.L.forEach(function(x){(x.ghep||[]).forEach(function(t){if(!ghep.some(function(g){return norm(g)===norm(t)}))ghep.push(t)})})}
     kc.forEach(function(k){if(k.app&&!ghep.some(function(g){return norm(g)===norm(k.app)}))ghep.push(k.app)});
-    if(!d.nhom){bao("Chưa chọn danh mục.","err");return}if(!p&&!anh){bao("Chưa có ảnh sản phẩm.","err");return}
+    if(!d.nhom){bao("Chưa chọn danh mục.","err");return}if(ak&&!anh){bao("Đang lấy ảnh từ Tồn kho, chờ một chút.","info");return}
     if(nc){var ds=TC.filter(function(o){return o.ten.trim()||o.anh});if(!ds.length||ds.some(function(o){return !o.nhom.trim()||!o.ten.trim()||!o.anh})){bao("Mỗi tuỳ chọn cần đủ nhóm, nội dung và ảnh. Không cần thì bỏ tick Popup nâng cao.","err");return}
       if(ds.some(function(o){return /\|/.test(o.nhom+o.ten)})){bao("Nhóm và nội dung không dùng dấu |.","err");return}if(ds.length>40){bao("Tối đa 40 tuỳ chọn cho một sản phẩm.","err");return}d.tuychon=ds}
     d.id=p?p.id:moi;if(anh)d.anh=anh;if(JSON.stringify(d).length>7e6){bao("Nhiều ảnh mới quá. Lưu trước một phần rồi mở lại thêm tiếp.","err");return}b.disabled=true;bao("Đang đưa lên web…","info");
@@ -3739,7 +3740,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "283"; var APP_DATE = "26/12/2026";
+var APP_VER = "284"; var APP_DATE = "26/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
