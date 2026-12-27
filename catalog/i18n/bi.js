@@ -1,6 +1,6 @@
 /* Mini game "Đánh bi trúng thưởng" trên tibilliards.com. i18n.js tự tải tệp này.
    - 3 vòng, 3 thế bi khó dần: 5%, 10%, 15%. Mỗi vòng phải đưa đủ 3 bi vào lỗ theo đúng số được gọi, lỗ nào cũng được (chủ shop chọn 27/12/2026).
-     Số lần được trượt giảm dần 2, 1, 0. Không vẽ đường ngắm hay hướng bi chạy, khách tự ngắm theo cây cơ (chủ shop chọn 27/12/2026). Hết lần trượt hoặc bấm dừng thì nhận mức của vòng đã qua.
+     Số lần được trượt giảm dần 2, 1, 0. Đường ngắm chỉ tới chỗ bi trắng chạm, không vẽ hướng bi chạy sau đó (chủ shop chọn 27/12/2026). Hết lần trượt hoặc bấm dừng thì nhận mức của vòng đã qua.
    - Kết quả hoàn toàn do cú đánh, không bốc số ngẫu nhiên, thế bi của mỗi vòng cố định.
    - Máy chủ (webDonTra {bi: ...}, dwBi_ trong DonWeb.gs) giữ mức giảm, bật tắt game và phát mã riêng cho từng khách. Máy chủ tắt game thì nút không hiện.
    - Mỗi máy chơi một ván một ngày. Link gửi khách: tibilliards.com/?bi=1 mở thẳng game. ?xem=bi: chủ shop chơi thử, không phát mã. */
@@ -178,10 +178,26 @@
       tron(c, x, y, r, g);
       if (sau) tron(c, x, y, r + 0.6, `rgba(5,5,5,${sau})`);
     };
+    /* Chỗ bi trắng dừng ngắm: chạm viên bi đầu tiên hoặc chạm băng */
+    const duongNgam = (goc) => {
+      const t = bi[0], dx = Math.cos(goc), dy = Math.sin(goc);
+      let s = Math.min(dx > 0 ? (W - R - t.x) / dx : dx < 0 ? (R - t.x) / dx : 1e9, dy > 0 ? (H - R - t.y) / dy : dy < 0 ? (R - t.y) / dy : 1e9);
+      for (const b of bi.slice(1)) {
+        if (b.lo !== undefined) continue;
+        const ex = b.x - t.x, ey = b.y - t.y, doc_ = ex * dx + ey * dy, k = 4 * R * R - (ex * ex + ey * ey - doc_ * doc_);
+        if (doc_ > 0 && k > 0) s = Math.min(s, doc_ - Math.sqrt(k));
+      }
+      return [t.x + dx * s, t.y + dy * s];
+    };
     const ve = () => {
       const q = cv.width / cv.clientWidth;
       c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(nen, 0, 0); c.setTransform(q, 0, 0, q, 0, 0);
       const vach = (a, b, mau, day, net) => { c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.strokeStyle = mau; c.lineWidth = day; c.setLineDash(net || []); c.lineCap = "round"; c.stroke(); c.setLineDash([]); };
+      if (ngam && !chay) {
+        const t = bi[0], n = P(...duongNgam(ngam.goc));
+        vach(P(t.x, t.y), n, "rgba(255,255,255,.8)", 1.5, [5, 5]);
+        c.beginPath(); c.arc(...n, R * S, 0, 7); c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = 1.3; c.stroke();
+      }
       for (let i = bi.length - 1; i >= 0; i--) veBi(bi[i], i);
       if (ngam && !chay) {
         const t = bi[0], dx = Math.cos(ngam.goc), dy = Math.sin(ngam.goc), a = R + 1.5 + ngam.luc * 20;
