@@ -57,6 +57,11 @@
     .ti-mua .ti-hang{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;margin:0}
     .ti-mua .ti-sl,.ti-mua .ti-them{height:46px;border-radius:8px}.ti-mua .ti-sl button,.ti-mua .ti-sl input{height:44px}
     .ti-mua .ti-them{border-radius:23px;font-size:1rem}.ti-mua .ti-them span{color:inherit;font:inherit}
+    /* Video ngắn trong khung chi tiết: phủ lên ảnh, tự chạy không tiếng, có nút đổi qua lại với ảnh */
+    .ti-vd{position:absolute;inset:0;background:#000;transition:opacity .2s}.ti-vd.cho,.ti-vd.anh{opacity:0;pointer-events:none}
+    .product-detail-media .ti-vd video{display:block;width:100%;height:100%;object-fit:contain}
+    .ti-vd-nut{position:absolute;inset:0;display:grid;place-items:center;width:100%;padding:0;border:0;background:none;cursor:pointer}.ti-vd-nut svg{width:64px;height:64px;padding:18px 16px 18px 20px;box-sizing:border-box;border-radius:50%;background:rgba(0,0,0,.6);fill:#fff}.ti-vd-nut.chay svg{opacity:0}.ti-vd-nut:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+    .ti-vd-doi{position:absolute;z-index:1;left:50%;bottom:12px;transform:translateX(-50%);display:flex;padding:3px;border-radius:20px;background:rgba(0,0,0,.7)}.ti-vd-doi button{min-width:68px;height:34px;padding:0 14px;border:0;border-radius:17px;background:none;color:#fff;font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer}.ti-vd-doi button[aria-pressed=true]{background:#d9b66a;color:#17130a}.ti-vd-doi button:focus-visible{outline:2px solid #fff;outline-offset:1px}
     @media(pointer:coarse){.ti-sl button,.ti-sl input{height:38px}.ti-sl input{font-size:16px}}
     .ti-nut-gio{position:relative;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:#d9b66a;color:#17130a;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer}.ti-nut-gio:focus-visible{outline:2px solid #fff;outline-offset:2px}
     .ti-nut-gio b{position:absolute;top:-6px;left:-6px;min-width:21px;height:21px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#fff;color:#141416;font:700 12px/21px system-ui,sans-serif;text-align:center}.ti-nut-gio b:empty{display:none}
@@ -219,6 +224,49 @@
     tt.textContent = T(het ? "Hết hàng" : "Còn hàng");
   };
   if (mua) new MutationObserver(veHet).observe(oTen, { childList: true, characterData: true, subtree: true });
+
+  /* Món có video (trang chủ đưa đường dẫn vào data-video của thẻ): mở khung thì tự chạy, đóng khung thì gỡ hẳn để không chạy ngầm.
+     Khách bật tiết kiệm dữ liệu hoặc giảm chuyển động thì chờ khách bấm mới tải. Video hỏng thì chỉ còn ảnh */
+  const khung = document.querySelector("[data-product-modal]"), oAnh = khung?.querySelector(".product-detail-media");
+  const goVideo = () => oAnh?.querySelectorAll(".ti-vd,.ti-vd-doi").forEach((e) => { e.querySelector("video")?.pause(); e.remove(); });
+  const moVideo = (src) => {
+    const h = document.createElement("div"), doi = document.createElement("div");
+    h.className = "ti-vd cho"; h.dataset.khongDich = "";
+    h.innerHTML = `<video muted loop playsinline preload="none"></video><button type="button" class="ti-vd-nut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5v19L22 12z"/></svg></button>`;
+    doi.className = "ti-vd-doi"; doi.dataset.khongDich = "";
+    doi.innerHTML = ["Video", "Ảnh"].map((t) => `<button type="button">${esc(T(t))}</button>`).join("");
+    const v = h.querySelector("video"), nut = h.querySelector(".ti-vd-nut"), [nVideo, nAnh] = doi.children;
+    const chay = () => v.play().catch(() => h.classList.remove("cho"));
+    const xem = (video) => {
+      h.classList.toggle("anh", !video);
+      nVideo.setAttribute("aria-pressed", video); nAnh.setAttribute("aria-pressed", !video);
+      nut.tabIndex = video ? 0 : -1;
+      if (video) chay(); else v.pause();
+    };
+    const veNut = () => { nut.classList.toggle("chay", !v.paused); nut.setAttribute("aria-label", T(v.paused ? "Phát video" : "Dừng video")); };
+    v.muted = true;
+    v.onplaying = () => { h.classList.remove("cho"); veNut(); };
+    v.onpause = v.onplay = veNut;
+    v.onerror = goVideo;
+    nut.onclick = () => (v.paused ? chay() : v.pause());
+    nVideo.onclick = () => xem(true);
+    nAnh.onclick = () => xem(false);
+    v.src = src;
+    oAnh.style.position = "relative";
+    oAnh.append(h, doi);
+    veNut();
+    if (navigator.connection?.saveData || matchMedia("(prefers-reduced-motion:reduce)").matches) { h.classList.remove("cho"); h.style.background = "none"; v.onplay = () => { h.style.background = ""; veNut(); }; nVideo.setAttribute("aria-pressed", true); nAnh.setAttribute("aria-pressed", false); } else xem(true);
+    /* Bấm chọn màu, chọn loại thì phải thấy ảnh của loại đó */
+    h.veAnh = () => xem(false);
+  };
+  if (oAnh && oTen) {
+    new MutationObserver(() => {
+      const mo = khung.classList.contains("is-open"), src = mo && theMon(N.chuGoc(oTen).trim())?.dataset.video;
+      if (!mo) return goVideo();
+      if (!oAnh.querySelector(".ti-vd") && /^assets\/video-[\w-]+\.mp4$/.test(src || "")) moVideo(src);
+    }).observe(khung, { attributes: true, attributeFilter: ["class"] });
+    khung.addEventListener("click", (e) => { if (e.target.closest("[data-product-modal-variants] button")) oAnh.querySelector(".ti-vd")?.veAnh(); });
+  }
 
   const ve = () => {
     gan();
