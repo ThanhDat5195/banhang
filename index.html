@@ -1689,7 +1689,8 @@ function printOrder(o){var old=document.getElementById("inXem");if(old)old.remov
 /* ---------- Sản phẩm trên web: khối SẢN PHẨM của tibilliards.com. App > máy chủ Google > api/app-sanpham.php trên hosting ---------- */
 var WSP={sp:null,nhom:[],quyen:[],luc:0,dang:0,cho:{},bay:{},tt:{}},WSP_WEB="https://tibilliards.com/";
 function wspCo(t){return WSP.quyen.indexOf(String(t||"").trim().toLowerCase())>=0}
-function wspNhan(r,im){WSP.sp=r.sp;WSP.nhom=r.nhom;wspChong();WSP.luc=Date.now();try{localStorage.setItem("wsp_ds",JSON.stringify({sp:r.sp,nhom:r.nhom}))}catch(e){}if(S.view==="wsp"){if(im)wspGiaVe();else wspVe()}if(S.view==="web")mkGoiY();wspKhoHen()}
+var WSP_XOA="#da-xoa";/* dấu ghi vào ô ghép của món đã xoá */
+function wspNhan(r,im){r.sp=r.sp.filter(function(p){return !(p.an&&(p.ghep||[]).indexOf(WSP_XOA)>=0)});WSP.sp=r.sp;WSP.nhom=r.nhom;wspChong();WSP.luc=Date.now();try{localStorage.setItem("wsp_ds",JSON.stringify({sp:r.sp,nhom:r.nhom}))}catch(e){}if(S.view==="wsp"){if(im)wspGiaVe();else wspVe()}if(S.view==="web")mkGoiY();wspKhoHen()}
 /* Ảnh món web: ưu tiên bản nhẹ đã xoá logo Gemini (catalog/a, dùng chung với website). Món mới chưa có bản nhẹ thì tự lùi về ảnh trên hosting */
 var WSP_TRONG="assets/chua-co-anh.jpg";/* món lưu khi chưa có ảnh: hosting ghi ảnh logo này */
 function wspAnh(a,nho){var m=String(a||"").match(/^assets\/([\w-]+)\.\w+$/);return m?"catalog/a/"+(nho?"n/":"v/")+m[1]+".webp?v=2#"+encodeURIComponent(a):wspAnhGoc(a,nho)}
@@ -1797,11 +1798,11 @@ function wspTsTu(K){var T=K.map(function(o){return o.ten.trim()}).filter(Boolean
 /* Gộp: chọn nhiều món riêng thành một món nhiều kích thước. Món chính giữ ảnh và mô tả, các món kia chỉ ẩn khỏi web, không xoá. Không ghi gì vào tồn kho */
 function wspGopO(p){var c=WSP.gop.indexOf(p.id)>=0,n=wspKc(p).length;return '<button class="wspR" data-wgop="'+esc(p.id)+'" aria-pressed="'+c+'"><img loading="lazy" alt="" src="'+esc(wspAnh(p.anh,1))+'"><div class="t"><b title="'+esc(p.ten)+'">'+esc(p.ten)+'</b></div><i>'+(c?"✓":"")+'</i><small>'+(n?n+" cỡ · ":"")+esc(wspGia(p.gia)||"Chưa có giá")+'</small></button>'}
 function wspGbVe(){var g=WSP.gop,b=$("wspGb");b.classList.toggle("hidden",!g);$("wspGop").classList.toggle("p",!!g);$("wspGop").classList.toggle("g",!g);if(!g)return;b.querySelector("span").textContent=g.length?"Đã chọn "+g.length+" món":"Bấm vào các món cần gộp";b.querySelector("[data-wg=gop]").disabled=g.length<2}
-/* Xoá hẳn món khỏi web (chỉ chủ). Hosting chép món vào tệp san-pham-da-xoa trước khi xoá; tồn kho và đơn cũ không đổi */
+/* Xoá món khỏi web và khỏi app (chỉ chủ): ẩn trên web trước rồi đánh dấu WSP_XOA, dữ liệu còn trên hosting nên khôi phục được. Tồn kho không đổi */
 function wspXoaDlg(id){var p=wspMon(id),dl=$("dlg");if(!p)return;
   dl.innerHTML='<h3><span>Xoá khỏi web?</span></h3><div class="wxD"><img alt="" src="'+esc(wspAnh(p.anh,1))+'"><b>'+esc(p.ten)+'</b></div><div id="wxMsg" role="status"></div><div class="acts"><button class="btn" id="wxCo">Xoá</button><button class="btn g" id="wxDong">Đóng</button></div>';
   $("wxDong").onclick=closeDlg;$("wxCo").onclick=async function(){var b=this,m=$("wxMsg");b.disabled=true;b.textContent="Đang xoá…";m.className="";m.textContent="";
-    try{var r=await srv("webSp",{op:"sua",ds:[{id:id,xoa:1}]});if(r.sp.some(function(x){return x.id===id}))throw new Error("Website chưa xoá được món này.");
+    try{await srv("webSp",{op:"an",id:id,an:1});var r=await srv("webSp",{op:"sua",ds:[{id:id,ghep:(p.ghep||[]).filter(function(t){return t!==WSP_XOA}).concat([WSP_XOA])}]});
       delete WSP.cho[id];delete WSP.tt[id];wspNhan(r);if(b.isConnected)closeDlg();toast("✓ Đã xoá "+p.ten,2500)}
     catch(e){if(!b.isConnected){toast("⚠ Chưa xoá được "+p.ten,4000);return}m.className="msg err";m.style.marginTop="12px";m.textContent=e&&e.message||e;b.disabled=false;b.textContent="Xoá"}};
   $("dlgWrap").classList.remove("hidden");dl.scrollTop=0}
