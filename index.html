@@ -1422,7 +1422,7 @@ async function mgGoi(d,xong){var nut=$("dlg").querySelectorAll("button:not(#mgDo
   try{var r=await srv("donWeb",d);if(!r.mgg)throw new Error("máy chủ chưa có phần mã giảm giá");DW.mgg=r.mgg;if(mgMo())mgVe();if(xong)toast(xong)}
   catch(e){toast("⚠ Chưa xong: "+e.message,5000);[].forEach.call(nut,function(b){b.disabled=false});if(mgMo()&&d.op!=="maDs"&&d.cu===d.ma)mgVe()}}
 /* Game đánh bi trên web (máy chủ: op biDs, biLuu). Đổi ô nào lưu ngay ô đó; máy chủ chưa có phần game thì không hiện */
-function biVe(){var o=$("mgB"),r=DW.bi;if(!o||!r)return;var b=r.bi,ten=["Lỗ dễ %","Lỗ giữa %","Lỗ khó %"];
+function biVe(){var o=$("mgB"),r=DW.bi;if(!o||!r)return;var b=r.bi,ten=["Vòng 1 %","Vòng 2 %","Vòng 3 %"];
   o.innerHTML='<div class="mgR'+(b.bat?'':' tat')+'"><div><b>🎱 Game đánh bi</b><br><span class="mute">'+(r.phat?"Đã phát "+r.phat+" mã · "+r.don+" đơn, −"+money(r.giam):"Chưa phát mã nào")+'</span></div><label><input type="checkbox" id="biBat"'+(b.bat?" checked":"")+'> Bật</label></div>'+
     '<div class="biF">'+ten.map(function(t,i){return '<label>'+t+'<input data-bi="'+i+'" inputmode="numeric" maxlength="2" value="'+b.giai[i]+'"></label>'}).join("")+'<label>Số ngày<input id="biNgay" inputmode="numeric" maxlength="2" value="'+b.ngay+'"></label></div>';
   o.onchange=async function(){var g=[].map.call(o.querySelectorAll("[data-bi]"),function(e){return +e.value}),ngay=+$("biNgay").value,bat=$("biBat").checked?1:0;

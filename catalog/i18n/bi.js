@@ -1,14 +1,33 @@
 /* Mini game "Đánh bi trúng thưởng" trên tibilliards.com. i18n.js tự tải tệp này.
-   - Bi số 9 vào lỗ nào nhận mã giảm giá ghi ở lỗ đó. Kết quả hoàn toàn do cú đánh, không bốc số ngẫu nhiên, vị trí bi của mỗi lượt cố định.
+   - 3 vòng, 3 thế bi khó dần: 5%, 10%, 15%. Mỗi vòng phải đưa đủ 3 bi vào lỗ theo đúng số được gọi, lỗ nào cũng được (chủ shop chọn 27/12/2026).
+     Số lần được trượt giảm dần 2, 1, 0; vòng 2 đường ngắm ngắn hơn, vòng 3 không chỉ hướng bi chạy. Hết lần trượt hoặc bấm dừng thì nhận mức của vòng đã qua.
+   - Kết quả hoàn toàn do cú đánh, không bốc số ngẫu nhiên, thế bi của mỗi vòng cố định.
    - Máy chủ (webDonTra {bi: ...}, dwBi_ trong DonWeb.gs) giữ mức giảm, bật tắt game và phát mã riêng cho từng khách. Máy chủ tắt game thì nút không hiện.
-   - Mỗi máy 3 lượt một ngày. Link gửi khách: tibilliards.com/?bi=1 mở thẳng game. ?xem=bi: chủ shop chơi thử, không phát mã. */
+   - Mỗi máy chơi một ván một ngày. Link gửi khách: tibilliards.com/?bi=1 mở thẳng game. ?xem=bi: chủ shop chơi thử, không phát mã. */
 (() => {
   /* ---------- Bàn bi: đơn vị riêng, rộng 100, dài 180, bi trắng nằm phía y lớn ---------- */
   const W = 100, H = 180, R = 4.4, VIEN = 10, V_MAX = 330;
-  /* [x, y, bán kính ăn bi, loại giải: 0 góc xa, 1 giữa, 2 góc gần] */
-  const LO = [[-1, -1, 13, 0], [W + 1, -1, 13, 0], [-3, H / 2, 11, 1], [W + 3, H / 2, 11, 1], [-1, H + 1, 13, 2], [W + 1, H + 1, 13, 2]];
-  const XEP = [{ t: [50, 128], b: [38, 62] }, { t: [60, 130], b: [32, 44] }, { t: [56, 126], b: [66, 70] }];
-  const xep = (i) => { const p = XEP[i % XEP.length]; return [{ x: p.t[0], y: p.t[1], u: 0, v: 0 }, { x: p.b[0], y: p.b[1], u: 0, v: 0 }]; };
+  /* [x, y, bán kính ăn bi, bán kính vẽ] */
+  const LO = [[-1, -1, 13, 9.6], [W + 1, -1, 13, 9.6], [-3, H / 2, 11, 8.4], [W + 3, H / 2, 11, 8.4], [-1, H + 1, 13, 9.6], [W + 1, H + 1, 13, 9.6]];
+  /* Thế bi từng vòng: bi trắng rồi 3 bi theo thứ tự phải đánh. SAI: số lần được trượt */
+  const XEP = [[[50, 120], [28, 50], [74, 66], [50, 26]], [[50, 140], [66, 62], [24, 110], [50, 30]], [[50, 150], [60, 60], [30, 130], [50, 20]]], SAI = [2, 1, 0];
+  const xep = (i) => XEP[i].map(([x, y]) => ({ x, y, u: 0, v: 0 }));
+  const dich = (bi) => bi.findIndex((b, i) => i && b.lo === undefined);
+  /* Bi đứng yên hết sau cú đánh vào bi số d. Vào đúng bi và bi trắng còn trên bàn mới tính; bi rơi sai thì đặt lại chỗ cũ, vướng thì nhích ra */
+  const xetCu = (bi, d, truoc, v) => {
+    const trang = bi[0].lo !== undefined, qua = bi[d].lo !== undefined && !trang;
+    bi.forEach((b, i) => {
+      if (b.lo === undefined || truoc[i] || (i === d && qua)) return;
+      delete b.lo;
+      const [x, y] = XEP[v][i];
+      for (let k = 0; k < 400; k++) {
+        const g = k * 2.4, r = k * 0.12;
+        b.x = Math.min(W - R - 5, Math.max(R + 5, x + Math.cos(g) * r)); b.y = Math.min(H - R - 5, Math.max(R + 5, y + Math.sin(g) * r));
+        if (bi.every((c) => c === b || c.lo !== undefined || Math.hypot(c.x - b.x, c.y - b.y) > 2 * R + 0.3)) break;
+      }
+    });
+    return { qua, trang };
+  };
   /* Một bước 1/240 giây; trả danh sách va chạm để phát tiếng */
   const buoc = (bi) => {
     const D = 1 / 240, cham = [];
@@ -24,8 +43,9 @@
         if ((b[p] < R && b[q] < 0) || (b[p] > m - R && b[q] > 0)) { cham.push(["bang", Math.abs(b[q]) / V_MAX]); b[p] = b[p] < R ? R : m - R; b[q] *= -0.78; }
       }
     }
-    const [a, b] = bi;
-    if (a.lo === undefined && b.lo === undefined) {
+    for (let i = 0; i < bi.length; i++) for (let j = i + 1; j < bi.length; j++) {
+      const a = bi[i], b = bi[j];
+      if (a.lo !== undefined || b.lo !== undefined) continue;
       const x = b.x - a.x, y = b.y - a.y, d = Math.hypot(x, y);
       if (d < 2 * R && d > 0) {
         const nx = x / d, ny = y / d, p = (a.u - b.u) * nx + (a.v - b.v) * ny, thua = (2 * R - d) / 2;
@@ -36,7 +56,7 @@
     return cham;
   };
   const dung = (bi) => bi.every((b) => !b.u && !b.v);
-  if (typeof module === "object" && module.exports) { module.exports = { W, H, R, V_MAX, LO, XEP, xep, buoc, dung }; return; }
+  if (typeof module === "object" && module.exports) { module.exports = { W, H, R, V_MAX, LO, XEP, SAI, xep, dich, xetCu, buoc, dung }; return; }
 
   const N = window.tiNgonNgu, THU = window.tiBiThu || /[?&]xem=bi\b/.test(location.search);
   if (!N || window.tiBi || window.top !== window && !window.tiBiThu) return;
@@ -44,24 +64,26 @@
   const goi = async (d) => (await fetch(MAY, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "webDonTra", data: d }) })).json();
   const hoiMay = async (d) => { const r = await goi(d); if (!r.ok) throw new Error(r.error); return r.data; };
   const CHU = {
-    vi: { nut: "Trúng thưởng", ten: "Đánh bi trúng thưởng", dong: "Đóng", keo: "Kéo ngược rồi thả để đánh. Bi 9 vào lỗ nào, nhận mã giảm giá lỗ đó", luot: "Còn {n} lượt", truot: "Trượt rồi!", trang: "Bi trắng rơi lỗ!", het: "Hết lượt hôm nay, mai anh chị quay lại nhé", trung: "Trúng mã giảm {pt}%", lh: "Số Zalo hoặc email", nhan: "Nhận mã", sai: "Số Zalo hoặc email chưa đúng", roi: "Số này đã nhận thưởng rồi", loi: "Chưa gửi được, thử lại sau ít phút", han: "Dùng 1 lần, đến hết {d}", dieu: "Mã dùng với số đã nhập, không cộng vào món đang sale", mua: "Dùng mã mua hàng", chep: "Chép mã", da: "Đã chép", thu: "Bản chơi thử, mã không dùng được", lai: "Chơi lại" },
-    en: { nut: "Win a prize", ten: "Pot the ball, win a discount", dong: "Close", keo: "Pull back and release to shoot. The pocket the 9-ball drops in is your discount", luot: "Shots left: {n}", truot: "Missed!", trang: "Scratch!", het: "No shots left today, come back tomorrow", trung: "You won {pt}% off", lh: "WhatsApp, phone (+country code) or email", nhan: "Get my code", sai: "Please check the number or email", roi: "This contact already got a prize", loi: "Could not send, please try again shortly", han: "Single use, valid through {d}", dieu: "For the contact entered; not valid on sale items", mua: "Shop with this code", chep: "Copy code", da: "Copied", thu: "Demo, this code does not work", lai: "Play again" },
-    zh: { nut: "赢折扣", ten: "进球赢折扣", dong: "关闭", keo: "向后拉再松手击球。9 号球进哪个袋，就得哪个折扣", luot: "剩余 {n} 杆", truot: "没进！", trang: "白球落袋！", het: "今天的机会已用完，明天再来", trung: "恭喜获得 {pt}% 折扣", lh: "WhatsApp、电话（含国家代码）或邮箱", nhan: "领取优惠码", sai: "请检查号码或邮箱", roi: "该联系方式已领取过奖品", loi: "发送失败，请稍后再试", han: "限用一次，有效期至 {d}", dieu: "仅限所填联系方式使用，不适用于特价商品", mua: "使用优惠码购物", chep: "复制", da: "已复制", thu: "试玩版，优惠码无效", lai: "再玩一次" },
-    ja: { nut: "割引ゲーム", ten: "ポケットして割引ゲット", dong: "閉じる", keo: "後ろに引いて離すとショット。9番が入ったポケットの割引がもらえます", luot: "残り {n} 回", truot: "はずれ！", trang: "スクラッチ！", het: "本日の回数は終了です。また明日どうぞ", trung: "{pt}% 割引を獲得", lh: "WhatsApp、電話（国番号付き）またはメール", nhan: "コードを受け取る", sai: "番号またはメールをご確認ください", roi: "この連絡先は受け取り済みです", loi: "送信できませんでした。少し後にお試しください", han: "1回限り、{d} まで有効", dieu: "入力した連絡先のみ有効。セール品は対象外", mua: "コードを使って買い物", chep: "コピー", da: "コピーしました", thu: "お試し版のため、コードは使えません", lai: "もう一度" },
-    ko: { nut: "할인 게임", ten: "공 넣고 할인 받기", dong: "닫기", keo: "뒤로 당겼다 놓으면 샷. 9번 공이 들어간 포켓의 할인을 받습니다", luot: "남은 샷 {n}회", truot: "빗나갔어요!", trang: "흰 공이 빠졌어요!", het: "오늘 기회를 모두 썼어요. 내일 다시 오세요", trung: "{pt}% 할인 당첨", lh: "WhatsApp, 전화(국가 번호 포함) 또는 이메일", nhan: "코드 받기", sai: "번호나 이메일을 확인해 주세요", roi: "이미 상품을 받은 연락처입니다", loi: "전송하지 못했습니다. 잠시 후 다시 시도하세요", han: "1회 사용, {d}까지", dieu: "입력한 연락처만 사용 가능, 세일 상품 제외", mua: "코드로 쇼핑하기", chep: "복사", da: "복사됨", thu: "체험판이라 코드를 쓸 수 없습니다", lai: "다시 하기" },
+    vi: { nut: "Trúng thưởng", ten: "Đánh bi trúng thưởng", dong: "Đóng", keo: "Kéo ngược rồi thả để đánh", goi: "Vào bi {n}", sai1: "Được trượt {k} lần", sai0: "Không được trượt", vao: "Qua vòng! Đã được {pt}%", tot: "Vào!", dung: "Dừng, nhận {pt}%", truot: "Trượt rồi!", trang: "Bi trắng rơi lỗ!", het: "Hôm nay chưa trúng, mai mình thử lại nhé", trung: "Trúng mã giảm {pt}%", lh: "Số Zalo hoặc email", nhan: "Nhận mã", sai: "Số Zalo hoặc email chưa đúng", roi: "Số này đã nhận thưởng rồi", loi: "Chưa gửi được, thử lại sau ít phút", han: "Dùng 1 lần, đến hết {d}", dieu: "Mã dùng với số đã nhập, không cộng vào món đang sale", mua: "Dùng mã mua hàng", chep: "Chép mã", da: "Đã chép", thu: "Bản chơi thử, mã không dùng được", lai: "Chơi lại" },
+    en: { nut: "Win a prize", ten: "Pot the ball, win a discount", dong: "Close", keo: "Pull back and release to shoot", goi: "Pot ball {n}", sai1: "Misses allowed: {k}", sai0: "No misses allowed", vao: "Level cleared! You have {pt}%", tot: "In!", dung: "Stop, take {pt}%", truot: "Missed!", trang: "Scratch!", het: "No luck today, try again tomorrow", trung: "You won {pt}% off", lh: "WhatsApp, phone (+country code) or email", nhan: "Get my code", sai: "Please check the number or email", roi: "This contact already got a prize", loi: "Could not send, please try again shortly", han: "Single use, valid through {d}", dieu: "For the contact entered; not valid on sale items", mua: "Shop with this code", chep: "Copy code", da: "Copied", thu: "Demo, this code does not work", lai: "Play again" },
+    zh: { nut: "赢折扣", ten: "进球赢折扣", dong: "关闭", keo: "向后拉再松手击球", goi: "打进 {n} 号球", sai1: "还可失误 {k} 次", sai0: "不可失误", vao: "过关！已得 {pt}%", tot: "进了！", dung: "停止，领取 {pt}%", truot: "没进！", trang: "白球落袋！", het: "今天没中，明天再来", trung: "恭喜获得 {pt}% 折扣", lh: "WhatsApp、电话（含国家代码）或邮箱", nhan: "领取优惠码", sai: "请检查号码或邮箱", roi: "该联系方式已领取过奖品", loi: "发送失败，请稍后再试", han: "限用一次，有效期至 {d}", dieu: "仅限所填联系方式使用，不适用于特价商品", mua: "使用优惠码购物", chep: "复制", da: "已复制", thu: "试玩版，优惠码无效", lai: "再玩一次" },
+    ja: { nut: "割引ゲーム", ten: "ポケットして割引ゲット", dong: "閉じる", keo: "後ろに引いて離すとショット", goi: "{n}番を入れる", sai1: "ミスはあと {k} 回まで", sai0: "ミスできません", vao: "クリア！{pt}% 獲得", tot: "イン！", dung: "ここで {pt}% を受け取る", truot: "はずれ！", trang: "スクラッチ！", het: "本日は残念。また明日どうぞ", trung: "{pt}% 割引を獲得", lh: "WhatsApp、電話（国番号付き）またはメール", nhan: "コードを受け取る", sai: "番号またはメールをご確認ください", roi: "この連絡先は受け取り済みです", loi: "送信できませんでした。少し後にお試しください", han: "1回限り、{d} まで有効", dieu: "入力した連絡先のみ有効。セール品は対象外", mua: "コードを使って買い物", chep: "コピー", da: "コピーしました", thu: "お試し版のため、コードは使えません", lai: "もう一度" },
+    ko: { nut: "할인 게임", ten: "공 넣고 할인 받기", dong: "닫기", keo: "뒤로 당겼다 놓으면 샷", goi: "{n}번 공 넣기", sai1: "실수 {k}회 가능", sai0: "실수 불가", vao: "통과! {pt}% 확보", tot: "성공!", dung: "그만하고 {pt}% 받기", truot: "빗나갔어요!", trang: "흰 공이 빠졌어요!", het: "오늘은 아쉽네요. 내일 다시 도전하세요", trung: "{pt}% 할인 당첨", lh: "WhatsApp, 전화(국가 번호 포함) 또는 이메일", nhan: "코드 받기", sai: "번호나 이메일을 확인해 주세요", roi: "이미 상품을 받은 연락처입니다", loi: "전송하지 못했습니다. 잠시 후 다시 시도하세요", han: "1회 사용, {d}까지", dieu: "입력한 연락처만 사용 가능, 세일 상품 제외", mua: "코드로 쇼핑하기", chep: "복사", da: "복사됨", thu: "체험판이라 코드를 쓸 수 없습니다", lai: "다시 하기" },
   };
   const T = (k, o) => (CHU[N.ngu] || CHU.vi)[k].replace(/\{(\w+)\}/g, (_, x) => o[x]);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   const dem = (t) => { if (!THU) window.tiDem?.(t); };
 
-  /* ---------- Lượt chơi, giữ trong máy khách: {ngay, con, trung: {lo, pt}, ma: {ma, pt, het}} ---------- */
+  /* ---------- Ván chơi, giữ trong máy khách: {ngay, vong: vòng đang đánh 0..2, ban: {b: [[x, y, đã vào]], sai: số lần còn được trượt}, xong, trung: {lo: vòng cao nhất đã qua, pt}, ma: {ma, pt, het}} ---------- */
   const homNay = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
   let so = {}, giai = [5, 10, 15];
   const luu = (o) => { so = { ...so, ...o }; if (!THU) try { localStorage.setItem("ti_bi", JSON.stringify(so)); } catch (e) {} };
   const doc = () => {
     if (!THU) try { so = JSON.parse(localStorage.getItem("ti_bi")) || {}; } catch (e) { so = {}; }
     if (so.ma && so.ma.het < homNay()) delete so.ma;
-    if (so.ngay !== homNay()) so = { ...so, ngay: homNay(), con: 3 };
+    /* Lúc đánh đã ghi sẵn là trượt, nên tải lại trang khi bi đang chạy không đánh lại được */
+    if (so.ban?.sai < 0) luu({ ban: undefined, xong: 1 });
+    if (so.ngay !== homNay() && !so.ma && !so.trung) so = { ngay: homNay(), vong: 0 };
   };
   const ngayVn = (s) => s.split("-").reverse().join("/");
   const may = () => { try { let m = localStorage.getItem("ti_may"); if (!m) localStorage.setItem("ti_may", m = Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => (x % 36).toString(36)).join("")); return m; } catch (e) { return ""; } };
@@ -76,7 +98,9 @@
     @media(max-height:480px){.ti-bi-nut{height:38px;padding:0 1px}}
     .ti-hop.ti-bi{width:fit-content;max-width:calc(100vw - 16px);max-height:calc(100dvh - 12px);padding:12px;overflow:hidden}
     .ti-hop.ti-bi h2{margin:0 40px 4px 2px;font:600 18px/1.3 "Chakra Petch",system-ui,sans-serif;text-align:left}
-    .ti-hop.ti-bi>button{top:2px;right:2px}.ti-bi .nhac{margin:0 2px 8px;color:#c9c6bf;font-size:14px;line-height:1.35;text-align:left;width:0;min-width:calc(100% - 4px);box-sizing:border-box}
+    .ti-hop.ti-bi>button{top:2px;right:2px}.ti-bi .dau{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:0;min-width:100%;margin-bottom:8px}.ti-bi .nhac{flex:1 1 200px;margin:0 2px;color:#c9c6bf;font-size:15px;line-height:1.35;text-align:left}.ti-bi .nhac b{color:#ffd98a;font-weight:600}
+    .ti-bi .bac{display:flex;align-items:center;gap:6px;flex:0 1 auto}.ti-bi .bac span{padding:0 10px;border:1px solid #4a4a52;border-radius:15px;color:#a5a5ad;font:600 15px/28px "Chakra Petch",system-ui,sans-serif;white-space:nowrap}.ti-bi .bac .nay{border-color:#d9b66a;color:#f0d292}.ti-bi .bac .qua{border-color:#d9b66a;background:#d9b66a;color:#17130a}
+    .ti-bi .bac button{min-height:36px;white-space:nowrap;margin-left:4px;padding:0 4px;border:0;background:none;color:#e8cb8a;font:600 14px/1.2 "Saira",system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ti-bi .bac button:focus-visible{outline:2px solid #fff}
     .ti-bi .ban{position:relative}.ti-bi canvas{display:block;border-radius:12px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}.ti-bi canvas:focus-visible{outline:2px solid #fff;outline-offset:1px}
     .ti-bi .noi{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:8px 18px;border-radius:9px;background:rgba(0,0,0,.78);color:#fff;font:600 20px/1.3 "Chakra Petch",system-ui,sans-serif;white-space:nowrap;pointer-events:none}.ti-bi .noi:empty{display:none}
     .ti-bi .kq{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:10px;padding:14px;box-sizing:border-box;border-radius:12px;background:rgba(8,8,9,.88);overflow:auto}.ti-bi [hidden]{display:none!important}
@@ -85,7 +109,7 @@
     .ti-bi .kq button{min-height:46px;padding:0 14px;border:0;border-radius:9px;background:#d9b66a;color:#17130a;font:600 16px/1.2 "Saira",system-ui,sans-serif;cursor:pointer}.ti-bi .kq button.phu{border:1px solid #d9b66a;background:none;color:#e8cb8a}.ti-bi .kq button:disabled{opacity:.6}.ti-bi .kq :focus-visible{outline:2px solid #fff;outline-offset:1px}
     .ti-bi .kq p{color:#c9c6bf;font-size:14px;line-height:1.4}.ti-bi .kq p.loi{color:#ff9d9d}.ti-bi .kq p:empty{display:none}
     .ti-bi .kq .ma{padding:8px;border:1px dashed #d9b66a;border-radius:9px;color:#fff;font:600 23px/1.2 "Chakra Petch",system-ui,sans-serif;letter-spacing:.05em;user-select:all}
-    @media(max-height:480px){.ti-hop.ti-bi{padding:6px 10px}.ti-hop.ti-bi h2{font-size:15px;margin-bottom:2px}.ti-bi .nhac{font-size:12.5px;margin-bottom:4px;padding-right:36px}.ti-bi .kq{gap:6px;padding:8px}.ti-bi .kq h3{font-size:18px}.ti-bi .kq button,.ti-bi .kq input{min-height:40px;height:40px}}`;
+    @media(max-height:480px){.ti-hop.ti-bi{padding:6px 10px}.ti-hop.ti-bi h2{font-size:15px;margin-bottom:2px}.ti-bi .dau{margin-bottom:4px;padding-right:36px;box-sizing:border-box;flex-wrap:nowrap}.ti-bi .nhac{font-size:12.5px;line-height:1.25}.ti-bi .bac span{line-height:22px}.ti-bi .bac button{min-height:24px}.ti-bi .kq{gap:6px;padding:8px}.ti-bi .kq h3{font-size:18px}.ti-bi .kq button,.ti-bi .kq input{min-height:40px;height:40px}}`;
   document.head.append(kieu);
   const BI9 = `<svg viewBox="0 0 34 34" aria-hidden="true"><defs><clipPath id="tiBi9"><circle cx="17" cy="17" r="16"/></clipPath></defs><g clip-path="url(#tiBi9)"><path fill="#f7f4ec" d="M0 0h34v34H0z"/><path fill="#eab308" d="M0 8h34v18H0z"/></g><circle cx="17" cy="17" r="7" fill="#fff"/><text x="17" y="21.300" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="12" fill="#111">9</text></svg>`;
 
@@ -97,14 +121,19 @@
     d.className = "ti-hop ti-bi";
     d.dataset.khongDich = "";
     d.setAttribute("aria-label", T("ten"));
-    d.innerHTML = `<button type="button" data-v="dong" aria-label="${esc(T("dong"))}">✕</button><h2>${esc(T("ten"))}</h2><p class="nhac"></p><div class="ban"><canvas tabindex="0"></canvas><div class="noi" role="status"></div><div class="kq" hidden></div></div>`;
+    d.innerHTML = `<button type="button" data-v="dong" aria-label="${esc(T("dong"))}">✕</button><h2>${esc(T("ten"))}</h2><div class="dau"><div class="bac"></div><p class="nhac"></p></div><div class="ban"><canvas tabindex="0"></canvas><div class="noi" role="status"></div><div class="kq" hidden></div></div>`;
     document.body.append(d);
     d.showModal();
-    const cv = d.querySelector("canvas"), c = cv.getContext("2d"), oNoi = d.querySelector(".noi"), oKq = d.querySelector(".kq"), oNhac = d.querySelector(".nhac");
+    const cv = d.querySelector("canvas"), c = cv.getContext("2d"), oNoi = d.querySelector(".noi"), oKq = d.querySelector(".kq"), oBac = d.querySelector(".bac");
+    const oNhac = d.querySelector(".nhac");
     cv.setAttribute("aria-label", T("keo"));
-    let S = 1, ngang = false, bi = xep(0), ngam = null, chay = false, hen = 0, khung = 0, nen = null;
+    let S = 1, ngang = false, bi = [], sai = 0, ngam = null, chay = false, hen = 0, khung = 0, nen = null;
     const P = (x, y) => ngang ? [(VIEN + H - y) * S, (VIEN + x) * S] : [(VIEN + x) * S, (VIEN + y) * S];
-    const nhac = () => { oNhac.textContent = T("keo") + ". " + T("luot", { n: so.con }); };
+    /* Ba bậc thưởng: đã qua, đang đánh, chưa tới; đã có thưởng thì dừng được */
+    const veBac = () => {
+      oBac.innerHTML = giai.map((g, i) => `<span class="${i < so.vong ? "qua" : i === so.vong && !so.xong ? "nay" : ""}">${i < so.vong ? "✓ " : ""}${g}%</span>`).join("") + (so.trung && !so.xong ? `<button type="button" data-v="dung">${esc(T("dung", { pt: so.trung.pt }))}</button>` : "");
+      oNhac.innerHTML = so.xong ? "" : `<b>${esc(T("goi", { n: so.vong * 3 + dich(bi) }))}</b> · ${esc(T(sai ? "sai1" : "sai0", { k: sai }))}`;
+    };
 
     const tron = (g, x, y, r, mau) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = mau; g.fill(); };
     /* Mặt bàn không đổi nên vẽ một lần */
@@ -120,32 +149,34 @@
       g.fillStyle = m; g.fillRect(v, v, w - 2 * v, h - 2 * v);
       for (const t of [1, 2, 3, 5, 6, 7]) for (const x of [-VIEN * 0.5, W + VIEN * 0.5]) tron(g, ...P(x, H * t / 8), 1.6, "#d9b66a");
       for (const t of [1, 2, 3]) for (const y of [-VIEN * 0.5, H + VIEN * 0.5]) tron(g, ...P(W * t / 4, y), 1.6, "#d9b66a");
-      g.textAlign = "center"; g.textBaseline = "middle";
-      for (const [x, y, , l] of LO) {
-        const r = l === 1 ? 8.4 : 9.6, [a, b] = P(x, y);
-        tron(g, a, b, r * S, "#b08a45"); tron(g, a, b, (r - 0.9) * S, "#050505");
-        g.fillStyle = "#f0d292"; g.font = `600 ${Math.max(11, 6 * S)}px "Chakra Petch",system-ui,sans-serif`;
-        g.fillText(giai[l] + "%", a, b);
-      }
+      for (const [x, y, , r] of LO) { const [a, b] = P(x, y); tron(g, a, b, r * S, "#b08a45"); tron(g, a, b, (r - 0.9) * S, "#050505"); }
     };
-    const veBi = (b, chin) => {
+    const MAU = ["#f7f4ec", "#eab308", "#1d4ed8", "#c0261c", "#6b21a8", "#ea580c", "#15803d", "#7f1d1d", "#18181b", "#f7f4ec"];
+    const veBi = (b, i) => {
       if (b.lo !== undefined) return;
       const [x, y] = P(b.x, b.y), r = R * S;
       tron(c, x + r * 0.18, y + r * 0.28, r, "rgba(0,0,0,.35)");
-      tron(c, x, y, r, "#f7f4ec");
-      if (chin) {
-        c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.clip(); c.fillStyle = "#eab308"; c.fillRect(x - r, y - r * 0.55, 2 * r, r * 1.1); c.restore();
-        tron(c, x, y, r * 0.44, "#fff");
-        c.fillStyle = "#111"; c.font = `700 ${r * 0.78}px Arial,sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("9", x, y + r * 0.04);
+      const so1 = i ? so.vong * 3 + i : 0;
+      if (i && i === dich(bi) && !chay) { c.beginPath(); c.arc(x, y, r + 3.5, 0, 7); c.strokeStyle = "#ffd98a"; c.lineWidth = 2; c.stroke(); }
+      tron(c, x, y, r, MAU[so1]);
+      if (i) {
+        if (so1 === 9) { c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.clip(); c.fillStyle = "#eab308"; c.fillRect(x - r, y - r * 0.55, 2 * r, r * 1.1); c.restore(); }
+        tron(c, x, y, r * 0.5, "#fff");
+        c.fillStyle = "#111"; c.font = `700 ${r * 0.86}px Arial,sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(so1, x, y + r * 0.04);
       }
       const g = c.createRadialGradient(x - r * 0.4, y - r * 0.45, 0, x, y, r);
       g.addColorStop(0, "rgba(255,255,255,.75)"); g.addColorStop(0.35, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,.28)");
       tron(c, x, y, r, g);
     };
-    /* Đường ngắm tới chỗ chạm đầu tiên, và hướng bi 9 sẽ chạy */
+    /* Đường ngắm tới chỗ chạm đầu tiên, và hướng viên bi bị chạm sẽ chạy */
     const duongNgam = (goc) => {
-      const [t, b] = bi, dx = Math.cos(goc), dy = Math.sin(goc), ex = b.x - t.x, ey = b.y - t.y, doc_ = ex * dx + ey * dy, lech = ex * ex + ey * ey - doc_ * doc_, k = 4 * R * R - lech;
-      if (doc_ > 0 && k > 0) { const s = doc_ - Math.sqrt(k), x = t.x + dx * s, y = t.y + dy * s; return { x, y, b: [(b.x - x) / (2 * R), (b.y - y) / (2 * R)] }; }
+      const t = bi[0], dx = Math.cos(goc), dy = Math.sin(goc);
+      let gan = null;
+      for (const b of bi.slice(1)) {
+        const ex = b.x - t.x, ey = b.y - t.y, doc_ = ex * dx + ey * dy, k = 4 * R * R - (ex * ex + ey * ey - doc_ * doc_), s = doc_ - Math.sqrt(k);
+        if (doc_ > 0 && k > 0 && (!gan || s < gan.s)) gan = { s, bi: b };
+      }
+      if (gan) { const x = t.x + dx * gan.s, y = t.y + dy * gan.s; return { x, y, bi: gan.bi, b: [(gan.bi.x - x) / (2 * R), (gan.bi.y - y) / (2 * R)] }; }
       const s = Math.min(dx > 0 ? (W - R - t.x) / dx : dx < 0 ? (R - t.x) / dx : 1e9, dy > 0 ? (H - R - t.y) / dy : dy < 0 ? (R - t.y) / dy : 1e9);
       return { x: t.x + dx * s, y: t.y + dy * s };
     };
@@ -157,9 +188,10 @@
         const t = bi[0], n = duongNgam(ngam.goc), dx = Math.cos(ngam.goc), dy = Math.sin(ngam.goc);
         vach(P(t.x + dx * R, t.y + dy * R), P(n.x, n.y), "rgba(255,255,255,.8)", 1.5, [5, 5]);
         c.beginPath(); c.arc(...P(n.x, n.y), R * S, 0, 7); c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = 1.3; c.stroke();
-        if (n.b) vach(P(bi[1].x + n.b[0] * R, bi[1].y + n.b[1] * R), P(bi[1].x + n.b[0] * 26, bi[1].y + n.b[1] * 26), "#ffd98a", 2);
+        const dai1 = [30, 15, 0][so.vong];
+        if (n.b && dai1) vach(P(n.bi.x + n.b[0] * R, n.bi.y + n.b[1] * R), P(n.bi.x + n.b[0] * dai1, n.bi.y + n.b[1] * dai1), "#ffd98a", 2);
       }
-      veBi(bi[1], true); veBi(bi[0]);
+      for (let i = bi.length - 1; i >= 0; i--) veBi(bi[i], i);
       if (ngam && !chay) {
         const t = bi[0], dx = Math.cos(ngam.goc), dy = Math.sin(ngam.goc), a = R + 1.5 + ngam.luc * 20;
         const o = (k) => P(t.x - dx * k, t.y - dy * k);
@@ -193,37 +225,44 @@
     };
 
     const danh = () => {
+      clearTimeout(hen);
       const { goc, luc } = ngam;
+      const d = dich(bi), truoc = bi.map((b) => b.lo !== undefined);
       ngam = null; chay = true; oNoi.textContent = "";
       bi[0].u = Math.cos(goc) * V_MAX * (0.15 + 0.85 * luc); bi[0].v = Math.sin(goc) * V_MAX * (0.15 + 0.85 * luc);
       tieng("bi", luc);
-      dem("choi_bi");
-      /* Trừ lượt ngay khi đánh để tải lại trang không lấy lại được lượt */
-      luu({ con: so.con - 1 }); nhac();
-      let truoc = performance.now(), du = 0;
+      if (!so.vong && d === 1) dem("choi_bi");
+      ghiBan(sai - 1);
+      let luc0 = performance.now(), du = 0;
       const lap = (nay) => {
-        du += Math.min(0.05, (nay - truoc) / 1000); truoc = nay;
+        du += Math.min(0.05, (nay - luc0) / 1000); luc0 = nay;
         while (du >= 1 / 240 && !dung(bi)) { du -= 1 / 240; for (const [l, m] of buoc(bi)) tieng(l, m); }
         ve();
         if (!dung(bi)) { khung = requestAnimationFrame(lap); return; }
-        xong();
+        xong(d, truoc);
       };
       khung = requestAnimationFrame(lap);
     };
-    const xong = () => {
-      const [t, b] = bi;
-      if (b.lo !== undefined && t.lo === undefined) {
-        const l = LO[b.lo][3];
-        luu({ trung: { lo: l, pt: giai[l] } }); dem("trung_bi");
-        hen = setTimeout(ketQua, 500);
-        return;
-      }
-      oNoi.textContent = T(t.lo !== undefined ? "trang" : "truot");
-      hen = setTimeout(() => { oNoi.textContent = ""; luotMoi(); }, 1300);
+    const ghiBan = (k) => luu({ ban: { b: bi.map((b) => [Math.round(b.x * 100) / 100, Math.round(b.y * 100) / 100, b.lo === undefined ? 0 : 1]), sai: k } });
+    const xong = (d, truoc) => {
+      const v = so.vong, { qua, trang } = xetCu(bi, d, truoc, v), quaVong = qua && dich(bi) < 0;
+      let chu = T(qua ? "tot" : trang ? "trang" : "truot");
+      if (quaVong) { luu({ vong: v + 1, ban: undefined, xong: v === 2 ? 1 : undefined, trung: { lo: v, pt: giai[v] } }); dem("trung_bi"); chu = T("vao", { pt: giai[v] }); }
+      else if (!qua && --sai < 0) luu({ ban: undefined, xong: 1 });
+      else ghiBan(sai);
+      oNoi.textContent = chu;
+      if (!quaVong && !so.xong) { chay = false; veBac(); ve(); }
+      hen = setTimeout(() => { oNoi.textContent = ""; if (quaVong || so.xong) vongMoi(); }, quaVong || so.xong ? 1500 : 900);
     };
-    const luotMoi = () => { chay = false; if (THU && so.con < 1) so.con = 3; bi = xep(3 - so.con); if (so.con < 1) ketQua(); else ve(); };
+    const vongMoi = () => {
+      if (so.xong) { veBac(); return ketQua(); }
+      chay = false; bi = xep(so.vong); sai = SAI[so.vong];
+      if (so.ban) { sai = so.ban.sai; so.ban.b.forEach(([x, y, r], i) => { bi[i].x = x; bi[i].y = y; if (r) bi[i].lo = 0; }); }
+      if (!so.vong && dich(bi) === 1) oNoi.textContent = T("keo");
+      veBac(); ve();
+    };
 
-    /* Màn kết quả: chưa nhận thì hỏi liên hệ, nhận rồi thì hiện mã, hết lượt thì hẹn mai */
+    /* Màn kết quả: chưa nhận thì hỏi liên hệ, nhận rồi thì hiện mã, chưa trúng thì hẹn mai */
     const ketQua = () => {
       chay = true;
       oKq.hidden = false;
@@ -232,7 +271,7 @@
         oKq.innerHTML = `<h3 tabindex="-1">${esc(T("trung", { pt: m.pt }))}</h3><div class="ma">${esc(m.ma)}</div><p>${esc(T(THU ? "thu" : "han", { d: ngayVn(m.het) }))}</p>${THU ? "" : `<p>${esc(T("dieu"))}</p>`}<button type="button" data-v="${THU ? "lai" : "mua"}">${esc(T(THU ? "lai" : "mua"))}</button>${THU ? "" : `<button type="button" class="phu" data-v="chep">${esc(T("chep"))}</button>`}`;
       } else if (so.trung) {
         oKq.innerHTML = `<h3 tabindex="-1">${esc(T("trung", { pt: so.trung.pt }))}</h3><form novalidate><input name="lh" maxlength="80" autocomplete="tel" placeholder="${esc(T("lh"))}" aria-label="${esc(T("lh"))}"><p class="loi" role="alert"></p><button>${esc(T("nhan"))}</button></form>`;
-      } else oKq.innerHTML = `<h3 tabindex="-1">${esc(T("het"))}</h3><button type="button" data-v="dong">${esc(T("dong"))}</button>`;
+      } else oKq.innerHTML = `<h3 tabindex="-1">${esc(T("het"))}</h3><button type="button" data-v="${THU ? "lai" : "dong"}">${esc(T(THU ? "lai" : "dong"))}</button>`;
       oKq.querySelector("h3").focus({ preventScroll: true });
     };
     const lienHeDung = (v) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) || (/^[+\d\s().-]+$/.test(v) && v.replace(/\D/g, "").length > 7);
@@ -253,7 +292,7 @@
 
     /* Ngắm: kéo ngược từ bất kỳ chỗ nào trên bàn, càng xa càng mạnh, thả ra là đánh; kéo về sát chỗ bắt đầu thì hủy */
     let dau = null;
-    cv.addEventListener("pointerdown", (e) => { if (chay || !e.isPrimary || e.button) return; dau = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointerdown", (e) => { if (chay || !e.isPrimary || e.button) return; clearTimeout(hen); oNoi.textContent = ""; dau = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
     cv.addEventListener("pointermove", (e) => {
       if (!dau || chay) return;
       const x = dau[0] - e.clientX, y = dau[1] - e.clientY, s = Math.hypot(x, y), xa = Math.min(cv.clientWidth, cv.clientHeight) * 0.42;
@@ -274,7 +313,8 @@
     d.addEventListener("click", async (e) => {
       const n = e.target.closest("[data-v]"), v = n?.dataset.v;
       if (v === "dong") d.close();
-      if (v === "lai") { so = {}; doc(); oKq.hidden = true; nhac(); luotMoi(); }
+      if (v === "lai") { so = {}; doc(); oKq.hidden = true; vongMoi(); }
+      if (v === "dung" && !chay) { ngam = null; luu({ xong: 1, ban: undefined }); vongMoi(); }
       if (v === "chep") { try { await navigator.clipboard.writeText(so.ma.ma); n.textContent = T("da"); } catch (x) {} }
       if (v === "mua") {
         try { sessionStorage.setItem("ti_mgg", JSON.stringify({ ma: so.ma.ma, pt: so.ma.pt })); } catch (x) {}
@@ -285,9 +325,9 @@
     });
     addEventListener("resize", co);
     d.addEventListener("close", () => { cancelAnimationFrame(khung); clearTimeout(hen); removeEventListener("resize", co); am?.close?.(); d.remove(); });
-    nhac(); co();
+    bi = xep(Math.min(2, so.vong || 0)); veBac(); co();
     document.fonts?.ready.then(() => { if (d.isConnected) { veNen(); ve(); } });
-    if (so.ma || so.trung) ketQua(); else luotMoi();
+    if (so.ma) ketQua(); else vongMoi();
   };
 
   const nut = document.createElement("button");
