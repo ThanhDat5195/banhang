@@ -272,3 +272,14 @@ html body #products .product-card{padding-bottom:10px!important;border:1px solid
 #products .product-card .ti-ts:empty{height:0;margin:0}}
 @media(min-width:1061px){#products{--khe:16px}#products .category-products{column-gap:16px!important}#products [data-products-grid]{gap:28px!important}#products .category-title{display:flex;align-items:center;min-height:32px;padding-top:0!important;font-size:1.25rem!important}}
 @media(max-width:640px){#products .category-title{font-size:1.02rem!important;text-wrap:balance}}
+/* Ô SALE trên menu: nền đỏ chữ trắng, nháy và tỏa sáng khi đang có đợt giảm giá (gio.js gắn ti-co-sale) */
+html .site-header .nav a[href$="#sale"]{isolation:isolate;color:#fff!important}
+.site-header .nav a[href$="#sale"]::before{content:"";position:absolute;z-index:-1;inset:-5px -8px;border-radius:7px;background:#dc2626}
+html .site-header .nav a[href$="#sale"]::after{display:none}
+.site-header .nav a[href$="#sale"].active::before{box-shadow:0 0 0 2px #fff}
+@media(min-width:721px){html .site-header .nav a[href$="#sale"]{margin:0 4px}}
+@media(max-width:1200px){html .site-header .nav{overflow:visible!important}}
+@media(max-width:720px){html .site-header .nav a{font-size:min(13.6px,3.05vw)!important}html .site-header .nav a[href$="#sale"]{margin:0 3px}}
+@media(max-width:1000px){.site-header .nav a[href$="#sale"]::before{inset:-4px -4px;border-radius:5px}}
+@media(prefers-reduced-motion:no-preference){.ti-co-sale .site-header .nav a[href$="#sale"]::before{animation:ti-nhay 1.1s ease-in-out infinite}}
+@keyframes ti-nhay{0%,100%{background:#dc2626;box-shadow:0 0 0 0 rgba(255,59,48,.75)}50%{background:#ff5a1f;box-shadow:0 0 14px 5px rgba(255,59,48,.6)}}
