@@ -22,7 +22,7 @@
   const tienGiam = (s, pt) => Math.round(s * (pt || 0) / 100), phaiTra = () => tong() - giamMa();
   /* Mã giảm giá không cộng vào món đang sale (chủ shop chọn 26/12/2026), máy chủ tính cùng cách (dwNhan trong DonWeb.gs) */
   const tongMa = (l) => l.reduce((a, m) => a + (m.het || m.sale ? 0 : m.gia * m.n), 0), giamMa = () => tienGiam(tongMa(gio), mgg?.pt), coMa = () => mgg && gio.some((m) => !m.het && !m.sale);
-  const LOI_MA = { sai: "Mã không đúng hoặc đã hết hạn", cu: "Mã chỉ dùng cho lần mua đầu" };
+  const LOI_MA = { sai: "Mã không đúng hoặc đã hết hạn", cu: "Mã chỉ dùng cho lần mua đầu", lech: "Mã chỉ dùng với số đã nhận thưởng", dung: "Mã này đã được dùng" };
   const tenMon = (m) => N.dich(m.ten) + (m.loai ? " - " + m.loai.split(", ").map(N.dich).join(", ") : "");
 
   const kieu = document.createElement("style");
@@ -311,7 +311,7 @@
       try {
         const r = await goi("webDon", d.don), nay = docDon(), dung = !nay || nay.don.id === d.don.id;
         /* Mã giảm giá không dùng được: về lại giỏ, hiện lý do và giá chưa giảm để khách tự quyết định gửi */
-        const loiMa = !r.ok && /MGG_(SAI|CU)/.exec(r.error);
+        const loiMa = !r.ok && /MGG_(SAI|CU|LECH|DUNG)/.exec(r.error);
         if (loiMa && dung) {
           tinhGui = "";
           datMgg(null, LOI_MA[loiMa[1].toLowerCase()]);
