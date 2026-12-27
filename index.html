@@ -3551,7 +3551,7 @@ async function billInXa(o,btn){btn.disabled=true;var t0=btn.textContent;btn.text
   catch(e){btn.disabled=false;btn.textContent=t0;toast("Chưa gửi được: "+(e&&e.message||e))}}
 function mayInStop(){mayInStart.on=0;mayInStart.gen=(mayInStart.gen||0)+1;MIX_ME="";if(MIB)MIB.style.display="none";mixTomVe()}
 function mayInStart(){if(mayInStart.on)return;mayInStart.on=1;var gen=mayInStart.gen=(mayInStart.gen||0)+1;var may=(typeof cfg==="function"&&cfg().seller)||"Máy tính",n=0;
-  var bn=$("mayInBar")||document.createElement("div");bn.id="mayInBar";MIB=bn;bn.style.cssText="background:#475569;color:#fff;padding:8px 12px;border-radius:8px;margin-top:8px;font:600 13.5px/1.4 system-ui";ACC["🖨 Máy in từ xa"]=true;mayInDat();
+  var bn=$("mayInBar")||document.createElement("div");bn.id="mayInBar";MIB=bn;bn.style.cssText="background:#475569;color:#fff;padding:8px 12px;border-radius:8px;margin-top:8px;font:600 13.5px/1.4 system-ui";mayInDat();
   function st(t,k){var x=k==="err"?"🔴 Lỗi kết nối":k==="ok"?"🟢 Đang bật":"⏳ Đang kết nối…";MIX_ME='<span style="color:'+(k==="err"?"#b91c1c":k==="ok"?"#047857":"#667085")+'">'+x+'</span>';bn.style.display=k==="err"?"":"none";bn.textContent=k==="err"?"Máy in ("+may+"): "+t:"";mixTomVe()}st("");
   var PR=null,PRT=0;async function prLay(){try{var r=await fetch("http://localhost:47123/may-in",{cache:"no-store"});if(r.ok){PR=await r.json();PRT=Date.now()}}catch(e){}}
   async function inJob(j){if(j.v&&j.v.chon){try{var r=await fetch("http://localhost:47123/chon?ten="+encodeURIComponent(j.v.chon),{method:"POST"});if(r.ok){PR=await r.json();PRT=Date.now()}}catch(e){}return}
@@ -3832,7 +3832,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "297"; var APP_DATE = "28/12/2026";
+var APP_VER = "299"; var APP_DATE = "28/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
@@ -3878,7 +3878,7 @@ refresh(!!DB.months.length);
   (function(){if($("inFab"))return;var l=document.createElement("label");l.id="inFab";l.title="In ảnh qua máy in từ xa";l.setAttribute("aria-label","In ảnh qua máy in từ xa");l.innerHTML='🖨<input type="file" accept="image/*,application/pdf" hidden>';document.body.appendChild(l);
     l.querySelector("input").onchange=function(){var f=this.files&&this.files[0];this.value="";if(f)inAnhXa(f)}})();
   setTimeout(function(){mixSwKt()},1500);setInterval(function(){MSWT=0;mixSwKt()},60000);
-  if(/[?&]mayin=/.test(location.search)){document.body.classList.add("mayin");var mb=document.createElement("div");mb.id="mayInBar";MIB=mb;mb.style.cssText="background:#b45309;color:#fff;padding:8px 12px;border-radius:8px;margin-top:8px;font:600 13.5px/1.4 system-ui";ACC["🖨 Máy in từ xa"]=true;mayInDat();
+  if(/[?&]mayin=/.test(location.search)){document.body.classList.add("mayin");var mb=document.createElement("div");mb.id="mayInBar";MIB=mb;mb.style.cssText="background:#b45309;color:#fff;padding:8px 12px;border-radius:8px;margin-top:8px;font:600 13.5px/1.4 system-ui";if(typeof cfg==="function"&&!cfg().key)ACC["🖨 Máy in từ xa"]=true;mayInDat();
     (function cho(){if(typeof cfg!=="function"||(cfg().key&&cfg().url)){mayInStart();return}mb.textContent="🖨 Cửa sổ máy in: vào ⚙ Cài đặt › Kết nối Google Sheet, nhập link + mã truy cập, chọn máy của ai, bấm Lưu. Máy in sẽ tự bật.";if(S.view!=="cai")try{show("cai")}catch(e){}setTimeout(cho,3000)})()}
   setTimeout(setup,0);setTimeout(setup,800);setTimeout(mSearch,0);setTimeout(mSearch,900);if(mq.addEventListener)mq.addEventListener("change",setup);
 })();
