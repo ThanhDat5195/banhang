@@ -1,0 +1,17 @@
+{
+  "id": "https://tibilliards.com/",
+  "name": "Ti-Billiards",
+  "short_name": "Ti-Billiards",
+  "description": "Phụ kiện và vật tư làm cơ bida",
+  "lang": "vi",
+  "start_url": "https://tibilliards.com/",
+  "scope": "https://tibilliards.com/",
+  "display": "standalone",
+  "background_color": "#0a0a0c",
+  "theme_color": "#050505",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-vien-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
