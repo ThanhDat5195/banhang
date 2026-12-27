@@ -96,18 +96,18 @@
     /* Máy tính: chỉ hiện viên bi để không che cột danh mục, rê chuột vào mới hiện chữ */
     @media(min-width:721px){.ti-bi-nut{padding:0 4px}.ti-bi-nut:not(:hover,:focus-visible) span{display:none}.ti-bi-nut:is(:hover,:focus-visible){padding-right:14px}}
     @media(max-height:480px){.ti-bi-nut{height:38px;padding:0 1px}}
-    /* Lời mời ở góc trái dưới banner trang chủ, dáng chủ shop phác: vòng tròn liền với ô chữ nhật "Chơi ngay", chữ uốn trên bi số 9, bóng đèn quanh viền chớp luân phiên. Mọi cỡ tính theo --d (bề ngang). Còn thấy nó thì ẩn nút tròn ở góc màn hình */
-    .ti-bi-moi{--d:218px;position:absolute;z-index:5;left:max(var(--le,16px),env(safe-area-inset-left));bottom:clamp(12px,4%,24px);display:block;width:var(--d);aspect-ratio:208/236;padding:0;border:0;background:none;color:#fff;font-size:calc(var(--d)/10);text-align:center;cursor:pointer;transition:transform .2s}
+    /* Lời mời ở góc phải trên banner trang chủ, dáng chủ shop phác: vòng tròn liền với ô chữ nhật "Chơi ngay", chữ uốn trên bi số 9, bóng đèn quanh viền chớp luân phiên. Mọi cỡ tính theo --d (bề ngang). Còn thấy nó thì ẩn nút tròn ở góc màn hình */
+    .ti-bi-moi{--d:176px;position:absolute;z-index:5;right:max(var(--le,16px),env(safe-area-inset-right));top:clamp(12px,4%,24px);display:block;width:var(--d);aspect-ratio:208/236;padding:0;border:0;background:none;color:#fff;font-size:calc(var(--d)/10);text-align:center;cursor:pointer;transition:transform .2s}
     .ti-bi-moi:hover{transform:scale(1.04)}.ti-bi-moi:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:12px}.ti-bi-nut.an{visibility:hidden}
     .ti-bi-moi .den{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.ti-bi-moi .den .quang{stroke:#ffb627;stroke-width:22;filter:blur(10px);opacity:.2;animation:tiBiChop 1.2s ease-in-out infinite}
     .ti-bi-moi .den text{text-anchor:middle;font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700}.ti-bi-moi .den .vong{fill:#ffe08a;stroke:#04261c;stroke-width:3px;paint-order:stroke;font-size:24px;text-transform:uppercase}.ti-bi-moi .den .choi{fill:#241703;font-size:27px}
     .ti-bi-moi .den .bong{stroke:#fff0b8;stroke-width:5.6;stroke-linecap:round;stroke-dasharray:0 2;animation:tiBiDen 1s steps(1) infinite}.ti-bi-moi .den .le{stroke-dashoffset:1;animation-delay:-.5s}
     .ti-bi-moi .bi9{position:absolute;top:21.2%;left:25%;width:50%;height:auto;aspect-ratio:1;filter:drop-shadow(.15em .3em .25em rgba(0,0,0,.6))}.ti-bi-moi .bi9 .lan{transform-origin:50px 50px;animation:tiBiLac 2.4s ease-in-out infinite}
-    .ti-bi-moi .sao{position:absolute;top:18%;left:93%;display:grid;place-content:center;width:3.8em;height:3.8em;transform:rotate(9deg);animation:tiBiSao 1.2s ease-in-out infinite}.ti-bi-moi .sao svg{position:absolute;inset:0;filter:drop-shadow(0 .2em .25em rgba(0,0,0,.55))}.ti-bi-moi .sao i{position:relative;font:600 .55em/1.1 "Saira",system-ui,sans-serif}.ti-bi-moi .sao u{position:relative;font:700 1.1em/1 "Chakra Petch",system-ui,sans-serif;text-decoration:none}
-    @keyframes tiBiChop{50%{opacity:.9}}@keyframes tiBiDen{0%{opacity:1}50%{opacity:.22}}@keyframes tiBiLac{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}@keyframes tiBiSao{50%{transform:rotate(9deg) scale(1.08)}}
+    .ti-bi-moi .sao{position:absolute;top:18%;right:93%;display:grid;place-content:center;width:4.1em;height:4.1em;transform:rotate(-9deg);animation:tiBiSao 1.2s ease-in-out infinite}.ti-bi-moi .sao svg{position:absolute;inset:0;filter:drop-shadow(0 .2em .25em rgba(0,0,0,.55))}.ti-bi-moi .sao i{position:relative;font:600 .62em/1.1 "Saira",system-ui,sans-serif}.ti-bi-moi .sao u{position:relative;font:700 1.1em/1 "Chakra Petch",system-ui,sans-serif;text-decoration:none}
+    @keyframes tiBiChop{50%{opacity:.9}}@keyframes tiBiDen{0%{opacity:1}50%{opacity:.22}}@keyframes tiBiLac{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}@keyframes tiBiSao{50%{transform:rotate(-9deg) scale(1.08)}}
     /* Điện thoại: banner thấp, biển cao gần bằng banner */
-    @media(max-width:720px),(max-height:480px){.ti-bi-moi{--d:clamp(72px,23.6vw,150px);bottom:2px}.ti-bi-moi .sao{width:60px;height:60px;top:10%}.ti-bi-moi .sao i{font-size:11px;line-height:1}.ti-bi-moi .sao u{font-size:17px}}
-    @media(max-height:480px){.ti-bi-moi{--d:134px;bottom:5px}}
+    @media(max-width:720px),(max-height:480px){.ti-bi-moi{--d:clamp(70px,21.5vw,132px);top:4px}.ti-bi-moi .sao{width:60px;height:60px;top:10%}.ti-bi-moi .sao i{font-size:11px;line-height:1}.ti-bi-moi .sao u{font-size:17px}}
+    @media(max-height:480px){.ti-bi-moi{--d:116px;top:8px}}
     @media(prefers-reduced-motion:reduce){.ti-bi-moi,.ti-bi-moi *{animation:none!important}}
     .ti-hop.ti-bi{width:fit-content;max-width:calc(100vw - 16px);max-height:calc(100dvh - 12px);padding:12px;overflow:hidden}
     .ti-hop.ti-bi h2{margin:0 40px 4px 2px;font:600 18px/1.3 "Chakra Petch",system-ui,sans-serif;text-align:left}
