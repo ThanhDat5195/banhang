@@ -236,7 +236,11 @@
       ngam = null; chay = true; oNoi.textContent = "";
       bi[0].u = Math.cos(goc) * V_MAX * (0.15 + 0.85 * luc); bi[0].v = Math.sin(goc) * V_MAX * (0.15 + 0.85 * luc);
       tieng("bi", luc);
-      if (!so.vong && d === 1) dem("choi_bi");
+      /* Cú đầu của ván: báo máy chủ đếm một lượt chơi, app xem ở Website > Marketing */
+      if (!so.choi) {
+        dem("choi_bi"); luu({ choi: 1 });
+        if (!THU) { let moi = 0; try { if (!localStorage.getItem("ti_bi_choi")) { moi = 1; localStorage.setItem("ti_bi_choi", "1"); } } catch (e) {} goi({ bi: "choi", may: may(), moi }).catch(() => {}); }
+      }
       ghiBan(sai - 1);
       let luc0 = performance.now(), du = 0;
       const lap = (nay) => {
