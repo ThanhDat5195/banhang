@@ -1,6 +1,6 @@
 /* Mini game "Đánh bi trúng thưởng" trên tibilliards.com. i18n.js tự tải tệp này.
    - 3 vòng, 3 thế bi khó dần: 5%, 10%, 15%. Mỗi vòng phải đưa đủ 3 bi vào lỗ theo đúng số được gọi, lỗ nào cũng được (chủ shop chọn 27/12/2026).
-     Số lần được trượt giảm dần 2, 1, 0; vòng 2 đường ngắm ngắn hơn, vòng 3 không chỉ hướng bi chạy. Hết lần trượt hoặc bấm dừng thì nhận mức của vòng đã qua.
+     Số lần được trượt giảm dần 2, 1, 0. Không vẽ đường ngắm hay hướng bi chạy, khách tự ngắm theo cây cơ (chủ shop chọn 27/12/2026). Hết lần trượt hoặc bấm dừng thì nhận mức của vòng đã qua.
    - Kết quả hoàn toàn do cú đánh, không bốc số ngẫu nhiên, thế bi của mỗi vòng cố định.
    - Máy chủ (webDonTra {bi: ...}, dwBi_ trong DonWeb.gs) giữ mức giảm, bật tắt game và phát mã riêng cho từng khách. Máy chủ tắt game thì nút không hiện.
    - Mỗi máy chơi một ván một ngày. Link gửi khách: tibilliards.com/?bi=1 mở thẳng game. ?xem=bi: chủ shop chơi thử, không phát mã. */
@@ -18,7 +18,7 @@
     const trang = bi[0].lo !== undefined, qua = bi[d].lo !== undefined && !trang;
     bi.forEach((b, i) => {
       if (b.lo === undefined || truoc[i] || (i === d && qua)) return;
-      delete b.lo;
+      delete b.lo; delete b.roi;
       const [x, y] = XEP[v][i];
       for (let k = 0; k < 400; k++) {
         const g = k * 2.4, r = k * 0.12;
@@ -38,7 +38,7 @@
       const k = Math.max(0, s - (55 + s * 0.35) * D) / s;
       b.u *= k; b.v *= k; b.x += b.u * D; b.y += b.v * D;
       const l = LO.findIndex(([x, y, r]) => Math.hypot(b.x - x, b.y - y) < r);
-      if (l >= 0) { b.lo = l; b.u = b.v = 0; cham.push(["lo", 1]); continue; }
+      if (l >= 0) { b.lo = l; b.roi = { x: b.x, y: b.y, s, t: 0 }; b.u = b.v = 0; cham.push(["lo", 1]); continue; }
       for (const [p, q, m] of [["x", "u", W], ["y", "v", H]]) {
         if ((b[p] < R && b[q] < 0) || (b[p] > m - R && b[q] > 0)) { cham.push(["bang", Math.abs(b[q]) / V_MAX]); b[p] = b[p] < R ? R : m - R; b[q] *= -0.78; }
       }
@@ -149,13 +149,22 @@
       g.fillStyle = m; g.fillRect(v, v, w - 2 * v, h - 2 * v);
       for (const t of [1, 2, 3, 5, 6, 7]) for (const x of [-VIEN * 0.5, W + VIEN * 0.5]) tron(g, ...P(x, H * t / 8), 1.6, "#d9b66a");
       for (const t of [1, 2, 3]) for (const y of [-VIEN * 0.5, H + VIEN * 0.5]) tron(g, ...P(W * t / 4, y), 1.6, "#d9b66a");
-      for (const [x, y, , r] of LO) { const [a, b] = P(x, y); tron(g, a, b, r * S, "#b08a45"); tron(g, a, b, (r - 0.9) * S, "#050505"); }
+      for (const [x, y, , r] of LO) { const [a, b] = P(x, y); tron(g, a, b, r * S, "#b08a45"); const m1 = g.createRadialGradient(a, b, r * S * 0.55, a, b, r * S); m1.addColorStop(0, "#050505"); m1.addColorStop(1, "#1c1c1e"); tron(g, a, b, (r - 0.9) * S, m1); }
     };
     const MAU = ["#f7f4ec", "#eab308", "#1d4ed8", "#c0261c", "#6b21a8", "#ea580c", "#15803d", "#7f1d1d", "#18181b", "#f7f4ec"];
+    const ROI = 0.26, lanLo = (o, l) => Math.min(0.26, Math.max(0.09, 1.6 * Math.hypot(LO[l][0] - o.x, LO[l][1] - o.y) / o.s));
+    const dangRoi = () => bi.some((b) => b.roi && b.roi.t < lanLo(b.roi, b.lo) + ROI);
     const veBi = (b, i) => {
-      if (b.lo !== undefined) return;
-      const [x, y] = P(b.x, b.y), r = R * S;
-      tron(c, x + r * 0.18, y + r * 0.28, r, "rgba(0,0,0,.35)");
+      /* Bi vào lỗ: lăn nốt tới giữa lỗ theo đà, rồi nhỏ và tối dần như rơi xuống */
+      let bx = b.x, by = b.y, sau = 0;
+      if (b.lo !== undefined) {
+        const o = b.roi, [lx, ly] = LO[b.lo];
+        if (!o || o.t >= lanLo(o, b.lo) + ROI) return;
+        const k = Math.min(1, o.t / lanLo(o, b.lo)), e = 1 - (1 - k) * (1 - k);
+        bx = o.x + (lx - o.x) * e; by = o.y + (ly - o.y) * e; sau = Math.max(0, o.t - lanLo(o, b.lo)) / ROI;
+      }
+      const [x, y] = P(bx, by), r = R * S * (1 - 0.45 * sau * sau);
+      if (b.lo === undefined) tron(c, x + r * 0.18, y + r * 0.28, r, "rgba(0,0,0,.35)");
       const so1 = i ? so.vong * 3 + i : 0;
       if (i && i === dich(bi) && !chay) { c.beginPath(); c.arc(x, y, r + 3.5, 0, 7); c.strokeStyle = "#ffd98a"; c.lineWidth = 2; c.stroke(); }
       tron(c, x, y, r, MAU[so1]);
@@ -167,30 +176,12 @@
       const g = c.createRadialGradient(x - r * 0.4, y - r * 0.45, 0, x, y, r);
       g.addColorStop(0, "rgba(255,255,255,.75)"); g.addColorStop(0.35, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,.28)");
       tron(c, x, y, r, g);
-    };
-    /* Đường ngắm tới chỗ chạm đầu tiên, và hướng viên bi bị chạm sẽ chạy */
-    const duongNgam = (goc) => {
-      const t = bi[0], dx = Math.cos(goc), dy = Math.sin(goc);
-      let gan = null;
-      for (const b of bi.slice(1)) {
-        const ex = b.x - t.x, ey = b.y - t.y, doc_ = ex * dx + ey * dy, k = 4 * R * R - (ex * ex + ey * ey - doc_ * doc_), s = doc_ - Math.sqrt(k);
-        if (doc_ > 0 && k > 0 && (!gan || s < gan.s)) gan = { s, bi: b };
-      }
-      if (gan) { const x = t.x + dx * gan.s, y = t.y + dy * gan.s; return { x, y, bi: gan.bi, b: [(gan.bi.x - x) / (2 * R), (gan.bi.y - y) / (2 * R)] }; }
-      const s = Math.min(dx > 0 ? (W - R - t.x) / dx : dx < 0 ? (R - t.x) / dx : 1e9, dy > 0 ? (H - R - t.y) / dy : dy < 0 ? (R - t.y) / dy : 1e9);
-      return { x: t.x + dx * s, y: t.y + dy * s };
+      if (sau) tron(c, x, y, r + 0.6, `rgba(5,5,5,${sau})`);
     };
     const ve = () => {
       const q = cv.width / cv.clientWidth;
       c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(nen, 0, 0); c.setTransform(q, 0, 0, q, 0, 0);
       const vach = (a, b, mau, day, net) => { c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.strokeStyle = mau; c.lineWidth = day; c.setLineDash(net || []); c.lineCap = "round"; c.stroke(); c.setLineDash([]); };
-      if (ngam && !chay) {
-        const t = bi[0], n = duongNgam(ngam.goc), dx = Math.cos(ngam.goc), dy = Math.sin(ngam.goc);
-        vach(P(t.x + dx * R, t.y + dy * R), P(n.x, n.y), "rgba(255,255,255,.8)", 1.5, [5, 5]);
-        c.beginPath(); c.arc(...P(n.x, n.y), R * S, 0, 7); c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = 1.3; c.stroke();
-        const dai1 = [30, 15, 0][so.vong];
-        if (n.b && dai1) vach(P(n.bi.x + n.b[0] * R, n.bi.y + n.b[1] * R), P(n.bi.x + n.b[0] * dai1, n.bi.y + n.b[1] * dai1), "#ffd98a", 2);
-      }
       for (let i = bi.length - 1; i >= 0; i--) veBi(bi[i], i);
       if (ngam && !chay) {
         const t = bi[0], dx = Math.cos(ngam.goc), dy = Math.sin(ngam.goc), a = R + 1.5 + ngam.luc * 20;
@@ -235,10 +226,12 @@
       ghiBan(sai - 1);
       let luc0 = performance.now(), du = 0;
       const lap = (nay) => {
-        du += Math.min(0.05, (nay - luc0) / 1000); luc0 = nay;
+        const qua1 = Math.min(0.05, (nay - luc0) / 1000);
+        du += qua1; luc0 = nay;
+        for (const b of bi) if (b.roi) b.roi.t += qua1;
         while (du >= 1 / 240 && !dung(bi)) { du -= 1 / 240; for (const [l, m] of buoc(bi)) tieng(l, m); }
         ve();
-        if (!dung(bi)) { khung = requestAnimationFrame(lap); return; }
+        if (!dung(bi) || dangRoi()) { khung = requestAnimationFrame(lap); return; }
         xong(d, truoc);
       };
       khung = requestAnimationFrame(lap);
