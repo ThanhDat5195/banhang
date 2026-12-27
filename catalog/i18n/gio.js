@@ -4,7 +4,7 @@
   const N = window.tiNgonNgu, luoi = document.querySelector("[data-products-grid]");
   if (!N || window.tiGio) return;
   const T = (s) => N.cau(s), esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-  /* Ô SALE trên menu chỉ nháy khi đang có món giảm giá; nhớ 5 phút để không hỏi lại ở mỗi trang */
+  /* Chữ SALE trên menu chỉ nháy khi đang có món giảm giá; nhớ 5 phút để không hỏi lại ở mỗi trang */
   const bat = (co) => document.documentElement.classList.toggle("ti-co-sale", co);
   let nho = null;
   try { nho = JSON.parse(sessionStorage.getItem("ti_cosale")); } catch (e) {}
