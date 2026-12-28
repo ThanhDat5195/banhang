@@ -4,6 +4,8 @@
    Nguồn và build.js: thư mục dự án app-quan-ly/i18n. */
 (() => {
   if (window.tiNgonNgu) return;
+  /* Mục Tin tức đã bỏ (28/12/2026): link cũ chuyển về trang chủ */
+  if (/^\/news(\.html)?\/?$/.test(location.pathname) && /(^|\.)tibilliards\.com$/.test(location.hostname)) { location.replace("/"); return; }
   const GOC = new URL("./", document.currentScript ? document.currentScript.src : "https://app.tibilliards.com/catalog/i18n/").href;
   const NGU = { vi: ["Tiếng Việt", "VI"], en: ["English", "EN"], zh: ["中文", "中文"], ja: ["日本語", "日本語"], ko: ["한국어", "한국어"] };
   const WA = "https://wa.me/84989036939", TG = "https://t.me/+84989036939", html = document.documentElement, trongKhung = window.parent !== window;
