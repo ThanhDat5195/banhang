@@ -98,7 +98,7 @@
     @media(max-height:480px){.ti-bi-nut{height:38px;padding:0 1px}}
     /* Lời mời ở góc phải trên banner trang chủ, dáng chủ shop phác: vòng tròn liền với ô chữ nhật "Chơi ngay", chữ uốn trên bi số 9, bóng đèn quanh viền chớp luân phiên. Mọi cỡ tính theo --d (bề ngang). Còn thấy nó thì ẩn nút tròn ở góc màn hình */
     .ti-bi-moi{--d:176px;position:absolute;z-index:5;right:max(var(--le,16px),env(safe-area-inset-right));top:clamp(12px,4%,24px);display:block;width:var(--d);aspect-ratio:208/236;padding:0;border:0;background:none;color:#fff;font-size:calc(var(--d)/10);text-align:center;cursor:pointer;transition:transform .2s}
-    .ti-bi-moi:hover{transform:scale(1.04)}.ti-bi-moi:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:12px}.ti-bi-nut.an{visibility:hidden}
+    .ti-bi-moi:hover{transform:scale(1.04)}.ti-bi-moi{-webkit-tap-highlight-color:transparent}.ti-bi-moi:focus{outline:none}.ti-bi-moi:focus-visible .den .quang{stroke:#fff;opacity:1;animation:none}.ti-bi-nut.an{visibility:hidden}
     .ti-bi-moi .den{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.ti-bi-moi .den .quang{stroke:#ffb627;stroke-width:22;filter:blur(10px);opacity:.2;animation:tiBiChop 1.2s ease-in-out infinite}
     .ti-bi-moi .den text{text-anchor:middle;font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700}.ti-bi-moi .den .vong{fill:#ffe08a;stroke:#04261c;stroke-width:3px;paint-order:stroke;font-size:24px;text-transform:uppercase}.ti-bi-moi .den .choi{fill:#241703;font-size:27px}
     .ti-bi-moi .den .bong{stroke:#fff0b8;stroke-width:5.6;stroke-linecap:round;stroke-dasharray:0 2;animation:tiBiDen 1s steps(1) infinite}.ti-bi-moi .den .le{stroke-dashoffset:1;animation-delay:-.5s}
@@ -108,7 +108,8 @@
     /* Điện thoại: banner thấp, biển cao gần bằng banner */
     @media(max-width:720px),(max-height:480px){.ti-bi-moi{--d:clamp(70px,21.5vw,132px);top:4px}.ti-bi-moi .sao{width:60px;height:60px;top:10%}.ti-bi-moi .sao i{font-size:11px;line-height:1}.ti-bi-moi .sao u{font-size:17px}}
     @media(max-height:480px){.ti-bi-moi{--d:116px;top:8px}}
-    @media(prefers-reduced-motion:reduce){.ti-bi-moi,.ti-bi-moi *{animation:none!important}}
+    /* Máy tắt hiệu ứng chuyển động (hay gặp trên Windows): bỏ phần lắc và phập phồng, đèn vẫn chớp vì chỉ đổi độ sáng, chủ shop yêu cầu */
+    @media(prefers-reduced-motion:reduce){.ti-bi-moi{transition:none}.ti-bi-moi .lan,.ti-bi-moi .sao{animation:none!important}}
     .ti-hop.ti-bi{width:fit-content;max-width:calc(100vw - 16px);max-height:calc(100dvh - 12px);padding:12px;overflow:hidden}
     .ti-hop.ti-bi h2{margin:0 40px 4px 2px;font:600 18px/1.3 "Chakra Petch",system-ui,sans-serif;text-align:left}
     .ti-hop.ti-bi>button{top:2px;right:2px}.ti-bi .luat{width:0;min-width:calc(100% - 4px);margin:0 2px 8px;color:#f6f4ef;font-size:15px;line-height:1.35;text-align:left}.ti-bi .dau{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:0;min-width:100%;margin-bottom:8px}.ti-bi .nhac{flex:1 1 200px;margin:0 2px;color:#c9c6bf;font-size:15px;line-height:1.35;text-align:left}.ti-bi .nhac b{color:#ffd98a;font-weight:600}
