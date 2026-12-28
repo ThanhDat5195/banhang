@@ -157,7 +157,7 @@
     o.dataset.v = v;
     o.dataset.ten = ten;
     o.hidden = !ds.length;
-    o.querySelector("span").textContent = `${T("Kích thước")}:`;
+    o.querySelector("span").textContent = `${T("Phân loại")}:`;
     /* Cỡ hết hàng vẫn hiện trong danh sách nhưng không chọn được */
     o.querySelector("select").innerHTML = ds.map((x) => `<option value="${esc(x.label)}"${x === chon ? " selected" : ""}${x.soldOut ? " disabled" : ""}>${esc(N.dich(x.label))}${x.soldOut ? ` (${esc(T("Hết hàng"))})` : ""}</option>`).join("");
   };
