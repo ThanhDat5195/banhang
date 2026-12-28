@@ -53,6 +53,7 @@
     .ti-mua .gia{color:#e3c581;font-size:1.75rem;font-weight:700;line-height:1.1}.ti-mua .gia s{margin-left:4px;color:#a5a5ad;font-size:1.05rem;font-weight:500}.ti-mua .gia em{display:inline-block;margin-left:4px;padding:3px 8px;border-radius:11px;background:#d92d20;color:#fff;font-size:.85rem;font-style:normal;vertical-align:.3em}.ti-mua .gia.lh{font-size:1.2rem;font-weight:600}
     .ti-tt{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:0 14px;box-sizing:border-box;border-radius:8px;background:#1f1f22;color:#f6f4ef;font-size:.95rem}.ti-tt::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#22c55e}.ti-tt.het::before{background:#ef4444}
     .ti-kc{display:grid;gap:6px;color:#fff;font-size:.95rem;font-weight:600}
+    .product-detail-media{position:relative}.ti-mui[hidden]{display:none}.ti-mui{position:absolute;inset:0;pointer-events:none}.ti-mui button{position:absolute;top:50%;left:10px;display:grid;place-items:center;width:44px;height:44px;margin-top:-22px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;pointer-events:auto}.ti-mui button+button{left:auto;right:10px}.ti-mui button:hover{background:#d9b66a;color:#17130a}.ti-mui button:focus-visible{outline:2px solid #d9b66a;outline-offset:2px}.ti-mui svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.ti-mui span{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);padding:0 10px;border-radius:11px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:22px}
     .ti-kc select{width:100%;height:44px;margin:0;padding:0 40px 0 14px;box-sizing:border-box;border:1px solid #55555a;border-radius:8px;background:#111113 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2e2e6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center/18px no-repeat;color:#fff;font-family:inherit;font-size:16px;font-weight:500;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;cursor:pointer}.ti-kc option{background:#1f1f22;color:#fff}.ti-kc option:disabled{color:#85858d}.ti-kc select:hover{border-color:#d9b66a}.ti-kc select:focus-visible{outline:2px solid #fff;outline-offset:1px}
     .ti-mua .ti-hang{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;margin:0}
     .ti-mua .ti-sl,.ti-mua .ti-them{height:46px;border-radius:8px}.ti-mua .ti-sl button,.ti-mua .ti-sl input{height:44px}
@@ -201,8 +202,48 @@
     /* Khối mua hàng đứng ngay dưới tên, bài mô tả xuống dưới, để điện thoại thấy giá và nút mua trước */
     const moTa = document.querySelector("[data-product-modal-description]"), cacLoai = document.querySelector("[data-product-modal-variants]");
     if (moTa) { moTa.before(mua); if (cacLoai) mua.before(cacLoai); } else oChiTiet.prepend(mua);
-    mua.querySelector("select").addEventListener("change", (e) => { daChon.set(mua.querySelector(".ti-kc").dataset.ten, e.target.value); veHet(); });
+    mua.querySelector("select").addEventListener("change", (e) => { daChon.set(mua.querySelector(".ti-kc").dataset.ten, e.target.value); veHet(); datAnh(); });
   }
+  /* Phân loại có ảnh riêng: khung chi tiết hiện ảnh của loại đang chọn, loại chưa có ảnh thì về ảnh chính của món.
+     Nhiều ảnh thì có mũi tên hai bên và số thứ tự, điện thoại vuốt ngang cũng được (chủ shop yêu cầu 28/12/2026) */
+  const oAnh = document.querySelector("[data-product-modal-image]"), khungAnh = oAnh?.closest(".product-detail-media");
+  let dsAnh = [], vtAnh = 0;
+  const mui = document.createElement("div");
+  mui.className = "ti-mui";
+  mui.dataset.khongDich = "";
+  mui.hidden = true;
+  mui.innerHTML = ["m15 5-7 7 7 7", "m9 5 7 7-7 7"].map((d, i) => `<button type="button" data-m="${i ? 1 : -1}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`).join("") + "<span></span>";
+  khungAnh?.append(mui);
+  const xemAnh = (huong) => {
+    const src = dsAnh[vtAnh];
+    if (src && oAnh.getAttribute("src") !== src) oAnh.src = src;
+    mui.querySelector("span").textContent = `${vtAnh + 1}/${dsAnh.length}`;
+    if (huong && !matchMedia("(prefers-reduced-motion: reduce)").matches) oAnh.animate([{ translate: `${huong * 40}px`, opacity: .3 }, { translate: "0", opacity: 1 }], { duration: 220, easing: "ease-out" });
+    if (dsAnh.length > 1) new Image().src = dsAnh[(vtAnh + 1) % dsAnh.length];
+  };
+  const luot = (huong) => { if (dsAnh.length < 2) return; vtAnh = (vtAnh + huong + dsAnh.length) % dsAnh.length; xemAnh(huong); };
+  mui.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) luot(+b.dataset.m); });
+  let chamX = null, chamY = 0;
+  khungAnh?.addEventListener("touchstart", (e) => { chamX = e.touches.length === 1 ? e.touches[0].clientX : null; chamY = e.touches[0].clientY; }, { passive: true });
+  khungAnh?.addEventListener("touchend", (e) => {
+    if (chamX === null) return;
+    const x = e.changedTouches[0].clientX - chamX, y = e.changedTouches[0].clientY - chamY;
+    chamX = null;
+    if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y) * 1.5) luot(x < 0 ? 1 : -1);
+  }, { passive: true });
+  const datAnh = () => {
+    const ten = N.chuGoc(oTen).trim(), t = theCo(ten), ds = dsCo(t);
+    dsAnh = [];
+    vtAnh = 0;
+    if (oAnh && ds.some((x) => x.images?.length)) {
+      const chon = coChon(ten, ds), chinh = (t.querySelector(":scope > img")?.getAttribute("src") || "").replace("/a/n/", "/a/v/");
+      dsAnh = chon.images?.length ? chon.images : chinh ? [chinh] : [];
+      oAnh.alt = `${ten} - ${chon.label}`;
+      xemAnh();
+    }
+    mui.hidden = dsAnh.length < 2;
+    mui.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-label", T(i ? "Ảnh sau" : "Ảnh trước")));
+  };
   const veHet = () => {
     if (!mua || !luoi) return;
     const ten = N.chuGoc(oTen).trim(), het = !!ten && [...luoi.querySelectorAll(".product-card")].some((t) => hetMon(t) && tenThe(t) === ten), ds = dsCo(theCo(ten)), oGia = document.querySelector("[data-product-modal-price]");
@@ -218,7 +259,7 @@
     tt.classList.toggle("het", het);
     tt.textContent = T(het ? "Hết hàng" : "Còn hàng");
   };
-  if (mua) new MutationObserver(veHet).observe(oTen, { childList: true, characterData: true, subtree: true });
+  if (mua) new MutationObserver(() => { veHet(); datAnh(); }).observe(oTen, { childList: true, characterData: true, subtree: true });
 
   const ve = () => {
     gan();
