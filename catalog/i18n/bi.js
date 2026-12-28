@@ -2,7 +2,7 @@
    - 3 vòng, 3 thế bi khó dần: 5%, 10%, 15%. Mỗi vòng phải đưa đủ 3 bi vào lỗ theo thứ tự 1, 2, 3, lỗ nào cũng được (chủ shop chọn 27/12/2026).
      Cả 3 vòng chỉ được trượt 2 lần. Đường ngắm chỉ tới chỗ bi trắng chạm, không vẽ hướng bi chạy sau đó (chủ shop chọn 27/12/2026). Hết lần trượt hoặc bấm dừng thì nhận mức của vòng đã qua.
    - Kết quả hoàn toàn do cú đánh, không bốc số ngẫu nhiên, thế bi của mỗi vòng cố định.
-   - Máy chủ (webDonTra {bi: ...}, dwBi_ trong DonWeb.gs) giữ mức giảm, bật tắt game và phát mã riêng cho từng khách. Máy chủ tắt game thì nút không hiện.
+   - Máy chủ (webDonTra {bi: ...}, dwBi_ trong DonWeb.gs) giữ mức giảm, bật tắt game và phát mã riêng cho từng khách. Máy chủ tắt game thì lời mời không hiện.
    - Mỗi máy chơi một ván một ngày. Link gửi khách: tibilliards.com/?bi=1 mở thẳng game. ?xem=bi: chủ shop chơi thử, không phát mã. */
 (() => {
   /* ---------- Bàn bi: đơn vị riêng, rộng 100, dài 180, bi trắng nằm phía y lớn ---------- */
@@ -64,11 +64,11 @@
   const goi = async (d) => (await fetch(MAY, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "webDonTra", data: d }) })).json();
   const hoiMay = async (d) => { const r = await goi(d); if (!r.ok) throw new Error(r.error); return r.data; };
   const CHU = {
-    vi: { moi1: "Đánh bi", moi2: "Trúng thưởng", choi: "Chơi ngay", den: "Giảm đến", nut: "Trúng thưởng", ten: "Đánh bi trúng thưởng", dong: "Đóng", luat: "Đánh bi vào lỗ theo thứ tự 1 → 2 → 3", keo: "Kéo ngược rồi thả để đánh", goi: "Vào bi {n}", sai1: "Cả 3 vòng còn được trượt {k} lần", sai0: "Không được trượt nữa", vao: "Qua vòng! Đã được {pt}%", tot: "Vào!", dung: "Dừng, nhận {pt}%", truot: "Trượt rồi!", trang: "Bi trắng rơi lỗ!", het: "Hôm nay chưa trúng, mai mình thử lại nhé", trung: "Trúng mã giảm {pt}%", lh: "Số Zalo hoặc email", nhan: "Nhận mã", sai: "Số Zalo hoặc email chưa đúng", roi: "Số này đã nhận thưởng rồi", loi: "Chưa gửi được, thử lại sau ít phút", han: "Dùng 1 lần, đến hết {d}", dieu: "Mã dùng với số đã nhập, không cộng vào món đang sale", mua: "Dùng mã mua hàng", chep: "Chép mã", da: "Đã chép", thu: "Bản chơi thử, mã không dùng được", lai: "Chơi lại" },
-    en: { moi1: "Pot the balls", moi2: "Win a prize", choi: "Play now", den: "Up to", nut: "Win a prize", ten: "Pot the ball, win a discount", dong: "Close", luat: "Pot the balls in order 1 → 2 → 3", keo: "Pull back and release to shoot", goi: "Pot ball {n}", sai1: "{k} misses left for all levels", sai0: "No misses left", vao: "Level cleared! You have {pt}%", tot: "In!", dung: "Stop, take {pt}%", truot: "Missed!", trang: "Scratch!", het: "No luck today, try again tomorrow", trung: "You won {pt}% off", lh: "WhatsApp, phone (+country code) or email", nhan: "Get my code", sai: "Please check the number or email", roi: "This contact already got a prize", loi: "Could not send, please try again shortly", han: "Single use, valid through {d}", dieu: "For the contact entered; not valid on sale items", mua: "Shop with this code", chep: "Copy code", da: "Copied", thu: "Demo, this code does not work", lai: "Play again" },
-    zh: { moi1: "按序进球", moi2: "赢取折扣", choi: "立即玩", den: "最高减", nut: "赢折扣", ten: "进球赢折扣", dong: "关闭", luat: "按 1 → 2 → 3 的顺序进球", keo: "向后拉再松手击球", goi: "打进 {n} 号球", sai1: "3 关总共还可失误 {k} 次", sai0: "不可失误", vao: "过关！已得 {pt}%", tot: "进了！", dung: "停止，领取 {pt}%", truot: "没进！", trang: "白球落袋！", het: "今天没中，明天再来", trung: "恭喜获得 {pt}% 折扣", lh: "WhatsApp、电话（含国家代码）或邮箱", nhan: "领取优惠码", sai: "请检查号码或邮箱", roi: "该联系方式已领取过奖品", loi: "发送失败，请稍后再试", han: "限用一次，有效期至 {d}", dieu: "仅限所填联系方式使用，不适用于特价商品", mua: "使用优惠码购物", chep: "复制", da: "已复制", thu: "试玩版，优惠码无效", lai: "再玩一次" },
-    ja: { moi1: "ポケットして", moi2: "割引ゲット", choi: "今すぐ挑戦", den: "最大", nut: "割引ゲーム", ten: "ポケットして割引ゲット", dong: "閉じる", luat: "1 → 2 → 3 の順にポケットへ", keo: "後ろに引いて離すとショット", goi: "{n}番を入れる", sai1: "全3ステージでミスはあと {k} 回まで", sai0: "ミスできません", vao: "クリア！{pt}% 獲得", tot: "イン！", dung: "ここで {pt}% を受け取る", truot: "はずれ！", trang: "スクラッチ！", het: "本日は残念。また明日どうぞ", trung: "{pt}% 割引を獲得", lh: "WhatsApp、電話（国番号付き）またはメール", nhan: "コードを受け取る", sai: "番号またはメールをご確認ください", roi: "この連絡先は受け取り済みです", loi: "送信できませんでした。少し後にお試しください", han: "1回限り、{d} まで有効", dieu: "入力した連絡先のみ有効。セール品は対象外", mua: "コードを使って買い物", chep: "コピー", da: "コピーしました", thu: "お試し版のため、コードは使えません", lai: "もう一度" },
-    ko: { moi1: "공 넣고", moi2: "할인 받기", choi: "지금 도전", den: "최대", nut: "할인 게임", ten: "공 넣고 할인 받기", dong: "닫기", luat: "1 → 2 → 3 순서로 넣으세요", keo: "뒤로 당겼다 놓으면 샷", goi: "{n}번 공 넣기", sai1: "3단계 통틀어 실수 {k}회 남음", sai0: "실수 불가", vao: "통과! {pt}% 확보", tot: "성공!", dung: "그만하고 {pt}% 받기", truot: "빗나갔어요!", trang: "흰 공이 빠졌어요!", het: "오늘은 아쉽네요. 내일 다시 도전하세요", trung: "{pt}% 할인 당첨", lh: "WhatsApp, 전화(국가 번호 포함) 또는 이메일", nhan: "코드 받기", sai: "번호나 이메일을 확인해 주세요", roi: "이미 상품을 받은 연락처입니다", loi: "전송하지 못했습니다. 잠시 후 다시 시도하세요", han: "1회 사용, {d}까지", dieu: "입력한 연락처만 사용 가능, 세일 상품 제외", mua: "코드로 쇼핑하기", chep: "복사", da: "복사됨", thu: "체험판이라 코드를 쓸 수 없습니다", lai: "다시 하기" },
+    vi: { moi: "Đánh bi trúng thưởng", choi: "Chơi ngay", den: "Giảm đến", ten: "Đánh bi trúng thưởng", dong: "Đóng", luat: "Đánh bi vào lỗ theo thứ tự 1 → 2 → 3", keo: "Kéo ngược rồi thả để đánh", goi: "Vào bi {n}", sai1: "Cả 3 vòng còn được trượt {k} lần", sai0: "Không được trượt nữa", vao: "Qua vòng! Đã được {pt}%", tot: "Vào!", dung: "Dừng, nhận {pt}%", truot: "Trượt rồi!", trang: "Bi trắng rơi lỗ!", het: "Hôm nay chưa trúng, mai mình thử lại nhé", trung: "Trúng mã giảm {pt}%", lh: "Số Zalo hoặc email", nhan: "Nhận mã", sai: "Số Zalo hoặc email chưa đúng", roi: "Số này đã nhận thưởng rồi", loi: "Chưa gửi được, thử lại sau ít phút", han: "Dùng 1 lần, đến hết {d}", dieu: "Mã dùng với số đã nhập, không cộng vào món đang sale", mua: "Dùng mã mua hàng", chep: "Chép mã", da: "Đã chép", thu: "Bản chơi thử, mã không dùng được", lai: "Chơi lại" },
+    en: { moi: "Pot & win a prize", choi: "Play now", den: "Up to", ten: "Pot the ball, win a discount", dong: "Close", luat: "Pot the balls in order 1 → 2 → 3", keo: "Pull back and release to shoot", goi: "Pot ball {n}", sai1: "{k} misses left for all levels", sai0: "No misses left", vao: "Level cleared! You have {pt}%", tot: "In!", dung: "Stop, take {pt}%", truot: "Missed!", trang: "Scratch!", het: "No luck today, try again tomorrow", trung: "You won {pt}% off", lh: "WhatsApp, phone (+country code) or email", nhan: "Get my code", sai: "Please check the number or email", roi: "This contact already got a prize", loi: "Could not send, please try again shortly", han: "Single use, valid through {d}", dieu: "For the contact entered; not valid on sale items", mua: "Shop with this code", chep: "Copy code", da: "Copied", thu: "Demo, this code does not work", lai: "Play again" },
+    zh: { moi: "按序进球 赢取折扣", choi: "立即玩", den: "最高减", ten: "进球赢折扣", dong: "关闭", luat: "按 1 → 2 → 3 的顺序进球", keo: "向后拉再松手击球", goi: "打进 {n} 号球", sai1: "3 关总共还可失误 {k} 次", sai0: "不可失误", vao: "过关！已得 {pt}%", tot: "进了！", dung: "停止，领取 {pt}%", truot: "没进！", trang: "白球落袋！", het: "今天没中，明天再来", trung: "恭喜获得 {pt}% 折扣", lh: "WhatsApp、电话（含国家代码）或邮箱", nhan: "领取优惠码", sai: "请检查号码或邮箱", roi: "该联系方式已领取过奖品", loi: "发送失败，请稍后再试", han: "限用一次，有效期至 {d}", dieu: "仅限所填联系方式使用，不适用于特价商品", mua: "使用优惠码购物", chep: "复制", da: "已复制", thu: "试玩版，优惠码无效", lai: "再玩一次" },
+    ja: { moi: "ポケットして割引ゲット", choi: "今すぐ挑戦", den: "最大", ten: "ポケットして割引ゲット", dong: "閉じる", luat: "1 → 2 → 3 の順にポケットへ", keo: "後ろに引いて離すとショット", goi: "{n}番を入れる", sai1: "全3ステージでミスはあと {k} 回まで", sai0: "ミスできません", vao: "クリア！{pt}% 獲得", tot: "イン！", dung: "ここで {pt}% を受け取る", truot: "はずれ！", trang: "スクラッチ！", het: "本日は残念。また明日どうぞ", trung: "{pt}% 割引を獲得", lh: "WhatsApp、電話（国番号付き）またはメール", nhan: "コードを受け取る", sai: "番号またはメールをご確認ください", roi: "この連絡先は受け取り済みです", loi: "送信できませんでした。少し後にお試しください", han: "1回限り、{d} まで有効", dieu: "入力した連絡先のみ有効。セール品は対象外", mua: "コードを使って買い物", chep: "コピー", da: "コピーしました", thu: "お試し版のため、コードは使えません", lai: "もう一度" },
+    ko: { moi: "공 넣고 할인 받기", choi: "지금 도전", den: "최대", ten: "공 넣고 할인 받기", dong: "닫기", luat: "1 → 2 → 3 순서로 넣으세요", keo: "뒤로 당겼다 놓으면 샷", goi: "{n}번 공 넣기", sai1: "3단계 통틀어 실수 {k}회 남음", sai0: "실수 불가", vao: "통과! {pt}% 확보", tot: "성공!", dung: "그만하고 {pt}% 받기", truot: "빗나갔어요!", trang: "흰 공이 빠졌어요!", het: "오늘은 아쉽네요. 내일 다시 도전하세요", trung: "{pt}% 할인 당첨", lh: "WhatsApp, 전화(국가 번호 포함) 또는 이메일", nhan: "코드 받기", sai: "번호나 이메일을 확인해 주세요", roi: "이미 상품을 받은 연락처입니다", loi: "전송하지 못했습니다. 잠시 후 다시 시도하세요", han: "1회 사용, {d}까지", dieu: "입력한 연락처만 사용 가능, 세일 상품 제외", mua: "코드로 쇼핑하기", chep: "복사", da: "복사됨", thu: "체험판이라 코드를 쓸 수 없습니다", lai: "다시 하기" },
   };
   const T = (k, o) => (CHU[N.ngu] || CHU.vi)[k].replace(/\{(\w+)\}/g, (_, x) => o[x]);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
@@ -90,26 +90,20 @@
 
   const kieu = document.createElement("style");
   kieu.textContent = `
-    .ti-bi-nut{position:fixed;z-index:40;left:max(8px,env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 5px;border:1px solid #d9b66a;border-radius:22px;background:#121213;color:#fff;font:600 14px/1 "Chakra Petch",system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer}
-    .ti-bi-nut:hover{background:#1f1f22}.ti-bi-nut:focus-visible{outline:2px solid #fff;outline-offset:2px}.ti-bi-nut svg{width:34px;height:34px;flex:none}
-    body:has(.trang-gio,.contact-page) .ti-bi-nut{display:none}
-    /* Máy tính: chỉ hiện viên bi để không che cột danh mục, rê chuột vào mới hiện chữ */
-    @media(min-width:721px){.ti-bi-nut{padding:0 4px}.ti-bi-nut:not(:hover,:focus-visible) span{display:none}.ti-bi-nut:is(:hover,:focus-visible){padding-right:14px}}
-    @media(max-height:480px){.ti-bi-nut{height:38px;padding:0 1px}}
-    /* Lời mời ở góc trái dưới banner trang chủ: bàn bi-a nhỏ, bóng đèn quanh viền chớp luân phiên. Còn thấy nó thì ẩn nút tròn ở góc màn hình */
-    .ti-bi-moi{--b:92px;position:absolute;z-index:5;left:max(var(--le,16px),env(safe-area-inset-left));bottom:clamp(12px,4%,26px);display:flex;align-items:center;gap:14px;padding:17px 74px 17px 24px;border:0;border-radius:20px;background:radial-gradient(circle at 100% 100%,#050505 0 21px,transparent 22px),radial-gradient(circle at 0 100%,#050505 0 21px,transparent 22px),radial-gradient(ellipse at 45% 20%,#1c9468,#0b5a40 60%,#06382a);box-shadow:inset 0 0 0 11px #3a2010,inset 0 0 0 12.5px #d9b66a,inset 0 4px 22px 10px rgba(0,0,0,.45),0 0 0 2px #d9b66a,0 10px 28px rgba(0,0,0,.65);color:#fff;text-align:left;cursor:pointer;transition:transform .2s}
-    .ti-bi-moi::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 34px 6px #ffb627;opacity:.2;pointer-events:none;animation:tiBiChop 1.2s ease-in-out infinite}
-    .ti-bi-moi:hover{transform:scale(1.03)}.ti-bi-moi:focus-visible{outline:2px solid #fff;outline-offset:5px}.ti-bi-nut.an{visibility:hidden}
-    .ti-bi-moi .den{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.ti-bi-moi .den rect{x:5.5px;y:5.5px;width:calc(100% - 11px);height:calc(100% - 11px);rx:15px;fill:none;stroke:#fff0b8;stroke-width:5;stroke-linecap:round;stroke-dasharray:0 24;filter:drop-shadow(0 0 4px #ffc83d);animation:tiBiDen 1s steps(1) infinite}.ti-bi-moi .den rect+rect{stroke-dashoffset:12;animation-delay:-.5s}
-    .ti-bi-moi .bi9{position:relative;width:var(--b);height:var(--b);margin:-26px 0 -8px -4px;flex:none;filter:drop-shadow(5px 9px 6px rgba(0,0,0,.6))}.ti-bi-moi .bi9 .lan{transform-origin:50px 50px;animation:tiBiLac 2.4s ease-in-out infinite}
-    .ti-bi-moi b,.ti-bi-moi strong{display:block;font-family:"Chakra Petch",system-ui,sans-serif;text-transform:uppercase;white-space:nowrap}.ti-bi-moi b{font-size:19px;font-weight:600;line-height:1.2;letter-spacing:.06em}
-    .ti-bi-moi strong{font-size:29px;font-weight:700;line-height:1.25;background:linear-gradient(100deg,#ffdf80 0 38%,#fff 50%,#ffdf80 62%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 1px rgba(0,0,0,.6));animation:tiBiLoe 2.4s linear infinite}
-    .ti-bi-moi em{display:inline-block;margin-top:5px;padding:4px 14px;border-radius:15px;background:linear-gradient(#ffe39a,#d99f2b);box-shadow:0 2px 0 #7d5510,0 4px 8px rgba(0,0,0,.45);color:#241703;font:700 16px/1.35 "Saira",system-ui,sans-serif;white-space:nowrap}
-    .ti-bi-moi .sao{position:absolute;top:-30px;right:-26px;display:grid;place-content:center;width:88px;height:88px;color:#fff;text-align:center;transform:rotate(9deg);animation:tiBiSao 1.2s ease-in-out infinite}.ti-bi-moi .sao svg{position:absolute;inset:0;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))}.ti-bi-moi .sao i{position:relative;font:600 12px/1.1 "Saira",system-ui,sans-serif}.ti-bi-moi .sao u{position:relative;font:700 26px/1 "Chakra Petch",system-ui,sans-serif;text-decoration:none}
-    @keyframes tiBiChop{50%{opacity:.85}}@keyframes tiBiDen{0%{opacity:1}50%{opacity:.22}}@keyframes tiBiLac{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}@keyframes tiBiLoe{0%{background-position:100% 0}60%,100%{background-position:0 0}}@keyframes tiBiSao{50%{transform:rotate(9deg) scale(1.12)}}
-    @media(max-width:720px),(max-height:480px){.ti-bi-moi{--b:56px;gap:8px;padding:11px 50px 11px 15px;bottom:9px;border-radius:15px;background:radial-gradient(ellipse at 45% 20%,#1c9468,#0b5a40 60%,#06382a);box-shadow:inset 0 0 0 7px #3a2010,inset 0 0 0 8px #d9b66a,0 0 0 1.5px #d9b66a,0 5px 14px rgba(0,0,0,.6)}.ti-bi-moi::before{box-shadow:0 0 18px 3px #ffb627}.ti-bi-moi .den rect{x:3.5px;y:3.5px;width:calc(100% - 7px);height:calc(100% - 7px);rx:12px;stroke-width:3.5;stroke-dasharray:0 18}.ti-bi-moi .den rect+rect{stroke-dashoffset:9}.ti-bi-moi .bi9{margin:-12px 0 -4px -3px}.ti-bi-moi b{font-size:12.5px}.ti-bi-moi strong{font-size:18px;line-height:1.2}.ti-bi-moi em{margin-top:2px;padding:1px 10px;font-size:13px}.ti-bi-moi .sao{top:-13px;right:-24px;width:66px;height:66px}.ti-bi-moi .sao i{font-size:11px;line-height:1}.ti-bi-moi .sao u{font-size:19px}}
-    @media(max-width:385px){.ti-bi-moi{zoom:.84;bottom:6px}.ti-bi-moi .sao{top:-8px}}
-    @media(prefers-reduced-motion:reduce){.ti-bi-moi,.ti-bi-moi *,.ti-bi-moi::before{animation:none!important}}
+    /* Lời mời ở góc phải trên banner trang chủ, dáng chủ shop phác: vòng tròn liền với ô chữ nhật "Chơi ngay", chữ uốn trên bi số 9, bóng đèn quanh viền chớp luân phiên. Mọi cỡ tính theo --d (bề ngang). Chủ shop không muốn nút game ở góc các trang khác (28/12/2026) */
+    .ti-bi-moi{--d:176px;position:absolute;z-index:5;right:max(var(--le,16px),env(safe-area-inset-right));top:clamp(12px,4%,24px);display:block;width:var(--d);aspect-ratio:208/236;padding:0;border:0;background:none;color:#fff;font-size:calc(var(--d)/10);text-align:center;cursor:pointer;transition:transform .2s}
+    .ti-bi-moi:hover{transform:scale(1.04)}.ti-bi-moi{-webkit-tap-highlight-color:transparent}.ti-bi-moi:focus{outline:none}.ti-bi-moi:focus-visible .den .quang{stroke:#fff;opacity:1;animation:none}
+    .ti-bi-moi .den{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.ti-bi-moi .den .quang{stroke:#ffb627;stroke-width:22;filter:blur(10px);opacity:.2;animation:tiBiChop 1.2s ease-in-out infinite}
+    .ti-bi-moi .den text{text-anchor:middle;font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700}.ti-bi-moi .den .vong{fill:#ffe08a;stroke:#04261c;stroke-width:3px;paint-order:stroke;font-size:24px;text-transform:uppercase}.ti-bi-moi .den .choi{fill:#241703;font-size:27px}
+    .ti-bi-moi .den .bong{stroke:#fff0b8;stroke-width:5.6;stroke-linecap:round;stroke-dasharray:0 2;animation:tiBiDen 1s steps(1) infinite}.ti-bi-moi .den .le{stroke-dashoffset:1;animation-delay:-.5s}
+    .ti-bi-moi .bi9{position:absolute;top:21.2%;left:25%;width:50%;height:auto;aspect-ratio:1;filter:drop-shadow(.15em .3em .25em rgba(0,0,0,.6))}.ti-bi-moi .bi9 .lan{transform-origin:50px 50px;animation:tiBiLac 2.4s ease-in-out infinite}
+    .ti-bi-moi .sao{position:absolute;top:18%;right:93%;display:grid;place-content:center;width:4.1em;height:4.1em;transform:rotate(-9deg);animation:tiBiSao 1.2s ease-in-out infinite}.ti-bi-moi .sao svg{position:absolute;inset:0;filter:drop-shadow(0 .2em .25em rgba(0,0,0,.55))}.ti-bi-moi .sao i{position:relative;font:600 .62em/1.1 "Saira",system-ui,sans-serif}.ti-bi-moi .sao u{position:relative;font:700 1.1em/1 "Chakra Petch",system-ui,sans-serif;text-decoration:none}
+    @keyframes tiBiChop{50%{opacity:.9}}@keyframes tiBiDen{0%{opacity:1}50%{opacity:.22}}@keyframes tiBiLac{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}@keyframes tiBiSao{50%{transform:rotate(-9deg) scale(1.08)}}
+    /* Điện thoại: banner thấp, biển cao gần bằng banner */
+    @media(max-width:720px),(max-height:480px){.ti-bi-moi{--d:clamp(70px,21.5vw,132px);top:4px}.ti-bi-moi .sao{width:60px;height:60px;top:10%}.ti-bi-moi .sao i{font-size:11px;line-height:1}.ti-bi-moi .sao u{font-size:17px}}
+    @media(max-height:480px){.ti-bi-moi{--d:116px;top:8px}}
+    /* Máy tắt hiệu ứng chuyển động (hay gặp trên Windows): bỏ phần lắc và phập phồng, đèn vẫn chớp vì chỉ đổi độ sáng, chủ shop yêu cầu */
+    @media(prefers-reduced-motion:reduce){.ti-bi-moi{transition:none}.ti-bi-moi .lan,.ti-bi-moi .sao{animation:none!important}}
     .ti-hop.ti-bi{width:fit-content;max-width:calc(100vw - 16px);max-height:calc(100dvh - 12px);padding:12px;overflow:hidden}
     .ti-hop.ti-bi h2{margin:0 40px 4px 2px;font:600 18px/1.3 "Chakra Petch",system-ui,sans-serif;text-align:left}
     .ti-hop.ti-bi>button{top:2px;right:2px}.ti-bi .luat{width:0;min-width:calc(100% - 4px);margin:0 2px 8px;color:#f6f4ef;font-size:15px;line-height:1.35;text-align:left}.ti-bi .dau{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:0;min-width:100%;margin-bottom:8px}.ti-bi .nhac{flex:1 1 200px;margin:0 2px;color:#c9c6bf;font-size:15px;line-height:1.35;text-align:left}.ti-bi .nhac b{color:#ffd98a;font-weight:600}
@@ -128,7 +122,6 @@
   /* Bi số 9 khối tròn cho lời mời: vân bi lăn qua lại, bóng sáng đứng yên */
   const BI_TO = `<svg class="bi9" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="tiBiT"><circle cx="50" cy="50" r="49"/></clipPath><radialGradient id="tiBiB" cx=".36" cy=".28" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#1a0c00" stop-opacity=".72"/></radialGradient></defs><g clip-path="url(#tiBiT)"><path fill="#fbf7ec" d="M0 0h100v100H0z"/><g class="lan"><path fill="#f5b400" d="M-20 25Q50 12 120 25V75Q50 88-20 75z"/><circle cx="50" cy="50" r="21" fill="#fff"/><text x="50" y="62.5" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="35" fill="#111">9</text></g><path fill="url(#tiBiB)" d="M0 0h100v100H0z"/></g><ellipse cx="34" cy="20" rx="13" ry="7" fill="#fff" opacity=".85" transform="rotate(-28 34 20)"/></svg>`;
   const SAO = `<svg viewBox="-50 -50 100 100" aria-hidden="true"><path fill="#e3201b" stroke="#ffe08a" stroke-width="2.5" stroke-linejoin="round" d="M${Array.from({ length: 32 }, (_, i) => { const r = i % 2 ? 41 : 48, g = i * Math.PI / 16; return (r * Math.cos(g)).toFixed(1) + " " + (r * Math.sin(g)).toFixed(1); }).join("L")}z"/></svg>`;
-  const BI9 = `<svg viewBox="0 0 34 34" aria-hidden="true"><defs><clipPath id="tiBi9"><circle cx="17" cy="17" r="16"/></clipPath></defs><g clip-path="url(#tiBi9)"><path fill="#f7f4ec" d="M0 0h34v34H0z"/><path fill="#eab308" d="M0 8h34v18H0z"/></g><circle cx="17" cy="17" r="7" fill="#fff"/><text x="17" y="21.300" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="12" fill="#111">9</text></svg>`;
 
   /* ---------- Hộp chơi ---------- */
   const mo = () => {
@@ -358,39 +351,35 @@
     if (so.ma) ketQua(); else vongMoi();
   };
 
-  const nut = document.createElement("button");
-  nut.type = "button"; nut.className = "ti-bi-nut"; nut.dataset.khongDich = "";
-  const ghi = () => { nut.innerHTML = `${BI9}<span>${esc(T("nut"))}</span>`; nut.setAttribute("aria-label", T("ten")); };
-  nut.addEventListener("click", mo);
-  addEventListener("ti-doi-ngu", ghi);
-  ghi();
   window.tiBi = { mo };
+  let moi = null, veMoi = () => {};
   const hien = () => {
-    document.body.append(nut);
     const banner = document.querySelector(".bn1-banner");
     if (banner) {
-      const moi = document.createElement("button"), ve = () => { moi.innerHTML = `<svg class="den" aria-hidden="true"><rect/><rect/></svg>${BI_TO}<span><b>${esc(T("moi1"))}</b><strong>${esc(T("moi2"))}</strong><em>${esc(T("choi"))} ▸</em></span><span class="sao">${SAO}<i>${esc(T("den"))}</i><u>${Math.max(...giai)}%</u></span>`; };
+      moi = document.createElement("button"); veMoi = () => { moi.setAttribute("aria-label", `${T("ten")}. ${T("den")} ${Math.max(...giai)}%`); moi.innerHTML = `<svg class="den" viewBox="0 0 208 236" fill="none" aria-hidden="true"><defs><radialGradient id="tiBiNi" cx=".42" cy=".25" r=".8"><stop offset="0" stop-color="#1f9c6d"/><stop offset=".6" stop-color="#0b5a40"/><stop offset="1" stop-color="#053226"/></radialGradient><linearGradient id="tiBiVang" x2="0" y2="1"><stop offset="0" stop-color="#ffe9ad"/><stop offset="1" stop-color="#d99f2b"/></linearGradient><path id="tiBiDang" d="M43.6 174A94 94 0 1 1 164.4 174H190A8 8 0 0 1 198 182V218A8 8 0 0 1 190 226H18A8 8 0 0 1 10 218V182A8 8 0 0 1 18 174z"/><path id="tiBiVong" d="M104 165A63 63 0 1 1 104.1 165"/></defs><use href="#tiBiDang" class="quang"/><use href="#tiBiDang" fill="url(#tiBiNi)" stroke="#d9b66a" stroke-width="15.5"/><use href="#tiBiDang" stroke="#3a2010" stroke-width="12"/><path class="bong" pathLength="64"/><path class="bong le" pathLength="64"/><text class="vong"><textPath href="#tiBiVong" startOffset="50%">${esc(T("moi"))}</textPath></text><rect x="21" y="183" width="166" height="34" rx="4" fill="url(#tiBiVang)"/><text class="choi" x="104" y="209">${esc(T("choi"))} ▸</text></svg>${BI_TO}<span class="sao">${SAO}<i>${esc(T("den"))}</i><u>${Math.max(...giai)}%</u></span>`; moi.querySelectorAll(".bong").forEach((x) => x.setAttribute("d", moi.querySelector("#tiBiDang").getAttribute("d"))); moi.setAttribute("aria-label", T("ten") + ". " + T("den") + " " + Math.max(...giai) + "%"); };
       moi.type = "button"; moi.className = "ti-bi-moi"; moi.dataset.khongDich = "";
-      moi.addEventListener("click", mo); addEventListener("ti-doi-ngu", ve); ve();
+      moi.addEventListener("click", mo); addEventListener("ti-doi-ngu", veMoi); veMoi();
       if (getComputedStyle(banner).position === "static") banner.style.position = "relative";
       banner.append(moi);
-      new IntersectionObserver((x) => nut.classList.toggle("an", x[x.length - 1].isIntersecting), { threshold: .5 }).observe(moi);
     }
     if (/[?&](bi=1|xem=bi)\b/.test(location.search)) mo();
   };
   if (THU) return hien();
   if (/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)) return;
-  /* Hỏi máy chủ game đang bật hay tắt và mức giảm, nhớ trong phiên này */
+  /* Hiện ngay theo lần trước (lần đầu coi như đang bật), không chờ máy chủ. Sau đó mới hỏi ngầm, mỗi phiên một lần: tắt thì gỡ, đổi mức giảm thì ghi lại */
+  let nho = null;
+  try { nho = JSON.parse(localStorage.getItem("ti_bi_bat")); } catch (e) {}
+  if (Array.isArray(nho?.giai)) giai = nho.giai;
+  const bat = !nho || !!nho.bat;
+  if (bat) hien();
   (async () => {
-    let r = null;
-    try { r = JSON.parse(sessionStorage.getItem("ti_bi_bat")); } catch (e) {}
-    if (!r) {
-      if (!/[?&]bi=1\b/.test(location.search)) await new Promise((ok) => setTimeout(ok, 2500));
-      try { r = await hoiMay({ bi: "xem" }); } catch (e) { return; }
-      try { sessionStorage.setItem("ti_bi_bat", JSON.stringify({ bat: r.bat, giai: r.giai })); } catch (e) {}
-    }
-    if (!r.bat || !Array.isArray(r.giai)) return;
+    try { if (sessionStorage.getItem("ti_bi_hoi")) return; } catch (e) {}
+    await new Promise((ok) => setTimeout(ok, 1500));
+    let r; try { r = await hoiMay({ bi: "xem" }); } catch (e) { return; }
+    if (!Array.isArray(r.giai)) return;
+    try { localStorage.setItem("ti_bi_bat", JSON.stringify({ bat: r.bat, giai: r.giai })); sessionStorage.setItem("ti_bi_hoi", "1"); } catch (e) {}
     giai = r.giai;
-    hien();
+    if (r.bat) { if (bat) veMoi(); else hien(); }
+    else { moi?.remove(); document.querySelector("dialog.ti-bi")?.close(); }
   })();
 })();

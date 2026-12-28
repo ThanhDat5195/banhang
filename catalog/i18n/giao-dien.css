@@ -277,3 +277,5 @@ html body #products .product-card{padding-bottom:10px!important;border:1px solid
 html.ti-co-sale .site-header .nav a[href$="#sale"]{color:#ff3b30!important}
 @media(prefers-reduced-motion:no-preference){.ti-co-sale .site-header .nav a[href$="#sale"]:not(.active,:hover){animation:ti-nhay 1.8s ease-in-out infinite}}
 @keyframes ti-nhay{50%{opacity:.3}}
+/* Mục Tin tức đã bỏ: ẩn trên menu; trang cũ do i18n.js chuyển về trang chủ */
+.site-header .nav a[href$="news.html"],.news-page{display:none!important}
