@@ -201,8 +201,15 @@
     /* Khối mua hàng đứng ngay dưới tên, bài mô tả xuống dưới, để điện thoại thấy giá và nút mua trước */
     const moTa = document.querySelector("[data-product-modal-description]"), cacLoai = document.querySelector("[data-product-modal-variants]");
     if (moTa) { moTa.before(mua); if (cacLoai) mua.before(cacLoai); } else oChiTiet.prepend(mua);
-    mua.querySelector("select").addEventListener("change", (e) => { daChon.set(mua.querySelector(".ti-kc").dataset.ten, e.target.value); veHet(); });
+    mua.querySelector("select").addEventListener("change", (e) => { daChon.set(mua.querySelector(".ti-kc").dataset.ten, e.target.value); veHet(); datAnh(); });
   }
+  /* Phân loại có ảnh riêng: khung chi tiết hiện ảnh của loại đang chọn, loại chưa có ảnh thì về ảnh chính của món */
+  const datAnh = () => {
+    const ten = N.chuGoc(oTen).trim(), t = theCo(ten), ds = dsCo(t), o = document.querySelector("[data-product-modal-image]");
+    if (!o || !ds.some((x) => x.image)) return;
+    const chon = coChon(ten, ds), src = chon.image || (t.querySelector(":scope > img")?.getAttribute("src") || "").replace("/a/n/", "/a/v/");
+    if (src && o.getAttribute("src") !== src) { o.src = src; o.alt = `${ten} - ${chon.label}`; }
+  };
   const veHet = () => {
     if (!mua || !luoi) return;
     const ten = N.chuGoc(oTen).trim(), het = !!ten && [...luoi.querySelectorAll(".product-card")].some((t) => hetMon(t) && tenThe(t) === ten), ds = dsCo(theCo(ten)), oGia = document.querySelector("[data-product-modal-price]");
@@ -218,7 +225,7 @@
     tt.classList.toggle("het", het);
     tt.textContent = T(het ? "Hết hàng" : "Còn hàng");
   };
-  if (mua) new MutationObserver(veHet).observe(oTen, { childList: true, characterData: true, subtree: true });
+  if (mua) new MutationObserver(() => { veHet(); datAnh(); }).observe(oTen, { childList: true, characterData: true, subtree: true });
 
   const ve = () => {
     gan();
