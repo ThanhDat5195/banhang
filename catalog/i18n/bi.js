@@ -364,13 +364,14 @@
   addEventListener("ti-doi-ngu", ghi);
   ghi();
   window.tiBi = { mo };
+  let moi = null, veMoi = () => {};
   const hien = () => {
     document.body.append(nut);
     const banner = document.querySelector(".bn1-banner");
     if (banner) {
-      const moi = document.createElement("button"), ve = () => { moi.innerHTML = `<svg class="den" viewBox="0 0 208 236" fill="none" aria-hidden="true"><defs><radialGradient id="tiBiNi" cx=".42" cy=".25" r=".8"><stop offset="0" stop-color="#1f9c6d"/><stop offset=".6" stop-color="#0b5a40"/><stop offset="1" stop-color="#053226"/></radialGradient><linearGradient id="tiBiVang" x2="0" y2="1"><stop offset="0" stop-color="#ffe9ad"/><stop offset="1" stop-color="#d99f2b"/></linearGradient><path id="tiBiDang" d="M43.6 174A94 94 0 1 1 164.4 174H190A8 8 0 0 1 198 182V218A8 8 0 0 1 190 226H18A8 8 0 0 1 10 218V182A8 8 0 0 1 18 174z"/><path id="tiBiVong" d="M104 165A63 63 0 1 1 104.1 165"/></defs><use href="#tiBiDang" class="quang"/><use href="#tiBiDang" fill="url(#tiBiNi)" stroke="#d9b66a" stroke-width="15.5"/><use href="#tiBiDang" stroke="#3a2010" stroke-width="12"/><path class="bong" pathLength="64"/><path class="bong le" pathLength="64"/><text class="vong"><textPath href="#tiBiVong" startOffset="50%">${esc(T("moi"))}</textPath></text><rect x="21" y="183" width="166" height="34" rx="4" fill="url(#tiBiVang)"/><text class="choi" x="104" y="209">${esc(T("choi"))} ▸</text></svg>${BI_TO}<span class="sao">${SAO}<i>${esc(T("den"))}</i><u>${Math.max(...giai)}%</u></span>`; moi.querySelectorAll(".bong").forEach((x) => x.setAttribute("d", moi.querySelector("#tiBiDang").getAttribute("d"))); moi.setAttribute("aria-label", T("ten") + ". " + T("den") + " " + Math.max(...giai) + "%"); };
+      moi = document.createElement("button"); veMoi = () => { moi.innerHTML = `<svg class="den" viewBox="0 0 208 236" fill="none" aria-hidden="true"><defs><radialGradient id="tiBiNi" cx=".42" cy=".25" r=".8"><stop offset="0" stop-color="#1f9c6d"/><stop offset=".6" stop-color="#0b5a40"/><stop offset="1" stop-color="#053226"/></radialGradient><linearGradient id="tiBiVang" x2="0" y2="1"><stop offset="0" stop-color="#ffe9ad"/><stop offset="1" stop-color="#d99f2b"/></linearGradient><path id="tiBiDang" d="M43.6 174A94 94 0 1 1 164.4 174H190A8 8 0 0 1 198 182V218A8 8 0 0 1 190 226H18A8 8 0 0 1 10 218V182A8 8 0 0 1 18 174z"/><path id="tiBiVong" d="M104 165A63 63 0 1 1 104.1 165"/></defs><use href="#tiBiDang" class="quang"/><use href="#tiBiDang" fill="url(#tiBiNi)" stroke="#d9b66a" stroke-width="15.5"/><use href="#tiBiDang" stroke="#3a2010" stroke-width="12"/><path class="bong" pathLength="64"/><path class="bong le" pathLength="64"/><text class="vong"><textPath href="#tiBiVong" startOffset="50%">${esc(T("moi"))}</textPath></text><rect x="21" y="183" width="166" height="34" rx="4" fill="url(#tiBiVang)"/><text class="choi" x="104" y="209">${esc(T("choi"))} ▸</text></svg>${BI_TO}<span class="sao">${SAO}<i>${esc(T("den"))}</i><u>${Math.max(...giai)}%</u></span>`; moi.querySelectorAll(".bong").forEach((x) => x.setAttribute("d", moi.querySelector("#tiBiDang").getAttribute("d"))); moi.setAttribute("aria-label", T("ten") + ". " + T("den") + " " + Math.max(...giai) + "%"); };
       moi.type = "button"; moi.className = "ti-bi-moi"; moi.dataset.khongDich = "";
-      moi.addEventListener("click", mo); addEventListener("ti-doi-ngu", ve); ve();
+      moi.addEventListener("click", mo); addEventListener("ti-doi-ngu", veMoi); veMoi();
       if (getComputedStyle(banner).position === "static") banner.style.position = "relative";
       banner.append(moi);
       new IntersectionObserver((x) => nut.classList.toggle("an", x[x.length - 1].isIntersecting), { threshold: .5 }).observe(moi);
@@ -379,17 +380,20 @@
   };
   if (THU) return hien();
   if (/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)) return;
-  /* Hỏi máy chủ game đang bật hay tắt và mức giảm, nhớ trong phiên này */
+  /* Hiện ngay theo lần trước (lần đầu coi như đang bật), không chờ máy chủ. Sau đó mới hỏi ngầm, mỗi phiên một lần: tắt thì gỡ, đổi mức giảm thì ghi lại */
+  let nho = null;
+  try { nho = JSON.parse(localStorage.getItem("ti_bi_bat")); } catch (e) {}
+  if (Array.isArray(nho?.giai)) giai = nho.giai;
+  const bat = !nho || !!nho.bat;
+  if (bat) hien();
   (async () => {
-    let r = null;
-    try { r = JSON.parse(sessionStorage.getItem("ti_bi_bat")); } catch (e) {}
-    if (!r) {
-      if (!/[?&]bi=1\b/.test(location.search)) await new Promise((ok) => setTimeout(ok, 2500));
-      try { r = await hoiMay({ bi: "xem" }); } catch (e) { return; }
-      try { sessionStorage.setItem("ti_bi_bat", JSON.stringify({ bat: r.bat, giai: r.giai })); } catch (e) {}
-    }
-    if (!r.bat || !Array.isArray(r.giai)) return;
+    try { if (sessionStorage.getItem("ti_bi_hoi")) return; } catch (e) {}
+    await new Promise((ok) => setTimeout(ok, 1500));
+    let r; try { r = await hoiMay({ bi: "xem" }); } catch (e) { return; }
+    if (!Array.isArray(r.giai)) return;
+    try { localStorage.setItem("ti_bi_bat", JSON.stringify({ bat: r.bat, giai: r.giai })); sessionStorage.setItem("ti_bi_hoi", "1"); } catch (e) {}
     giai = r.giai;
-    hien();
+    if (r.bat) { if (bat) veMoi(); else hien(); }
+    else { nut.remove(); moi?.remove(); document.querySelector("dialog.ti-bi")?.close(); }
   })();
 })();
