@@ -231,7 +231,7 @@ td.dsl{white-space:nowrap;color:#111}.dsn{display:inline-block;min-width:2.6em;t
 @media(max-width:600px){header{position:sticky}#hdIco{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:8px;align-items:center;z-index:2}#hdIco #chatBtn.hdBtn,#hdIco #inFab{position:relative;inset:auto;width:38px!important;height:38px!important;min-width:0;border-radius:50%!important;display:grid!important;place-items:center;padding:0!important;margin:0;border:0!important;box-shadow:none!important;font-size:17px;cursor:pointer}#hdIco #chatBtn.hdBtn{background:#eef2ff!important;color:#2563eb!important}#hdIco #chatBtn.hdBtn svg{width:20px;height:20px}#hdIco #chatBtn.hdBtn .cbadge{top:-4px;right:-4px}#hdIco #inFab{background:#e6f4f1;color:#0f766e}body:has(#dlgWrap:not(.hidden)) #hdIco #inFab,body.v-chat #hdIco #inFab{display:grid!important}}
 #caiAppBar{display:none!important}
 @media(max-width:600px){.vdg{flex-wrap:wrap;gap:4px 6px}.vdg .vn{flex:0 0 46%}.vdg .vst{flex:0 0 auto}.vdg .vdcp{min-width:140px;font-size:12px;padding:2px 7px}}
-#kqCard,#nccTop,#v-vd>.card:first-child{position:sticky;top:calc(var(--hdH,62px) + 6px);z-index:4;box-shadow:0 6px 18px rgba(15,23,42,.10)}#kList tr.spsel td{background:#eef4ff}#kList .spc{width:18px;height:18px;margin:0}
+@media(min-width:601px){#kList table.kt th{position:sticky;top:var(--hdH,62px);z-index:3;background:var(--card);box-shadow:0 1px 0 var(--line),0 8px 10px -10px rgba(15,23,42,.35)}}#nccTop,#v-vd>.card:first-child{position:sticky;top:calc(var(--hdH,62px) + 6px);z-index:4;box-shadow:0 6px 18px rgba(15,23,42,.10)}#kList tr.spsel td{background:#eef4ff}#kList .spc{width:18px;height:18px;margin:0}
 #spBar,#gkBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;background:#fff;border:1px solid var(--line);box-shadow:0 8px 28px rgba(15,23,42,.18);border-radius:14px;padding:8px 10px 8px 16px;display:flex;gap:8px;align-items:center;white-space:nowrap}
 .dkr{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--line);cursor:pointer}
 .dkr:first-child{border-top:0}.dkr:hover{background:#f8fafc}
@@ -3806,7 +3806,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "308"; var APP_DATE = "28/12/2026";
+var APP_VER = "309"; var APP_DATE = "28/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
