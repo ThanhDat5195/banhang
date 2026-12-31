@@ -2,7 +2,7 @@
    - Biểu tượng và tên app nằm trong catalog/app; trang trên hosting không phải sửa gì.
    - Android: nút Cài gọi hộp cài của trình duyệt. iPhone không cho web tự cài nên hiện hướng dẫn từng bước.
    - Đang mở trong Zalo, Facebook...: không cài được, chỉ khách mở bằng Chrome hoặc Safari.
-   - Bảng hỏi chỉ hiện trên điện thoại, bấm Để sau thì 7 ngày sau mới hỏi lại; cuối trang luôn có dòng "Cài app".
+   - Bảng hỏi chỉ hiện trên điện thoại, sau khi khách xem 2 món; bấm Để sau thì 7 ngày sau mới hỏi lại; cuối trang luôn có dòng "Cài app".
    - Link gửi khách: tibilliards.com/?cai=1 mở thẳng hộp cài. */
 (() => {
   const N = window.tiNgonNgu;
@@ -134,5 +134,21 @@
   /* Gắn sau khi đã nghe beforeinstallprompt để không lỡ lời mời */
   if (location.origin + "/" === WEB) the("link", { rel: "manifest", href: APP + "tibilliards.webmanifest" });
 
-  if (/[?&]cai=1\b/.test(location.search)) mo(); else hen = setTimeout(hoi, 3000);
+  if (/[?&]cai=1\b/.test(location.search)) mo();
+
+  /* Khách xem đủ 2 món khác nhau trong lần vào web này, đóng khung chi tiết rồi mới hỏi */
+  const khung = document.querySelector("[data-product-modal]"), oTen = document.querySelector("[data-product-modal-name]");
+  if (khung && oTen) {
+    let dangMo = false, xem = [];
+    try { xem = JSON.parse(sessionStorage.getItem("ti_mon_xem")) || []; } catch (e) {}
+    new MutationObserver(() => {
+      const nay = khung.classList.contains("is-open"), ten = N.chuGoc(oTen).trim();
+      if (nay && ten && !xem.includes(ten)) {
+        xem.push(ten);
+        try { sessionStorage.setItem("ti_mon_xem", JSON.stringify(xem)); } catch (e) {}
+      }
+      if (!nay && dangMo && xem.length >= 2) { clearTimeout(hen); hen = setTimeout(hoi, 1500); }
+      dangMo = nay;
+    }).observe(khung, { attributes: true, attributeFilter: ["class"] });
+  }
 })();
