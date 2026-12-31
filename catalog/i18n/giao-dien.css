@@ -279,3 +279,10 @@ html.ti-co-sale .site-header .nav a[href$="#sale"]{color:#ff3b30!important}
 @keyframes ti-nhay{50%{opacity:.3}}
 /* Mục Tin tức đã bỏ: ẩn trên menu; trang cũ do i18n.js chuyển về trang chủ */
 .site-header .nav a[href$="news.html"],.news-page{display:none!important}
+
+/* Lúc mới mở, trang vẽ tạm danh sách mẫu cũ (products-data.js, ảnh banner-mach3-0x). Che lại bằng khung chờ đến khi có hàng thật */
+#products [data-products-grid]:has(.product-card img[src*="banner-mach3-0"]){position:relative}
+#products [data-products-grid]:has(.product-card img[src*="banner-mach3-0"])>*,#products:has([data-products-grid] .product-card img[src*="banner-mach3-0"]) [data-categories-menu]>*{visibility:hidden!important}
+#products [data-products-grid]:has(.product-card img[src*="banner-mach3-0"])::before{content:"";position:absolute;inset:0;--o:calc((100% - 12px)/2);background:linear-gradient(#161618,#161618) 0 0/var(--o) 268px,linear-gradient(#161618,#161618) 100% 0/var(--o) 268px;background-repeat:repeat-y;-webkit-mask:linear-gradient(#000 256px,#0000 0) 0 0/100% 268px;mask:linear-gradient(#000 256px,#0000 0) 0 0/100% 268px;animation:ti-cho 1.2s ease-in-out infinite alternate}
+@media(min-width:721px){#products [data-products-grid]:has(.product-card img[src*="banner-mach3-0"])::before{--o:calc((100% - 64px)/5);background-image:repeating-linear-gradient(90deg,#161618 0 var(--o),#0000 0 calc(var(--o) + 16px));background-size:100% 268px;background-position:0 0}}
+@keyframes ti-cho{from{opacity:.55}to{opacity:1}}
