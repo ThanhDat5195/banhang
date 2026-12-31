@@ -861,7 +861,7 @@ async function mixInThu(e){var b=e.target.closest("[data-thu]");if(!b)return;var
   try{await srv("inxa",{op:"gui",may:m,v:{ma:"INTHU"+String(Date.now()).slice(-4),ten:"IN THỬ",sdt:"",dc:"Trang in thử từ "+((typeof cfg==="function"&&cfg().seller)||"điện thoại"),cod:0,dv:"TEST",luc:new Date().toLocaleDateString("vi-VN"),ex:{hang:"In thử máy in từ xa"},kho:nhanKho()}});b.textContent="✓ Đã gửi";toast("Đã gửi trang in thử tới "+m)}
   catch(x){b.disabled=false;b.textContent="In thử";toast("Chưa gửi được: "+(x&&x.message||x))}}
 function status(t,kind){var el=$("status"),tn=$("stTiny");if(tn)tn.textContent="";if(!t){el.className="hidden";return}
-  if(kind!=="err"){el.className="hidden";VER_DATA=t.replace(/\s*\(bản \d+\)/,"");verBox();return}
+  if(kind!=="err"){el.className="hidden";VER_DATA=t;verBox();return}
   el.className="msg err"; el.textContent=t}
 function yearSel(el,items,cur,onPick){el.innerHTML='<select class="ysel" aria-label="Năm">'+items.map(function(it){return '<option value="'+esc(it.v)+'"'+(it.v===cur?" selected":"")+'>'+esc(it.t)+'</option>'}).join("")+'</select>';el.firstChild.onchange=function(){onPick(this.value)}}
 
@@ -2635,7 +2635,7 @@ function afterLoad(raw,fromCache){
   if(u.ten&&!F.seller)setSeller(u.ten);
   if(!fromCache)wspKhoHen();var kf=fromCache?null:giuFocus();render();if(kf)kf();applyRole(raw);
   var t=new Date(DB.at||Date.now());
-  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 207)",fromCache?"info":"ok");
+  status((fromCache?(navigator.onLine?"Đang cập nhật dữ liệu mới… ":"Offline, đang xem dữ liệu đã lưu trên máy. "):"")+"Dữ liệu lúc "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+".",fromCache?"info":"ok");
   if(!fromCache) setTimeout(function(){status("")},2500);
 }
 var LAST_SIG="",RF_BUSY=0,RF_LAI=0,RF_SO=0,RF_XONG=0;
@@ -2645,7 +2645,7 @@ async function refresh(silent,moi){if(RF_BUSY&&!moi){RF_LAI=1;return}var so=++RF
   try{await refresh0(silent,so)}finally{clearTimeout(hen);if(RF_BUSY===so||RF_XONG===so){RF_BUSY=0;if(RF_LAI){RF_LAI=0;refresh(true)}}}}
 async function refresh0(silent,so){
   if(!silent)status("Đang tải dữ liệu từ Google Sheet…");
-  try{var raw=await loadRaw();if(so<RF_XONG)return;RF_XONG=so;var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+". (bản 207)","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
+  try{var raw=await loadRaw();if(so<RF_XONG)return;RF_XONG=so;var sig=JSON.stringify(Object.assign({},raw,{at:0}));if(silent&&sig===LAST_SIG){status("Dữ liệu lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+".","ok")}else{LAST_SIG=sig;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}afterLoad(raw,false)}}
   catch(e){
     if(so!==RF_SO||so<RF_XONG)return;
     if(e&&e.net&&DB.months.length){status("Offline, đang xem dữ liệu đã lưu trên máy. Vẫn nhập đơn được, có mạng sẽ tự gửi.","info");return}
