@@ -1,6 +1,5 @@
 /* Gợi ý trong khung chi tiết món của tibilliards.com, i18n.js tự tải tệp này:
    - "Có thể bạn cần": 3 món hợp với món đang xem (cùng dòng cơ như VP2, PRE, Longoni..., rồi tới cùng danh mục), không lấy món hết hàng.
-   - "Vừa xem": 3 món khách mở gần đây, chỉ nhớ trong trình duyệt của khách (ti_vua_xem).
    - Nút tim (lưu món, ti_da_luu, tối đa 12 món, chỉ nhớ trong trình duyệt) và nút chia sẻ cạnh dòng Còn hàng; món đã lưu hiện thành một hàng trên danh sách sản phẩm.
    Không hiện giá, giống thẻ sản phẩm ngoài trang. */
 (() => {
@@ -15,7 +14,7 @@
     .ti-gy div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
     .ti-gy button{display:block;min-width:0;padding:0;border:1px solid #2d2d32;border-radius:10px;background:#161618;color:#e2e2e6;overflow:hidden;cursor:pointer;text-align:left}
     .ti-gy button:focus-visible{border-color:#d9b66a;outline:0}@media(hover:hover){.ti-gy button:hover{border-color:#d9b66a}}
-    @media(min-width:721px){.ti-gy{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
+    @media(min-width:721px){.ti-gy{margin-top:0}.ti-gy div{grid-template-columns:repeat(6,minmax(0,1fr))}}
     .ti-gy img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
     .ti-gy span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:2.6em;margin:6px 8px 7px;font:500 13px/1.3 "Saira",system-ui,sans-serif}
     .ti-ttd{display:flex;gap:8px}.ti-ttd>.ti-tt{flex:1;min-width:0}.ti-ttd button{position:relative;flex:none;display:grid;place-items:center;width:46px;padding:0;border:0;border-radius:8px;background:#1f1f22;color:#e2e2e6;cursor:pointer}.ti-ttd button:focus-visible{outline:2px solid #d9b66a;outline-offset:2px}
@@ -24,11 +23,15 @@
     .ti-dl{margin:0 0 14px;text-align:left}.ti-dl[hidden]{display:none}.ti-dl .dau{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 8px;padding:0;border:0;background:none;color:#fff;font:600 15px/1.4 "Chakra Petch",system-ui,sans-serif;cursor:pointer}.ti-dl .dau i{color:#d9b66a;font-style:normal}.ti-dl .dau u{margin-left:auto;color:#d9b66a;font:600 14px/1.4 "Saira",system-ui,sans-serif;text-decoration:none}
     .ti-dl .ti-gy{display:block;margin:0;padding:0;border:0}.ti-dl .ti-gy div{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:0;row-gap:0;overflow:hidden}.ti-dl.mo .ti-gy div{grid-auto-rows:auto;row-gap:8px}.ti-dl:not(.mo) .ti-gy button:nth-child(n+5){visibility:hidden;border:0}.ti-dl .ti-gy span{font-size:12px;margin:5px 6px 6px}
     @media(min-width:721px){.ti-dl .ti-gy div{grid-template-columns:repeat(8,minmax(0,1fr))}.ti-dl:not(.mo) .ti-gy button:nth-child(n+5){visibility:visible;border:1px solid #2d2d32}.ti-dl:not(.mo) .ti-gy button:nth-child(n+9){visibility:hidden;border:0}}
-    @media(min-width:1061px){#products .catalog-layout:has(>.ti-dl:not([hidden])){grid-template-rows:auto minmax(0,1fr)}.catalog-layout:has(>.ti-dl:not([hidden]))>.catalog-sidebar{grid-row:1/span 2}.catalog-layout>.ti-dl{grid-column:2;margin-bottom:-6px}.catalog-layout>.ti-dl:not([hidden])+[data-products-grid]{grid-column:2;grid-row:2}}` }));
+    @media(min-width:1061px){#products .catalog-layout:has(>.ti-dl:not([hidden])){grid-template-rows:auto minmax(0,1fr)}.catalog-layout:has(>.ti-dl:not([hidden]))>.catalog-sidebar{grid-row:1/span 2}.catalog-layout>.ti-dl{grid-column:2;margin-bottom:-6px}.catalog-layout>.ti-dl:not([hidden])+[data-products-grid]{grid-column:2;grid-row:2}
+    /* Máy tính: "Có thể bạn cần" là cột dọc bên trái ảnh */
+    .product-detail-card.ti-doc{width:min(1080px,94vw)!important;grid-template-columns:112px minmax(260px,1fr) minmax(280px,1fr)!important}.ti-doc>.product-detail-media{grid-area:1/2;align-self:start!important}.ti-doc>.product-detail-content{grid-area:1/3}
+    .ti-doc>.ti-gy{grid-area:1/1;align-self:start;display:block;margin:0;padding:0;border:0}.ti-doc>.ti-gy div{grid-template-columns:minmax(0,1fr)}.ti-doc>.ti-gy h4{font-size:14px;white-space:nowrap}.ti-doc>.ti-gy span{margin:5px 6px 6px;font-size:12px}}` }));
   const hop = document.createElement("div");
   hop.className = "ti-gy";
   hop.dataset.khongDich = "";
   noi.append(hop);
+  noi.classList.add("ti-doc");
 
   let cho = null, mon = null, dangTai = null, dang = "";
   const tai = () => dangTai ||= fetch("/api/catalog.php").then((r) => r.json()).then((d) => { mon = (d.products || []).filter((p) => p && p.name); demChu(); }).catch(() => { dangTai = null; });
@@ -46,16 +49,16 @@
       .filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 3).map((x) => x[2]);
   };
 
-  const doc = (khoa = "ti_vua_xem") => { try { const d = JSON.parse(localStorage.getItem(khoa)); return Array.isArray(d) ? d : []; } catch (e) { return []; } };
-  const nho = (ten) => { try { localStorage.setItem("ti_vua_xem", JSON.stringify([ten, ...doc().filter((x) => x !== ten)].slice(0, 12))); } catch (e) {} };
+  const doc = (khoa) => { try { const d = JSON.parse(localStorage.getItem(khoa)); return Array.isArray(d) ? d : []; } catch (e) { return []; } };
+  try { localStorage.removeItem("ti_vua_xem"); } catch (e) {}
 
   const o3 = (ds, loai) => ds.map((x) => `<button type="button" data-id="${esc(x.id)}" data-loai="${loai}"><img src="${esc(x.image || "assets/chua-co-anh.jpg")}" alt="" loading="lazy"><span>${esc(N.dich(x.name))}</span></button>`).join("");
   const ve = () => {
     const p = mon?.find((x) => x.name.trim() === dang);
-    if (!p) { hop.innerHTML = ""; return; }
-    const hopVoi = hopNhau(p), vua = doc().map((t) => mon.find((x) => x.name.trim() === t)).filter((x) => x && x !== p && !hopVoi.includes(x)).slice(0, 3);
-    hop.innerHTML = [["Có thể bạn cần", hopVoi, "goi_y"], ["Vừa xem", vua, "vua_xem"]].filter((x) => x[1].length).map(([chu, ds, loai]) =>
-      `<section><h4>${esc(N.cau(chu))}</h4><div>${o3(ds, loai)}</div></section>`).join("");
+    if (!p) { hop.innerHTML = ""; noi.classList.toggle("ti-doc", !mon); return; }
+    const ds = hopNhau(p);
+    noi.classList.toggle("ti-doc", ds.length > 0);
+    hop.innerHTML = ds.length ? `<section><h4>${esc(N.cau("Có thể bạn cần"))}</h4><div>${o3(ds, "goi_y")}</div></section>` : "";
   };
 
   /* Trang chỉ mở được món đang có thẻ trong danh sách. Món nằm sau nút Xem thêm thì đặt một thẻ ẩn, đủ phân loại, giá sale và ảnh như thẻ thật */
@@ -153,7 +156,6 @@
     dang = ten;
     veLuu();
     ve();
-    nho(ten);
     if (!mon) tai().then(() => { ve(); veLuu(); });
   }).observe(khung, { attributes: true, attributeFilter: ["class", "aria-hidden"] });
   addEventListener("ti-doi-ngu", () => { ve(); veLuu(); });
