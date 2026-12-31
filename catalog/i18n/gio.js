@@ -341,6 +341,7 @@
   const ghiDon = (d) => { try { localStorage.setItem("ti_don", JSON.stringify(d)); } catch (e) {} };
   /* Mã đơn 4 số, tính từ mã ngẫu nhiên của đơn. Máy chủ tính cùng công thức (dwSoDon_ trong DonWeb.gs) */
   const soDon = (id) => { let h = 2166136261; for (const c of id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return String((h >>> 0) % 9000 + 1000); };
+  window.tiMayChu = MAY;
   const goi = async (action, data) => (await fetch(MAY, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, data }), keepalive: true })).json();
   /* Shop nhận đơn rồi thì giỏ về trống, trừ khi khách đã đổi món trong giỏ */
   const xepMon = (l) => JSON.stringify(l.map((m) => [m.ten, m.loai, m.n]));
@@ -427,7 +428,7 @@
     const ngay = new Date(x.luc).toLocaleDateString(N.ngu === "vi" ? "vi-VN" : N.ngu, { day: "numeric", month: "short", year: "numeric" });
     return `<div class="ti-don"><div class="dau"><span><strong>#${esc(so)}</strong><small>${esc(ngay)}</small></span><b class="${huy ? "huy" : buoc ? "" : "cho"}">${esc(tt)}</b></div>`
       + (huy ? "" : `<div><ol>${["Đã đặt hàng", "Đã xác nhận", "Đã gửi hàng", "Hoàn thành"].map((t, i) => `<li${i <= buoc ? ' class="qua"' : ""}${i === buoc ? ' aria-current="step"' : ""}>${esc(T(t))}</li>`).join("")}</ol></div>`)
-      + `<div>${x.mon.map((m) => `<div class="mon"><span>${esc(tenMon(m))}</span><em>× ${m.n}</em></div>`).join("")}</div>`
+      + `<div>${x.mon.map((m) => `<div class="mon"><span>${esc(tenMon(m))}</span><em>× ${m.n}</em>${x.dg ? `<button type="button" class="dg" data-dg="${esc(m.ten)}"${x.dg.includes(m.ten) ? " disabled" : ""}>${esc(T(x.dg.includes(m.ten) ? "Đã đánh giá" : "Đánh giá"))}</button>` : ""}</div>`).join("")}</div>`
       + (x.vd ? `<div class="vd"><small>${esc(T("Mã vận đơn"))}</small><strong>${esc(x.vd)}</strong><button type="button" data-chep="${esc(x.vd)}" aria-label="${esc(T("Sao chép"))}" title="${esc(T("Sao chép"))}"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>` : "") + "</div>";
   };
   /* Khách tự xem tình trạng đơn: phải đúng cả email hoặc số điện thoại đã đặt và mã đơn, để người lạ không tra được */
@@ -440,6 +441,9 @@
     const f = d.querySelector("form"), kq = d.querySelector(".kq");
     d.addEventListener("click", (e) => {
       if (e.target === d || e.target.closest(".ti-tra > button")) return d.close();
+      /* Đơn đã xong: máy chủ trả x.dg = các món đã đánh giá, khách viết trong danh-gia.js */
+      const dg = e.target.closest("[data-dg]");
+      if (dg) return window.tiDanhGia?.viet(dg.dataset.dg, f.elements.lh.value, f.elements.so.value, () => d.querySelectorAll("[data-dg]").forEach((b) => { if (b.dataset.dg === dg.dataset.dg) { b.disabled = true; b.textContent = T("Đã đánh giá"); } }));
       const chep = e.target.closest("[data-chep]");
       if (chep) navigator.clipboard?.writeText(chep.dataset.chep).then(() => { chep.innerHTML = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'; }, () => {});
     });

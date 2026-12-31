@@ -422,7 +422,7 @@ body.nv nav [data-v=ncc],body.nv #gopKhBtn,body.nv #vtNnBtn,body.nv #bankCard,bo
 @media(max-width:700px){.wbG{grid-template-columns:minmax(0,1fr)}.wbLn{margin-left:0;width:100%}.wbLn .btn{flex:1;text-align:center}}
 body.nv nav [data-v=web],body.nv #webGroup [data-v=web],body.nv #webGroup [data-v=dweb]{display:none!important}
 .dwHd{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.dwHd h3{margin:0}#dwTim{box-sizing:border-box;flex:1 1 200px;min-width:0;max-width:460px;width:auto;height:38px;margin:0 auto;padding:0 12px;font-size:14.5px;border-radius:10px}.dwHd .btn{width:auto;padding:6px 12px;font-size:13.5px;text-decoration:none}.dwHd .chips{flex-basis:100%;margin:0}
-.dwG{color:var(--ok);white-space:normal;overflow-wrap:anywhere;line-height:1.35}@media(max-width:700px){#dwMgg span{display:none}}.mgR{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;align-items:center;gap:0 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}.mgR.tat>div{opacity:.5}.mgR b{font-size:15px}.mgR>div{min-width:0;cursor:pointer;overflow-wrap:anywhere}.mgR label,.mgF label.mgL{display:flex;align-items:center;gap:6px;margin:0;font-size:13.5px;font-weight:600;white-space:nowrap}.mgR input,.mgL input{width:auto;margin:0}
+#dwDg .badge{margin-left:6px}.dgR{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}.dgR.an>div:first-child{opacity:.5}.dgR>div{min-width:0;overflow-wrap:anywhere}.dgR .sao{color:#d08a00;letter-spacing:1px}.dgR img{width:72px;height:72px;border-radius:8px;object-fit:cover;cursor:zoom-in}.dgR .nut{grid-column:1/-1;display:flex;gap:8px}.dgR .nut .btn{width:auto;padding:7px 18px;font-size:14px}.dwG{color:var(--ok);white-space:normal;overflow-wrap:anywhere;line-height:1.35}@media(max-width:700px){#dwMgg span,#dwDg span{display:none}}.mgR{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;align-items:center;gap:0 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}.mgR.tat>div{opacity:.5}.mgR b{font-size:15px}.mgR>div{min-width:0;cursor:pointer;overflow-wrap:anywhere}.mgR label,.mgF label.mgL{display:flex;align-items:center;gap:6px;margin:0;font-size:13.5px;font-weight:600;white-space:nowrap}.mgR input,.mgL input{width:auto;margin:0}
 .biH{display:flex;align-items:center;gap:12px}.biH>b{flex:1;font-size:15px;white-space:nowrap}.biH .btn{width:auto;padding:7px 12px;font-size:13.5px;white-space:nowrap}.biH label{display:flex;align-items:center;gap:6px;margin:0;font-weight:600;white-space:nowrap}.biH input{width:auto;margin:0}.biS{font-size:13px;color:var(--mute);white-space:nowrap}.biS b{color:var(--ink);font-size:14px}@media(max-width:600px){.biH{flex-wrap:wrap;gap:6px 10px}.biS{order:9;flex-basis:100%}}#mkGame>.card{margin-bottom:12px}#mkGame>.card{padding:10px 16px}#mkGame .biH{gap:6px 10px}#mkGame .biH .btn{padding:5px 9px;margin:0}#mkGame .wbG{gap:8px 28px;margin-top:8px}#mkGame .wbT{margin-bottom:4px;font-size:13.5px}#mkGame .wbD{gap:14px}#mkGame .wbD svg{width:60px;height:60px}#mkGame .wbD text{font-size:25px}#mkGame .wbD text+text{display:none}#mkGame .wbD text:first-of-type{transform:translateY(4px)}#mkGame .wbL div{height:22px;font-size:13px}#mkGame .wbG .card{padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.biF{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;max-width:480px}.biF input{padding:6px 10px}.biF label{margin:0}.mgF{display:grid;grid-template-columns:minmax(0,1fr) 84px 148px;gap:8px;margin-top:12px}.mgF label{margin:0}.mgF #mgMa{text-transform:uppercase}.mgF .mgL{grid-column:1/-1}@media(max-width:480px){.mgF{grid-template-columns:minmax(0,1fr) 84px}.mgF .mgH{grid-column:1/-1}}
 /* Máy tính rộng: một hàng thẳng cột. Hẹp hơn 1200px: mã vận đơn và tình trạng xuống dưới món hàng. Điện thoại: giá ngang tên, các ô nhập một hàng dưới cùng */
 .dwR{display:grid;grid-template:"n k m g v a"/42px minmax(0,1.2fr) minmax(0,1fr) 92px 180px 154px;align-items:center;gap:4px 18px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.5}.dwR:first-child{padding-top:0}.dwR:last-child{border:0;padding-bottom:0}.dwR>div{min-width:0;overflow-wrap:anywhere}
@@ -601,7 +601,7 @@ gdApDung();if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").a
     <div id="mkGy"></div><div id="mkGame"></div><div id="wbMsg"></div><div id="wbNd"></div>
   </section>
   <section id="v-dweb" class="hidden">
-    <div class="card dwHd"><h3>🛒 Đơn đặt web</h3><span id="dwTong" class="mute"></span><input id="dwTim" type="search" placeholder="🔍 Mã đơn, SĐT, email…" aria-label="Tìm đơn theo mã đơn, số điện thoại, email, tên hoặc mã vận đơn" autocomplete="off" spellcheck="false"><button class="btn g" id="dwMgg" aria-label="Mã giảm giá">🏷 Mã<span> giảm giá</span></button><a class="btn g hidden" id="dwFile" target="_blank" rel="noopener">Sheet ↗</a><div class="chips hidden" id="dwTh"></div></div><div id="dwBaoO"></div>
+    <div class="card dwHd"><h3>🛒 Đơn đặt web</h3><span id="dwTong" class="mute"></span><input id="dwTim" type="search" placeholder="🔍 Mã đơn, SĐT, email…" aria-label="Tìm đơn theo mã đơn, số điện thoại, email, tên hoặc mã vận đơn" autocomplete="off" spellcheck="false"><button class="btn g" id="dwMgg" aria-label="Mã giảm giá">🏷 Mã<span> giảm giá</span></button><button class="btn g" id="dwDg" aria-label="Đánh giá của khách">⭐<span> Đánh giá</span><b class="badge hidden" id="dwDgSo"></b></button><a class="btn g hidden" id="dwFile" target="_blank" rel="noopener">Sheet ↗</a><div class="chips hidden" id="dwTh"></div></div><div id="dwBaoO"></div>
     <div id="dwMsg"></div><div class="card" id="dwDs"></div>
   </section>
   <section id="v-wsp" class="hidden">
@@ -1376,7 +1376,7 @@ async function dwBaoNut(){var o=$("dwBaoO");if(!o)return;if(isNV()||MODE==="demo
 function renderDw(){dwBaoNut();try{navigator.serviceWorker.controller.postMessage({dwXem:1})}catch(e){}if(!DW.ds)try{var c=JSON.parse(localStorage.getItem("dw_ds"));if(c&&c.ds&&!isNV()){DW.ds=c.ds;DW.th=c.th;DW.ths=c.ths;DW.file=c.file}}catch(e){}dwVe();dwTai()}
 async function dwTai(){if(isNV())return;if(DW.dang){DW.lai=1;return}DW.dang=1;if(!DW.ds)$("dwMsg").innerHTML='<div class="msg info">Đang lấy đơn…</div>';
   try{var r=await srv("donWeb",{op:"ds",thang:DW.chon||""});
-    r.ds.forEach(function(x){if(x.ma in DW.bam)x.tt=DW.bam[x.ma]});DW.ds=r.ds;DW.th=r.th;DW.ths=r.ths;DW.file=r.file;try{localStorage.setItem("dw_ds",JSON.stringify({ds:r.ds,th:r.th,ths:r.ths,file:r.file}))}catch(e){}$("dwMsg").innerHTML="";dwTom(r.dw);dwVe()}
+    r.ds.forEach(function(x){if(x.ma in DW.bam)x.tt=DW.bam[x.ma]});DW.ds=r.ds;DW.th=r.th;DW.ths=r.ths;DW.file=r.file;try{localStorage.setItem("dw_ds",JSON.stringify({ds:r.ds,th:r.th,ths:r.ths,file:r.file}))}catch(e){}$("dwMsg").innerHTML="";dgSo(r.dgCho);dwTom(r.dw);dwVe()}
   catch(e){$("dwMsg").innerHTML='<div class="msg err">Chưa lấy được đơn: '+esc(e.message)+' <button class="btn g" id="dwLai" style="width:auto;margin-left:6px">Thử lại</button></div>';$("dwLai").onclick=dwTai}
   finally{DW.dang=0;if(DW.lai){DW.lai=0;dwTai()}}}
 /* Tìm đơn: tên, mã đơn, email, mã vận đơn; số điện thoại khớp cả khi gõ 0… lẫn +84… hoặc có dấu cách */
@@ -1443,6 +1443,20 @@ function biVe(){var o=$("mkGame"),r=DW.bi;if(!o||!r)return;var b=r.bi,ten=["Vòn
     var nut=o.querySelectorAll("input");[].forEach.call(nut,function(e){e.disabled=true});
     try{DW.bi=await srv("donWeb",{op:"biLuu",bat:bat,giai:g,ngay:ngay});toast(bat!==b.bat?(bat?"✓ Đã bật game":"✓ Đã tắt game"):"✓ Đã lưu game")}catch(e){toast("⚠ Chưa lưu được: "+e.message,5000)}biVe()}}
 async function biTai(){try{var r=await srv("donWeb",{op:"biDs"});if(r.bi){DW.bi=r;biVe()}}catch(e){}}
+/* Đánh giá của khách trên web: chỉ khách có đơn Hoàn thành gửi được, chủ bấm Duyệt thì web mới hiện (máy chủ: op dgDs, dgDat) */
+function dgSo(n){var o=$("dwDgSo");DW.dgCho=n||0;o.textContent=n>99?"99+":n||"";o.classList.toggle("hidden",!n)}
+function dgMo(){return $("dgDong")&&!$("dlgWrap").classList.contains("hidden")}
+function dgVe(){var L=DW.dg,dl=$("dlg");
+  dl.innerHTML='<h3><span>⭐ Đánh giá của khách</span></h3>'+(L?L.map(function(x){return '<div class="dgR'+(x.tt==="Ẩn"?" an":"")+'" data-dg="'+esc(x.id)+'"><div><b>'+esc(x.mon)+'</b><br><span class="sao" role="img" aria-label="'+x.sao+' sao">'+"★★★★★".slice(0,x.sao)+"☆☆☆☆☆".slice(x.sao)+'</span> '+esc(x.ten)+' <span class="mute">#'+esc(x.so)+" · "+new Date(x.luc).toLocaleDateString("vi-VN",{day:"numeric",month:"numeric"})+(x.tt==="Ẩn"?" · đang ẩn":"")+'</span>'+(x.chu?'<br>'+esc(x.chu):'')+'</div>'+(x.anh?'<img alt="Ảnh khách gửi" src="'+esc(x.anh)+'">':'<i></i>')+
+    '<div class="nut">'+(x.tt==="Hiện"?"":'<button class="btn p" data-tt="Hiện">'+(x.tt==="Chờ"?"Duyệt":"Hiện lại")+'</button>')+(x.tt==="Ẩn"?"":'<button class="btn g" data-tt="Ẩn">Ẩn</button>')+'</div></div>'}).join("")||'<div class="mute">Chưa có đánh giá nào.</div>':'<div class="mute">Đang lấy…</div>')+'<div class="acts"><button class="btn g" id="dgDong">Đóng</button></div>';
+  $("dgDong").onclick=closeDlg;
+  [].forEach.call(dl.querySelectorAll("[data-dg]"),function(o){var im=o.querySelector("img");if(im)im.onclick=function(){im.style.cssText=im.style.cssText?"":"grid-column:1/-1;width:100%;height:auto;cursor:zoom-out"};
+    [].forEach.call(o.querySelectorAll("[data-tt]"),function(b){b.onclick=function(){dgGoi({op:"dgDat",id:o.dataset.dg,tt:b.dataset.tt},b.dataset.tt==="Hiện"?"✓ Đã hiện trên web":"✓ Đã ẩn")}})});
+  $("dlgWrap").classList.remove("hidden")}
+async function dgGoi(d,xong){[].forEach.call($("dlg").querySelectorAll("[data-tt]"),function(b){b.disabled=true});
+  try{var r=await srv("donWeb",d);if(!r.dg)throw new Error("máy chủ chưa có phần đánh giá");DW.dg=r.dg;dgSo(r.dg.filter(function(x){return x.tt==="Chờ"}).length);if(dgMo())dgVe();if(xong)toast(xong)}
+  catch(e){toast("⚠ Chưa xong: "+e.message,5000);if(dgMo()){if(DW.dg)dgVe();else closeDlg()}}}
+$("dwDg").onclick=function(){dgVe();dgGoi({op:"dgDs"})};
 $("dwMgg").onclick=function(){mgVe();mgGoi({op:"maDs"})};
 /* Rời ô là lưu. DW.ve: danh sách đang vẽ lại nên ô mất con trỏ, chưa phải gõ xong */
 $("dwDs").addEventListener("focusout",function(e){if(DW.ve||!e.target.matches(".dwV input"))return;var ma=e.target.closest("[data-dw]").dataset.dw,x=(DW.ds||[]).filter(function(y){return y.ma===ma})[0];if(x&&ma in DW.vd)dwVd(x,e.target.value)});
@@ -3835,7 +3849,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "315"; var APP_DATE = "31/12/2026";
+var APP_VER = "316"; var APP_DATE = "31/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
