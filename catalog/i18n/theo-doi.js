@@ -40,6 +40,7 @@
 
   /* Link riêng của món: chờ danh sách lên, món nằm sau nút Xem thêm thì mở danh mục đó trước */
   const tiSlug = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  window.tiSlug = tiSlug;
   /* Món đã đổi tên thì link cũ không khớp hẳn: lấy món trùng nhiều chữ nhất, phải trùng từ 60% trở lên */
   const timMon = (ds) => {
     const dung = ds.find((x) => String(x.id) === ma) || ds.find((x) => tiSlug(x.name) === ma.toLowerCase());
