@@ -1464,7 +1464,10 @@ function renderWeb(){
   chips($("wbKy"),[{v:"1",t:"Hôm nay"},{v:"7",t:"7 ngày"},{v:"30",t:"30 ngày"},{v:"90",t:"90 ngày"}],WB.ky,function(v){WB.ky=v;renderWeb()});
   if(!WB.d[WB.ky])try{var c=JSON.parse(localStorage.getItem("web_tk_"+WB.ky));if(c&&c.tong)WB.d[WB.ky]=c}catch(e){}
   wbVe();mkGoiY();biVe();biTai();wbTai(WB.ky);if(Date.now()-WSP.luc>60000)wspTai()}
-async function wbTai(ky){var c=WB.d[ky];if(WB.dang[ky]||(c&&c.nhan&&Date.now()-c.nhan<120000))return;WB.dang[ky]=1;
+/* Đang mở trang này thì cứ 2 phút lấy số mới, mở lại app cũng lấy ngay */
+function wbMoi(){if(S.view==="web"&&!document.hidden&&navigator.onLine&&cfg().key)wbTai(WB.ky)}
+setInterval(wbMoi,120000);document.addEventListener("visibilitychange",wbMoi);
+async function wbTai(ky){var c=WB.d[ky];if(WB.dang[ky]||(c&&c.nhan&&Date.now()-c.nhan<110000))return;WB.dang[ky]=1;
   if(!c)$("wbMsg").innerHTML='<div class="msg info">Đang lấy số liệu website…</div>';
   try{var r=await api("web",{ngay:+ky});if(!r||r.loi||!r.tong)throw new Error(r&&r.loi||"Chưa có số liệu");
     WB.d[ky]=r;try{localStorage.setItem("web_tk_"+ky,JSON.stringify(r))}catch(e){}r.nhan=Date.now();if(S.view==="web"&&WB.ky===ky){$("wbMsg").innerHTML="";wbVe();mkGoiY()}}
@@ -1543,7 +1546,7 @@ function wbTheo(d){var m={},o=[];(d.theo||[]).forEach(function(r){m[r[0]]=r});fu
   if(d.n===1){var g=new Date(d.luc).getHours();for(var i=0;i<=g;i++){var h=m[z(i)]||[0,0,0];o.push([i+"h",h[1],h[2]])}return o}
   for(var j=d.n-1;j>=0;j--){var t=new Date(d.luc);t.setHours(12,0,0,0);t.setDate(t.getDate()-j);var x=m[""+t.getFullYear()+z(t.getMonth()+1)+z(t.getDate())]||[0,0,0];o.push([t.getDate()+"/"+(t.getMonth()+1),x[1],x[2]])}return o}
 function wbVe(){var d=WB.d[WB.ky],el=$("wbNd");if(!d){el.innerHTML="";$("wbNow").innerHTML="";return}
-  $("wbNow").innerHTML=d.dang==null?"":(d.dang?'<i></i>':'')+wbSo(d.dang)+" người đang xem";
+  $("wbNow").innerHTML=d.dang==null?"":(d.dang||d.vua?'<i></i>':'')+(d.vua==null?wbSo(d.dang)+" người đang xem":"30 phút qua: "+wbSo(Math.max(d.dang,d.vua?1:0))+" người, "+wbSo(d.vua)+" lượt xem");
   var a=d.tong.nay,b=d.tong.truoc;
   function ss(x,y){if(!y)return x?"Kỳ trước chưa có":"&nbsp;";var p=Math.round((x-y)/y*100);return '<span class="'+(p>=0?"up":"down")+'">'+(p>=0?"▲ ":"▼ ")+(x>=y*3?wbSo(x/y)+" lần":Math.abs(p)+"%")+'</span> · trước '+wbSo(y)}
   function o(ic,t,v,s){return '<div class="rk"><div class="rk-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg>'+t+'</div><div class="rk-v">'+v+'</div><div class="rk-s">'+s+'</div></div>'}
@@ -1556,7 +1559,7 @@ function wbVe(){var d=WB.d[WB.ky],el=$("wbNd");if(!d){el.innerHTML="";$("wbNow")
     wbBang("Trang được xem nhiều","lượt xem",wbGop(d.trang,function(p){return WB_TRANG[p]||p}),a[2],!d.lh)+
     wbBang("Quốc gia","người xem",(d.nuoc||[]).map(function(r){return [wbNuoc(r[0]),r[1],"",/^[A-Z]{2}$/.test(r[0])?r[0]:"?"]}),a[0])+
     wbBang("Tỉnh, thành phố","người xem",wbGop(d.tinh,function(p){return p==="(not set)"?"Chưa rõ":p}),a[0])+'</div>'+
-    '<div class="mute" style="font-size:12.5px;margin:12px 4px">Nguồn: Google Analytics, lấy lúc '+new Date(d.luc).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+' ngày '+new Date(d.luc).toLocaleDateString("vi-VN")+'. Số hôm nay có thể chậm vài giờ.</div>';
+    '<div class="mute" style="font-size:12.5px;margin:12px 4px">Nguồn: Google Analytics, lấy lúc '+new Date(d.luc).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})+' ngày '+new Date(d.luc).toLocaleDateString("vi-VN")+', đã bỏ máy quét tự động. Số hôm nay có thể chậm vài giờ.</div>';
   wbDuong(V)}
 /* Biểu đồ vùng: L = [[nhãn, số người, lượt xem]]. Rê chuột, chạm hoặc bấm mũi tên trái/phải để xem từng ngày */
 function wbDuong(L){var el=$("wbVe"),W=Math.max(280,el.clientWidth||600),H=W<520?180:210,l=34,p=18,bt=24,tp=22,y0=H-bt,ph=y0-tp,n=L.length,mx=L.reduce(function(a,r){return Math.max(a,r[2])},0),dang=-1,
@@ -3832,7 +3835,7 @@ window.addEventListener("offline",drawNet);
 setInterval(function(){if(navigator.onLine)flush()},60000);
 drawNet();
 if(cfg().seller)setSeller(cfg().seller);
-var APP_VER = "314"; var APP_DATE = "31/12/2026";
+var APP_VER = "315"; var APP_DATE = "31/12/2026";
 /* Đồng bộ: hỏi máy chủ "số phiên bản dữ liệu" (rất nhẹ) mỗi 4 giây; đổi thì mới tải lại. Máy chủ cũ chưa có thì tải lại mỗi 20 giây như trước. */
 var VER_OK=null,VER_T=0,VER_BAD=0,FULL_T=Date.now(),VER_BUSY=0;
 setInterval(async function(){if(document.hidden||!navigator.onLine||!cfg().key||VER_BUSY)return;var now=Date.now();
