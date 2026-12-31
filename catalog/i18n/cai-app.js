@@ -137,6 +137,7 @@
   if (/[?&]cai=1\b/.test(location.search)) mo();
 
   /* Khách xem đủ 2 món khác nhau trong lần vào web này, đóng khung chi tiết rồi mới hỏi */
+  /* aria-hidden được ghi lại cả khi chuyển thẳng sang món khác từ phần gợi ý (goi-y.js) */
   const khung = document.querySelector("[data-product-modal]"), oTen = document.querySelector("[data-product-modal-name]");
   if (khung && oTen) {
     let dangMo = false, xem = [];
@@ -149,6 +150,6 @@
       }
       if (!nay && dangMo && xem.length >= 2) { clearTimeout(hen); hen = setTimeout(hoi, 1500); }
       dangMo = nay;
-    }).observe(khung, { attributes: true, attributeFilter: ["class"] });
+    }).observe(khung, { attributes: true, attributeFilter: ["class", "aria-hidden"] });
   }
 })();
