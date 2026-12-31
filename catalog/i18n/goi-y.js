@@ -30,7 +30,7 @@
   hop.dataset.khongDich = "";
   noi.append(hop);
 
-  let mon = null, dangTai = null, dang = "";
+  let cho = null, mon = null, dangTai = null, dang = "";
   const tai = () => dangTai ||= fetch("/api/catalog.php").then((r) => r.json()).then((d) => { mon = (d.products || []).filter((p) => p && p.name); demChu(); }).catch(() => { dangTai = null; });
 
   /* Chữ càng ít món có thì càng nói lên hai món đi với nhau (VP2, Longoni). Chữ tiếng Việt chung chung và số đo không tính */
@@ -60,6 +60,14 @@
 
   /* Trang chỉ mở được món đang có thẻ trong danh sách. Món nằm sau nút Xem thêm thì đặt một thẻ ẩn, đủ phân loại, giá sale và ảnh như thẻ thật */
   const mo = (p) => {
+    /* Trang chưa nhận danh sách thật (còn danh sách mẫu trùng mã): chờ rồi mới mở, nếu không sẽ mở nhầm món */
+    const dau = luoi.querySelector(".product-card:not(.ti-the-an *)");
+    if (dau && !mon.some((x) => x.name.trim() === N.chuGoc(dau.querySelector("h3")).trim())) {
+      cho?.disconnect();
+      cho = new MutationObserver(() => { cho.disconnect(); cho = null; mo(p); });
+      cho.observe(luoi, { childList: true });
+      return;
+    }
     let the = [...luoi.querySelectorAll(".product-card")].find((t) => t.dataset.productId === String(p.id) && N.chuGoc(t.querySelector("h3")).trim() === p.name.trim());
     if (!the) {
       luoi.querySelector(":scope > .ti-the-an")?.remove();
